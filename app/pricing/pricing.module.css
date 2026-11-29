@@ -1,0 +1,53 @@
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  padding-block-start: 1rem;
+}
+
+.tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.25rem;
+  border-block-end: 2px solid transparent;
+  font-weight: 700;
+}
+
+.tabs a:hover,
+.tabs a[aria-current="page"] {
+  border-color: currentColor;
+}
+
+.tabs a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.rewards {
+  padding-block: 1.5rem 4rem;
+}
+
+.rewards header {
+  margin-block-end: 1.5rem;
+}
+
+.rewards .cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.reward {
+  padding: 1.25rem;
+}
+
+.reward h2 {
+  margin-block-start: 1rem;
+}
+
+@media (max-width: 760px) {
+  .rewards .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
