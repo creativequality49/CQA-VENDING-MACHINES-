@@ -1,6 +1,31 @@
 # CQA Automation Engine
 
-## Overview
+> Current endpoint guidance: use `/api/stripe/webhook` for platform CQA billing,
+> catalogue and FanX events, and `/api/marketplace/stripe-webhook` with its separate
+> `STRIPE_CONNECT_WEBHOOK_SECRET` for merchant Connect events. The old
+> `/api/stripe/webhook-handlers` URL is a compatibility alias of the platform
+> handler. Do not provision a second independent legacy automation/entitlement
+> stack from the historical architecture below. Current schemas and rollout
+> requirements are in `customer-fulfillment.md`, `merchant-product-fulfillment.md`
+> and `commerce-launch-verification.md`.
+>
+> Platform processing preserves the CQA billing, FanX and catalogue metadata
+> contracts; a payment email alone does not establish customer identity or access.
+> Durable event claims use `cqa_stripe_webhook_events` with processing leases.
+> Only processed events are skipped, failed events can be retried, and expired
+> claims use compare-and-swap reclamation. Completion must match the current
+> lease. Errors return retryable HTTP500 without exposing provider details.
+> Keep existing signed endpoints enabled while changing destinations deliberately;
+> no webhook configuration or checkout approval is implied by this code repair.
+
+## Historical architecture (reference only)
+
+The sections below describe the retired email-discovery automation stack. They
+are retained for context, not as the current handler or an integration guide.
+Current platform processing requires the server-created metadata described above;
+it does not create or confirm users from a payment email.
+
+### Overview
 
 The automation engine is the core system that triggers all post-purchase actions in the CQA vending machine platform. It's event-driven, auditable, and designed for reliability.
 
@@ -173,7 +198,7 @@ SUPABASE_SERVICE_ROLE_KEY=...
 
 In Stripe Dashboard:
 1. Settings → Webhooks
-2. Add endpoint: `https://your-domain.com/api/stripe/webhook-handlers`
+2. Add platform endpoint: `https://your-domain.com/api/stripe/webhook` (the older `/api/stripe/webhook-handlers` URL forwards to this handler).
 3. Enable events:
    - `checkout.session.completed`
    - `customer.subscription.created`
@@ -186,7 +211,7 @@ In Stripe Dashboard:
 Use Stripe CLI:
 
 ```bash
-stripe listen --forward-to localhost:3000/api/stripe/webhook-handlers
+stripe listen --forward-to localhost:3000/api/stripe/webhook
 ```
 
 In another terminal:
