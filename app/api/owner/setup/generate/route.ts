@@ -1,6 +1,7 @@
 import { getCqaChatProvider } from "@/lib/cqa-ai-provider";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { consumeFoundingMachineAllowance, hasFoundingMachineAccess } from "@/lib/cqa-founders-machine-access";
 import { requireCqaOwner } from "@/lib/cqa-owner-auth";
 import { buildAIExecutionPlan } from "@/lib/ai/model-router";
 
@@ -68,22 +69,26 @@ export async function POST(req: Request) {
     const { businessId } = requestSchema.parse(await req.json());
     const { business, admin } = await requireCqaOwner(req, businessId);
 
-    const [{ data: billing }, { data: setup }, { data: machine }] = await Promise.all([
+    const [{ data: billing, error: billingError }, { data: setup }, { data: machine }] = await Promise.all([
       admin.from("cqa_plan_subscriptions").select("plan,status").eq("business_id", business.id).maybeSingle(),
       admin.from("cqa_machine_setup_profiles").select("*").eq("business_id", business.id).maybeSingle(),
       admin.from("cqa_machines").select("id,slug,customization").eq("business_id", business.id).maybeSingle()
     ]);
 
-    if (!billing || !["active","trialing"].includes(billing.status)) {
+    if (billingError) throw billingError;
+    const activeSubscription = billing && ["active", "trialing"].includes(billing.status);
+    const foundingAccess = !activeSubscription && !!machine && await hasFoundingMachineAccess(business.id, machine.id);
+    if (!activeSubscription && !foundingAccess) {
       return NextResponse.json({ error: "Activate the CQA machine subscription before generating the build." }, { status: 402 });
     }
-    if (!["pro", "elite"].includes(billing.plan)) {
+    if (!foundingAccess && !["pro", "elite"].includes(billing?.plan)) {
       return NextResponse.json({
         error: "Starter includes the guided shell. Automatic AI build-and-install is available on Pro and Elite.",
         upgradeRequired: true
       }, { status: 403 });
     }
-    const buildPlan = billing.plan;
+    const buildPlan = foundingAccess ? business.plan : billing?.plan;
+    const offerLimit = buildPlan === "elite" ? 30 : buildPlan === "pro" ? 12 : 4;
     if (!setup) return NextResponse.json({ error: "Complete and save the setup questionnaire first." }, { status: 409 });
     if (!machine) return NextResponse.json({ error: "Machine shell not found." }, { status: 404 });
 
@@ -104,7 +109,7 @@ export async function POST(req: Request) {
     let aiUsed = false;
 
     if (apiKey) {
-      const maxOffers = buildPlan === "elite" ? 30 : 12;
+      if (foundingAccess) await consumeFoundingMachineAllowance(business.id, "ai_requests", 1, machine.id);
       const system = `You are the CQA Machine Builder. Convert an Australian business owner's supplied questionnaire into a draft digital vending machine. Never invent an ABN, legal status, shipping promise, stock quantity, product certification, price, social handle, or integration credential. Only create sellable offers that are directly supported by the owner's answers. If a price was not supplied, use null. Return strict JSON only, using exactly these property names and constraints:
 {
   "machineTitle": "string, 2-120 characters",
@@ -130,7 +135,7 @@ The descriptions above specify types, limits and allowed values; replace them wi
       const user = JSON.stringify({
         task: "Build the storefront configuration and offers.",
         plan: buildPlan,
-        maxOffers,
+        maxOffers: offerLimit,
         lockedTemplate: "activewear_master_v1",
         business,
         setup
@@ -165,7 +170,6 @@ The descriptions above specify types, limits and allowed values; replace them wi
       }
     }
 
-    const offerLimit = buildPlan === "elite" ? 30 : 12;
     const offers = draft.offers.slice(0, offerLimit);
     const now = new Date().toISOString();
     const customization = {

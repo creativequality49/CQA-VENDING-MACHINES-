@@ -1,4 +1,5 @@
 import "server-only";
+import { consumeFoundingMachineAllowance } from "@/lib/cqa-founders-machine-access";
 import { getCqaChatProvider, getCqaEmbeddingProvider } from "@/lib/cqa-ai-provider";
 import { getCqaSupabaseAdmin } from "@/lib/cqa-supabase-admin";
 
@@ -250,6 +251,8 @@ export async function runCqaAgent(input: {
   const apiKey = provider?.apiKey;
   const apiUrl = provider?.apiUrl || "https://api.openai.com/v1/chat/completions";
   const model = provider?.model || "gpt-4.1-mini";
+
+  if (apiKey) await consumeFoundingMachineAllowance(business.id, "ai_requests", 1, undefined, admin);
 
   const { data: run, error: runError } = await admin
     .from("cqa_ai_runs")

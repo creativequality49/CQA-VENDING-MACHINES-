@@ -12,7 +12,8 @@ const PREVIEW_LIFETIME_MS = 24 * 60 * 60 * 1000;
 function OnboardingForm() {
   const router = useRouter(); const search = useSearchParams();
   const supabase = useMemo(() => getBrowserSupabaseClient(), []);
-  const requestedPlan = search.get("plan");
+  const founderDraft = search.get("founders") === "1";
+  const requestedPlan = founderDraft ? "starter" : search.get("plan");
   const initialPlan: PlanKey = requestedPlan === "pro" || requestedPlan === "elite" ? requestedPlan : "starter";
   const [userId, setUserId] = useState<string | null>(null); const [checking, setChecking] = useState(true);
   const [name, setName] = useState(""); const [category, setCategory] = useState("Trades & Services");
@@ -29,7 +30,7 @@ function OnboardingForm() {
   const busy = useRef(false); const previewRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const chosenPlan = CQA_PLANS.find((item) => item.key === plan)!;
-  const stepNames = ["Business", "Offers & style", "Preview", "Plan & launch"];
+  const stepNames = ["Business", "Offers & style", "Preview", founderDraft ? "Save draft" : "Plan & launch"];
   const reviewPreview = () => {
     setStep(2);
     previewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -94,17 +95,18 @@ function OnboardingForm() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (busy.current) return;
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
-    const saveDraft = submitter instanceof HTMLButtonElement && submitter.value === "draft";
+    const saveDraft = founderDraft || submitter instanceof HTMLButtonElement && submitter.value === "draft";
     if (usingExample && name.trim() === "Example Studio") { setError("Replace the sample business name with your own before saving or continuing. Trying the example preview is free."); return; }
     if (!saveDraft && !reviewed) { setError("Review your personalised template and confirm it below before continuing."); reviewPreview(); return; }
-    if (!userId) { router.push(`/login?next=${encodeURIComponent(`/onboarding?plan=${plan}${plan === "pro" && launchPackage ? "&package=launch" : ""}`)}`); return; }
+    if (!userId) { router.push(`/login?next=${encodeURIComponent(founderDraft ? "/onboarding?founders=1" : `/onboarding?plan=${plan}${plan === "pro" && launchPackage ? "&package=launch" : ""}`)}`); return; }
     busy.current = true; setSubmissionMode(saveDraft ? "draft" : "activate"); setLoading(true); setError("");
     let workspaceSaved = false;
+    const workspacePlan = founderDraft ? "starter" : plan;
     try {
       const { data: sessionData } = await supabase.auth.getSession(); const token = sessionData.session?.access_token;
       if (!token) { setError("Your login session expired. Please log in again."); return; }
       const headers = { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
-      const response = await fetch("/api/onboarding", { method: "POST", headers, body: JSON.stringify({ name, category, description, location, phone, businessEmail, plan }) });
+      const response = await fetch("/api/onboarding", { method: "POST", headers, body: JSON.stringify({ name, category, description, location, phone, businessEmail, plan: workspacePlan }) });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.businessId) { setError(result.error || "Could not create the business workspace."); return; }
       workspaceSaved = true;
@@ -122,10 +124,10 @@ function OnboardingForm() {
       // Existing setup is never overwritten. An identical saved preview can retry checkout.
       if (result.existing && (!businessMatches || (currentSetup.setup && !savedPreviewMatches))) { setError("You already have a workspace with different saved details. Open your existing setup below to review or change those details before activating; this example has not replaced them."); return; }
       if (!currentSetup.setup) {
-        const setupSave = await fetch("/api/owner/setup", { method: "POST", headers, body: JSON.stringify({ businessId: result.businessId, setupMode: plan === "starter" ? "shell" : "guided", businessSummary: description, primaryColor: colour, answers: { catalogBrief }, completedSteps: ["business", "preview"] }) });
+        const setupSave = await fetch("/api/owner/setup", { method: "POST", headers, body: JSON.stringify({ businessId: result.businessId, setupMode: workspacePlan === "starter" ? "shell" : "guided", businessSummary: description, primaryColor: colour, answers: { catalogBrief }, completedSteps: ["business", "preview"] }) });
         if (!setupSave.ok) { setError("Your workspace is saved, but the preview brief could not be saved. Please retry before checkout."); return; }
       }
-      if (saveDraft) { router.push("/owner/dashboard"); return; }
+      if (saveDraft) { router.push(founderDraft ? "/founders/dashboard" : "/owner/dashboard"); return; }
       const billingResponse = await fetch("/api/cqa-billing/checkout", { method: "POST", headers, body: JSON.stringify({ kind: "plan", businessId: result.businessId, plan, launchPackage: plan === "pro" && launchPackage }) });
       const billing = await billingResponse.json().catch(() => ({}));
       if (billingResponse.ok && billing.url) { window.location.assign(billing.url); return; }
@@ -135,7 +137,7 @@ function OnboardingForm() {
     finally { busy.current = false; setLoading(false); }
   }
   return <form ref={formRef} onSubmit={submit} className="glass-card cqa-launch-form cqa-launch-wizard">
-    <div className="cqa-launch-intro"><span id="machine-preview" className="cqa-anchor" aria-hidden="true" /><span className="eyebrow">DESIGN FIRST · NO PAYMENT REQUIRED</span><h1>Build Your <em>Digital Machine</em></h1><p className="small">Create your own branded digital storefront in four steps. Design and preview for free, then choose whether to activate.</p><Link href="/pricing">Compare plans</Link></div>
+    <div className="cqa-launch-intro"><span id="machine-preview" className="cqa-anchor" aria-hidden="true" /><span className="eyebrow">DESIGN FIRST · NO PAYMENT REQUIRED</span><h1>Build Your <em>Digital Machine</em></h1><p className="small">Create your own branded digital storefront in four steps. Design and preview for free, then choose whether to activate.</p>{founderDraft ? <Link href="/founders/dashboard">Back to founding member dashboard</Link> : <Link href="/pricing">Compare plans</Link>}</div>
     <nav className="cqa-launch-stepper" aria-label="Launch setup progress" aria-live="polite">
       <span className="cqa-step-count">STEP {step + 1} OF {stepNames.length}</span>
       <div>{stepNames.map((label, index) => <button key={label} type="button" className={index === step ? "is-current" : index < step ? "is-complete" : ""} aria-current={index === step ? "step" : undefined} disabled={index > step} onClick={() => { setStep(index); window.scrollTo({ top: 0, behavior: "smooth" }); }}><i>{index < step ? "✓" : index + 1}</i><span>{label}</span></button>)}</div>
@@ -156,15 +158,15 @@ function OnboardingForm() {
       <div className="cqa-brand-picker"><div><strong>Brand accent</strong><p className="small">Preview your machine with a colour you like.</p></div><label><span className="small">Accent colour</span><input type="color" aria-label="Preview brand accent colour" value={colour} onChange={(event) => setColour(event.target.value)} /><span className="small">{colour}</span></label></div>
     </section> : null}
     {step === 2 ? <section className="cqa-wizard-panel cqa-launch-preview" aria-labelledby="preview-heading"><div ref={previewRef} id="machine-preview-content"><span className="eyebrow">YOUR PERSONALISED TEMPLATE</span><h3 id="preview-heading">A first look at your machine</h3><p className="small">This is an illustrative design using your answers. It is not AI-generated or published. Review final content and layout in your workspace before publishing.</p><CqaMachinePreview name={name} category={category} description={description} location={location} offers={offers} colour={colour} /></div><div className="cqa-preview-edit-actions"><button type="button" className="button ghost" onClick={() => setStep(0)}>Edit business details</button><button type="button" className="button ghost" onClick={() => setStep(1)}>Edit offers & style</button></div></section> : null}
-    {step === 3 ? <section className="cqa-wizard-panel cqa-launch-plan-section"><p className="small" role="status">Customer payments are paused while CQA completes launch verification. You can save a free draft or <Link href="/founding-customers">request founding-customer early access</Link>. Reviewing a plan here does not activate a subscription.</p><fieldset className="cqa-plan-options"><legend className="small">Choose your machine plan</legend><div className="grid grid-3">{CQA_PLANS.map((item) => <label key={item.key} className="glass-card" style={{ padding: "1rem", cursor: "pointer", border: plan === item.key ? "1px solid #ff7bd3" : undefined }}><input type="radio" name="plan" checked={plan === item.key} onChange={() => setPlan(item.key)} /> <strong>{item.name}</strong><br /><span className="small">A${item.price}/month · {item.fee}% sale fee</span><br /><span className="small"><strong>{item.setupMode}</strong> · {item.automationLevel}</span></label>)}</div></fieldset>
+    {step === 3 ? <section className="cqa-wizard-panel cqa-launch-plan-section">{founderDraft ? <p className="small">Save your machine draft for the CQA team to review and activate. This step does not charge your card or start your access period.</p> : <><p className="small" role="status">Customer payments are paused while CQA completes launch verification. You can save a free draft or <Link href="/founding-customers">request founding-customer early access</Link>. Reviewing a plan here does not activate a subscription.</p><fieldset className="cqa-plan-options"><legend className="small">Choose your machine plan</legend><div className="grid grid-3">{CQA_PLANS.map((item) => <label key={item.key} className="glass-card" style={{ padding: "1rem", cursor: "pointer", border: plan === item.key ? "1px solid #ff7bd3" : undefined }}><input type="radio" name="plan" checked={plan === item.key} onChange={() => setPlan(item.key)} /> <strong>{item.name}</strong><br /><span className="small">A${item.price}/month · {item.fee}% sale fee</span><br /><span className="small"><strong>{item.setupMode}</strong> · {item.automationLevel}</span></label>)}</div></fieldset>
       {plan === "pro" ? <label className="glass-card cqa-launch-package" style={{ padding: "1rem" }}><input type="checkbox" checked={launchPackage} onChange={(event) => setLaunchPackage(event.target.checked)} /> <strong>Add Pro Launch Package — A$997 one-time setup</strong><p className="small">Branded setup, offers loaded, payment connection, automation, receptionist and sales follow-up drafts, and launch configuration. Pro remains A$297/month.</p></label> : null}
       <div className="glass-card cqa-plan-summary"><div><span className="eyebrow">COST SUMMARY</span><strong>{chosenPlan.name}: A${chosenPlan.price}/month + {chosenPlan.fee}% CQA sale fee</strong></div><details><summary>What’s included in {chosenPlan.name}</summary><p className="small">{chosenPlan.slots} · {chosenPlan.setupMode} · {chosenPlan.automationLevel}</p><ul className="small">{chosenPlan.features.map((feature) => <li key={feature}>{feature}</li>)}</ul><p className="small">{plan === "starter" ? "You fill and configure the machine yourself using guided setup." : "The paid build prepares drafts from your fuller setup answers. Review and edit them before going live; this free preview does not run AI."} Stripe processing fees are additional. Publishing and taking customer payments requires completing your Stripe connection.</p></details><strong>{plan === "pro" && launchPackage ? "First payment: A$1,294 (A$997 setup + A$297 first month). Then A$297/month." : `First payment: A$${chosenPlan.price}. Then A$${chosenPlan.price}/month.`}</strong></div>
-      <label className="cqa-review-confirmation"><input type="checkbox" checked={reviewed} onChange={(event) => setReviewed(event.target.checked)} /><span className="small">I reviewed the template and costs. I understand this is a draft example and I will finish setup and review my machine before publishing.</span></label>
+      <label className="cqa-review-confirmation"><input type="checkbox" checked={reviewed} onChange={(event) => setReviewed(event.target.checked)} /><span className="small">I reviewed the template and costs. I understand this is a draft example and I will finish setup and review my machine before publishing.</span></label></>}
       {userId ? <label className="cqa-contact-email"><span className="small">Business contact email</span><input type="email" required maxLength={200} value={businessEmail} onChange={(e) => setBusinessEmail(e.target.value)} /></label> : <p className="small">Your preview is free. Login is needed only to save a private workspace or continue to Stripe. Your business draft stays in this browser for up to 24 hours.</p>}
       {error ? <div role="alert" className="cqa-launch-error">{error}{userId ? <p><Link href="/owner/setup">Open my existing machine setup</Link></p> : null}</div> : null}
-      <button className="button primary cqa-activate-cta" type="submit" name="action" value="activate" disabled={loading || checking || !restored} style={{ justifyContent: "center" }}>{loading && submissionMode === "activate" ? "Creating secure checkout…" : userId ? "Continue with reviewed preview to Stripe" : "Keep my preview & continue to secure login"}</button>
-      <button className="button ghost cqa-save-draft" type="submit" name="action" value="draft" disabled={loading || checking || !restored} style={{ justifyContent: "center" }}>{loading && submissionMode === "draft" ? "Saving your draft…" : userId ? "Save a draft without paying" : "Log in to save a free draft"}</button>
-      <p className="small">A saved draft does not activate a plan or buy the Launch Package.</p>
+      {!founderDraft && <button className="button primary cqa-activate-cta" type="submit" name="action" value="activate" disabled={loading || checking || !restored} style={{ justifyContent: "center" }}>{loading && submissionMode === "activate" ? "Creating secure checkout…" : userId ? "Continue with reviewed preview to Stripe" : "Keep my preview & continue to secure login"}</button>}
+      <button className="button ghost cqa-save-draft" type="submit" name="action" value="draft" disabled={loading || checking || !restored} style={{ justifyContent: "center" }}>{loading && submissionMode === "draft" ? "Saving your draft…" : userId ? founderDraft ? "Save machine draft" : "Save a draft without paying" : "Log in to save a free draft"}</button>
+      {!founderDraft && <p className="small">A saved draft does not activate a plan or buy the Launch Package.</p>}
     </section> : null}
     <div className="cqa-wizard-controls">{step > 0 ? <button type="button" className="button ghost" onClick={previousStep}>← Back</button> : <span />}{step < 3 ? <button type="button" className="button primary" onClick={continueStep}>Continue to {stepNames[step + 1]} →</button> : null}</div>
   </form>;

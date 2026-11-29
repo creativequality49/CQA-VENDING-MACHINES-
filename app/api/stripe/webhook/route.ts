@@ -8,6 +8,7 @@ import {
   upsertCheckoutEntitlement
 } from "@/lib/entitlements";
 import { handleFanXStripeEvent } from "@/lib/fanx-commerce";
+import { handleCqaFoundersStripeEvent } from "@/lib/cqa-founders-stripe";
 import { handleCqaBillingStripeEvent } from "@/lib/cqa-billing";
 import { getStripeClient } from "@/lib/stripe";
 import { claimCqaWebhookEvent, finishCqaWebhookEvent } from "@/lib/cqa-webhook-events";
@@ -44,10 +45,11 @@ export async function POST(req: Request) {
   if (claim.duplicate) return NextResponse.json({ ok: true, duplicate: true });
   claimedAt = claim.claimedAt;
 
-  const cqaBillingHandled = await handleCqaBillingStripeEvent(event);
-  const fanXHandled = cqaBillingHandled ? false : await handleFanXStripeEvent(event);
+  const foundersHandled = await handleCqaFoundersStripeEvent(event);
+  const cqaBillingHandled = !foundersHandled && await handleCqaBillingStripeEvent(event);
+  const fanXHandled = !foundersHandled && !cqaBillingHandled && await handleFanXStripeEvent(event);
 
-  if (!cqaBillingHandled && !fanXHandled) {
+  if (!foundersHandled && !cqaBillingHandled && !fanXHandled) {
     switch (event.type) {
       case "checkout.session.completed":
       case "checkout.session.async_payment_succeeded": {

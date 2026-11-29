@@ -19,7 +19,7 @@ export class CustomerRequestError extends Error {
     super(message);
   }
 }
-export function useCustomerSession(nextPath: string) {
+export function useCustomerSession(nextPath: string, redirectWhenSignedOut = true) {
   const router = useRouter();
   const [identity, setIdentity] = useState<Identity>({
     status: "loading",
@@ -44,8 +44,8 @@ export function useCustomerSession(nextPath: string) {
     session.current = null;
     if (alive.current)
       setIdentity({ status: "signed_out", key: "", email: "", error: "" });
-    router.replace(`/login?next=${encodeURIComponent(nextPath)}`);
-  }, [clearRequests, nextPath, router]);
+    if (redirectWhenSignedOut) router.replace(`/login?next=${encodeURIComponent(nextPath)}`);
+  }, [clearRequests, nextPath, redirectWhenSignedOut, router]);
   useEffect(() => {
     alive.current = true;
     let active = true;

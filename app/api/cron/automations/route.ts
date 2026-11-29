@@ -1,4 +1,7 @@
 import { NextResponse } from "next/server";
+import { reconcileFoundersCheckout } from "@/lib/cqa-founders-stripe";
+import { getCqaSupabaseAdmin } from "@/lib/cqa-supabase-admin";
+import { sendFoundersMail } from "@/lib/cqa-founders-mail";
 import { resumeDueAutomationRuns } from "@/lib/cqa-automation-engine";
 
 export const runtime = "nodejs";
@@ -14,8 +17,16 @@ export async function GET(req: Request) {
   }
 
   try {
-    const results = await resumeDueAutomationRuns(25);
-    return NextResponse.json({ ok: true, processed: results.length, results });
+    const [results, foundersMail, foundersCheckout, foundersUnpublished] = await Promise.all([
+      resumeDueAutomationRuns(25),
+      sendFoundersMail(req).catch(() => ({ unavailable: true })),
+      reconcileFoundersCheckout().catch(() => ({ unavailable: true })),
+      (async () => {
+        const { data, error } = await getCqaSupabaseAdmin().rpc("cqa_founders_unpublish_ended");
+        return error ? null : data;
+      })().catch(() => null),
+    ]);
+    return NextResponse.json({ ok: true, processed: results.length, results, foundersMail, foundersCheckout, foundersUnpublished });
   } catch (error) {
     return NextResponse.json({ ok: false, error: error instanceof Error ? error.message : "Automation cron failed." }, { status: 500 });
   }

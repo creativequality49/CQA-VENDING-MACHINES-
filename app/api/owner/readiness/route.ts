@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireCqaOwner } from "@/lib/cqa-owner-auth";
 import { evaluateCqaMachineReadiness } from "@/lib/cqa-machine-readiness";
+import { hasFoundingMachineAccess } from "@/lib/cqa-founders-machine-access";
 import { isActiveBillingStatus } from "@/lib/cqa-billing";
 import { getStripeClient } from "@/lib/stripe";
 import { getCqaSiteUrl } from "@/lib/cqa-site-url";
@@ -23,7 +24,7 @@ export async function GET(req: Request) {
     if ([machine, offers, billing, connection].some(result => result.error) || !machine.data) throw Error("Readiness data unavailable");
     let siteUrl: string | undefined; try { siteUrl = getCqaSiteUrl(req); } catch { /* returned as actionable check */ }
     const readiness = await evaluateCqaMachineReadiness({ businessId: business.id, machineId: machine.data.id, title: machine.data.title, offers: offers.data || [], siteUrl, environment: process.env, verifyAsset: verifyPrivateMarketplaceAsset });
-    if (!isActiveBillingStatus(billing.data?.status)) readiness.checks.push({ code: "ACTIVE_PLAN_REQUIRED", message: "Activate your machine plan before publishing." });
+    if (!isActiveBillingStatus(billing.data?.status) && !await hasFoundingMachineAccess(business.id, machine.data.id)) readiness.checks.push({ code: "ACTIVE_PLAN_REQUIRED", message: "Activate your machine plan before publishing." });
     if (!connection.data?.stripe_account_id) readiness.checks.push({ code: "STRIPE_CONNECTION_REQUIRED", message: "Connect the business Stripe account." });
     else {
       try {

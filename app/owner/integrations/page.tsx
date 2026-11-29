@@ -1,5 +1,6 @@
 "use client";
 
+import { checkFoundingMachineAccess } from "@/lib/cqa-founders-client";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { getBrowserSupabaseClient } from "@/lib/cqa-marketplace";
@@ -24,6 +25,7 @@ export default function OwnerIntegrationsPage() {
   const [business, setBusiness] = useState<Business | null>(null);
   const [connections, setConnections] = useState<Connection[]>([]);
   const [billingStatus, setBillingStatus] = useState("");
+  const [foundingAccess, setFoundingAccess] = useState(false);
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -45,6 +47,7 @@ export default function OwnerIntegrationsPage() {
     ]);
     setConnections((c as Connection[] | null) || []);
     setBillingStatus(billing?.status || "");
+    setFoundingAccess(!["active", "trialing"].includes(billing?.status || "") && await checkFoundingMachineAccess(b.id, sessionData.session?.access_token || ""));
   }
 
   useEffect(() => { void load(); }, [supabase]);
@@ -123,7 +126,7 @@ export default function OwnerIntegrationsPage() {
     return <main className="container owner-connections-page"><section className="glass-card setup-panel"><h1>Connect a business machine first.</h1><Link href="/onboarding" className="button primary">Start onboarding</Link></section></main>;
   }
 
-  const activeBilling = ["active","trialing"].includes(billingStatus);
+  const activeBilling = foundingAccess || ["active", "trialing"].includes(billingStatus);
 
   return (
     <main className="container owner-connections-page">
