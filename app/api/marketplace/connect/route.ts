@@ -1,6 +1,7 @@
 import { getCqaSiteUrl } from "@/lib/cqa-site-url";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { hasFoundingMachineAccess } from "@/lib/cqa-founders-machine-access";
 import { getStripeClient } from "@/lib/stripe";
 import {
   getAuthenticatedSupabaseClient,
@@ -39,13 +40,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Business not found or not owned by this account." }, { status: 403 });
     }
 
-    const { data: planBilling } = await ownerClient
+    const { data: planBilling, error: planError } = await ownerClient
       .from("cqa_plan_subscriptions")
       .select("status")
       .eq("business_id", business.id)
       .maybeSingle();
 
-    if (!planBilling || !["active", "trialing"].includes(planBilling.status)) {
+    if (planError) throw planError;
+    if (!["active", "trialing"].includes(planBilling?.status) && !await hasFoundingMachineAccess(business.id)) {
       return NextResponse.json(
         { error: "Activate the CQA machine plan before connecting customer payments." },
         { status: 402 }

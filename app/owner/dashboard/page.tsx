@@ -3,7 +3,7 @@
 import dashboardStyles from "./dashboard.module.css";
 import { WorkspaceConstellation } from "@/components/WorkspaceConstellation";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { hasIncludedCqaWorker } from "@/lib/cqa-worker-access";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -33,6 +33,7 @@ export default function OwnerDashboardPage() {
   const [account, setAccount] = useState<ConnectedAccount | null>(null);
   const [workers, setWorkers] = useState<Worker[]>([]);
   const [planSubscription, setPlanSubscription] = useState<PlanSubscription | null>(null);
+  const [foundingAccess, setFoundingAccess] = useState<{ active: boolean; aiAvailable?: boolean } | null>(null);
   const [workerSubscriptions, setWorkerSubscriptions] = useState<WorkerSubscription[]>([]);
   const [billingBusy, setBillingBusy] = useState("");
   const [message, setMessage] = useState("");
@@ -47,7 +48,7 @@ export default function OwnerDashboardPage() {
   const [refundTerms, setRefundTerms] = useState("");
   const [changeRequest, setChangeRequest] = useState("");
 
-  async function load(ownerId: string) {
+  const load = useCallback(async (ownerId: string, accessToken: string) => {
     setError("");
     const { data: businesses, error: businessError } = await supabase.from("cqa_businesses").select("id,name,slug,category,plan,status,verified").eq("owner_id", ownerId).order("created_at", { ascending: true }).limit(1);
     if (businessError) { setError(businessError.message); setChecking(false); return; }
@@ -65,7 +66,18 @@ export default function OwnerDashboardPage() {
       supabase.from("cqa_worker_subscriptions").select("worker_id,status,current_period_end,cancel_at_period_end,stripe_customer_id").eq("business_id", first.id),
       supabase.from("cqa_orders").select("id,customer_email,status,amount_cents,currency,created_at").eq("business_id", first.id).order("created_at", { ascending: false }).limit(20)
     ]);
-    setMachine((machineResult.data?.[0] as Machine | undefined) || null);
+    const firstMachine = (machineResult.data?.[0] as Machine | undefined) ?? null;
+    setMachine(firstMachine);
+    if (firstMachine && !["active", "trialing"].includes(planBillingResult.data?.status || "")) {
+      const query = new URLSearchParams({ businessId: first.id, machineId: firstMachine.id });
+      const access = await fetch(`/api/owner/founding-access?${query}`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        cache: "no-store"
+      }).then(async (response) => response.ok ? await response.json() : null).catch(() => null);
+      setFoundingAccess(access);
+    } else {
+      setFoundingAccess(null);
+    }
     setOffers((offerResult.data as Offer[] | null) || []);
     setBookings((bookingResult.data as Booking[] | null) || []);
     setAccount((accountResult.data as ConnectedAccount | null) || null);
@@ -75,15 +87,15 @@ export default function OwnerDashboardPage() {
     setOrders((orderResult.data as Order[] | null) || []);
     setOrderError(orderResult.error ? "Orders could not be loaded. Refresh to try again." : "");
     setChecking(false);
-  }
+  }, [supabase]);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       const id = data.session?.user.id ?? null;
       setUserId(id);
-      if (id) load(id); else router.replace("/login?next=/owner/dashboard");
+      if (id && data.session) void load(id, data.session.access_token); else router.replace("/login?next=/owner/dashboard");
     });
-  }, [router, supabase]);
+  }, [load, router, supabase]);
 
   useEffect(() => {
     if (search.get("created") === "1") setMessage("Your business machine has been created. Activate the CQA plan below to continue launch setup.");
@@ -109,7 +121,8 @@ export default function OwnerDashboardPage() {
     setOfferName(""); setOfferDescription(""); setPrice("");
     setDeliveryDescription(""); setDeliveryTiming(""); setSupportDetails(""); setRefundTerms("");
     setMessage("Offer added to your machine workspace.");
-    await load(userId);
+    const { data } = await supabase.auth.getSession();
+    if (data.session?.user.id === userId) await load(userId, data.session.access_token);
   }
 
   async function startBilling(kind: "plan" | "worker", value: string) {
@@ -176,8 +189,8 @@ export default function OwnerDashboardPage() {
   async function connectStripe() {
     if (!business) return;
     setError("");
-    if (!["active", "trialing"].includes(planSubscription?.status || "")) {
-      setError("Activate the CQA machine plan before connecting customer payments.");
+    if (!["active", "trialing"].includes(planSubscription?.status || "") && !foundingAccess?.active) {
+      setError("Your machine needs an active plan or founding access before connecting customer payments.");
       return;
     }
     const { data } = await supabase.auth.getSession();
@@ -197,6 +210,8 @@ export default function OwnerDashboardPage() {
 
   const enabledWorkerIds = new Set(workers.filter((worker) => worker.enabled).map((worker) => worker.worker_id));
   const activePlan = ["active", "trialing"].includes(planSubscription?.status || "");
+  const activeMachine = activePlan || Boolean(foundingAccess?.active);
+  const foundingAI = Boolean(foundingAccess?.active && foundingAccess.aiAvailable);
   const workerBillingById = new Map(workerSubscriptions.map((item) => [item.worker_id, item]));
   const planDefinition = CQA_PLANS.find((item) => item.key === business.plan);
   return (
@@ -222,11 +237,17 @@ export default function OwnerDashboardPage() {
       <section className="grid grid-3" style={{ marginBottom: "1rem" }}>
         <article className="glass-card" style={{ padding: "1rem" }}><span className="eyebrow">OFFERS</span><h2>{offers.length}</h2><p className="small">Products, services and bookings configured.</p></article>
         <article className="glass-card" style={{ padding: "1rem" }}><span className="eyebrow">LEADS / BOOKINGS</span><h2>{bookings.length}</h2><p className="small">Most recent requests visible below.</p></article>
-        <article className="glass-card" style={{ padding: "1rem" }}><span className="eyebrow">AI WORKERS</span><h2>{activePlan && ["pro", "elite"].includes(planSubscription?.plan || "") ? 3 : enabledWorkerIds.size}</h2><p className="small">Operational workers enabled.</p></article>
+        <article className="glass-card" style={{ padding: "1rem" }}><span className="eyebrow">AI WORKERS</span><h2>{foundingAI || (activePlan && ["pro", "elite"].includes(planSubscription?.plan || "")) ? 3 : enabledWorkerIds.size}</h2><p className="small">Operational workers enabled.</p></article>
       </section>
 
       <section className="grid grid-2" style={{ marginBottom: "1rem" }}>
         <article className="glass-card" style={{ padding: "1.25rem" }}>
+          {foundingAccess?.active ? <>
+            <span className="eyebrow">CQA FOUNDING MEMBERS</span>
+            <h2>Founding access is active</h2>
+            <p className="small">View your access dates and allowances in your founding member dashboard.</p>
+            <Link className="button ghost" href="/founders/dashboard">View founding access</Link>
+          </> : <>
           <span className="eyebrow">CQA MACHINE BILLING</span>
           <h2>{planDefinition?.name || business.plan.toUpperCase()} plan</h2>
           <p className="small">Status: <strong>{planSubscription?.status || "payment required"}</strong>{planSubscription?.cancel_at_period_end ? " · cancels at period end" : ""}</p>
@@ -234,14 +255,14 @@ export default function OwnerDashboardPage() {
           <div style={{ display: "flex", gap: ".7rem", flexWrap: "wrap" }}>
             {!activePlan ? <button className="button primary" type="button" disabled={Boolean(billingBusy)} onClick={() => startBilling("plan", business.plan)}>{billingBusy.startsWith("plan:") ? "Opening Stripe…" : "Activate Machine Plan"}</button> : null}
             {planSubscription?.stripe_customer_id ? <button className="button ghost" type="button" disabled={Boolean(billingBusy)} onClick={manageBilling}>{billingBusy === "portal" ? "Opening…" : "Manage CQA Billing"}</button> : null}
-          </div>
+          </div></>}
         </article>
 
         <article className="glass-card" style={{ padding: "1.25rem" }}>
           <span className="eyebrow">CUSTOMER PAYMENTS</span><h2>Stripe Connect</h2>
-          <p className="small">{account?.onboarding_complete && account.charges_enabled ? "Your connected business account is ready to accept eligible machine payments." : activePlan ? "Connect the business’s own Stripe account before CQA publishes paid offers." : "Activate your CQA machine plan first. Stripe Connect unlocks after plan activation."}</p>
+          <p className="small">{account?.onboarding_complete && account.charges_enabled ? "Your connected business account is ready to accept eligible machine payments." : activeMachine ? "Connect the business’s own Stripe account before CQA publishes paid offers." : "Stripe Connect requires an active machine plan or founding access."}</p>
           <div style={{ display: "flex", gap: ".7rem", flexWrap: "wrap" }}>
-            <button className={activePlan ? "button primary" : "button ghost"} type="button" disabled={!activePlan} onClick={connectStripe}>{account?.stripe_account_id ? "Continue / Review Stripe Setup" : "Connect Business Stripe"}</button>
+            <button className={activeMachine ? "button primary" : "button ghost"} type="button" disabled={!activeMachine} onClick={connectStripe}>{account?.stripe_account_id ? "Continue / Review Stripe Setup" : "Connect Business Stripe"}</button>
             {machine?.status === "live" ? <Link className="button ghost" href={`/machine/${machine.slug}`}>View Live Machine</Link> : null}
           </div>
         </article>
@@ -262,16 +283,16 @@ export default function OwnerDashboardPage() {
         <div className="grid grid-2">
           {CQA_WORKERS.map(([id, name, price, description]) => {
             const billing = workerBillingById.get(id);
-            const included = hasIncludedCqaWorker(planSubscription?.plan, planSubscription?.status, id);
+            const included = foundingAI || hasIncludedCqaWorker(planSubscription?.plan, planSubscription?.status, id);
             const active = included || (["active", "trialing"].includes(billing?.status || "") && enabledWorkerIds.has(id) && activePlan);
             return (
               <article key={id} className="glass-card" style={{ padding: "1rem" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: ".7rem", alignItems: "center" }}><h3 style={{ margin: 0 }}>{name}</h3><span className="eyebrow">{included ? "INCLUDED" : active ? "ACTIVE" : billing?.status || "AVAILABLE"}</span></div>
                 <p className="small">{description}</p>
-                <strong>{included ? "Included in your plan" : `$${price} AUD/month on Starter`}</strong>
+                <strong>{included ? foundingAI ? "Included in founding access" : "Included in your plan" : `$${price} AUD/month on Starter`}</strong>
                 <div style={{ marginTop: ".7rem" }}>
                   {active ? <Link href={`/owner/workers?worker=${id}`} className="button primary">Open worker</Link> : null}
-                  {active
+                  {active && foundingAI ? null : active
                     ? <button type="button" className="button ghost" onClick={manageBilling} disabled={Boolean(billingBusy)}>Manage subscription</button>
                     : <button type="button" className="button primary" disabled={!activePlan || Boolean(billingBusy)} onClick={() => startBilling("worker", id)}>{!activePlan ? "Activate plan first" : billingBusy === `worker:${id}` ? "Opening Stripe…" : "Subscribe & Activate"}</button>}
                 </div>

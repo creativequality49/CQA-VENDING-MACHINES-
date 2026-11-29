@@ -29,6 +29,7 @@ assert.ok((await readiness({...base,offers:[physical]})).checks.some(c=>c.code==
 console.log('PASS machine readiness: valid digital HEAD, storage mismatch/outage, tenant isolation, private config, HTTPS, receipts, service contract, storefront isolation and stock holds');
 
 const endpoint=evaluate('app/api/owner/readiness/route.ts',{
+  '@/lib/cqa-founders-machine-access':{hasFoundingMachineAccess:async()=>false},
  'next/server':{NextResponse:{json:(body,init)=>({body,...init})}},'zod':require('zod'),
  '@/lib/cqa-owner-auth':{requireCqaOwner:async()=>{throw Object.assign(Error('Authentication required.'),{status:401})}},
  '@/lib/cqa-machine-readiness':{evaluateCqaMachineReadiness:readiness},'@/lib/cqa-billing':{},'@/lib/stripe':{},'@/lib/cqa-site-url':{},'@/lib/cqa-launch-gate':{},'@/lib/storage':{}

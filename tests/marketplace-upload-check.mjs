@@ -81,6 +81,12 @@ function harness(options = {}) {
     'next/server': { NextResponse: { json: (body, init) => Response.json(body, init) } },
     '@/lib/cqa-marketplace-assets': assets,
     '@/lib/cqa-launch-gate': { isCqaDigitalCheckoutAllowed: () => !options.launchClosed },
+    '@/lib/cqa-founders-machine-access': {
+      consumeFoundingMachineAllowance: async () => {
+        if (options.allowanceExhausted) throw Object.assign(Error('Founding storage allowance exceeded'), { status: 409 });
+        return null;
+      },
+    },
     '@/lib/cqa-marketplace': { getPublicSupabaseClient: () => ({ auth: { getUser: async token => {
       if (options.providerError) throw new Error('private-auth-provider-detail');
       if (options.badToken || token !== 'valid-token') return { data: { user: null }, error: new Error('invalid') };

@@ -1,5 +1,6 @@
 "use client";
 
+import { checkFoundingMachineAccess } from "@/lib/cqa-founders-client";
 import { ChangeEvent, DragEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -71,6 +72,7 @@ export default function OwnerSetupPage() {
   const [offers, setOffers] = useState<SetupOffer[]>([]);
   const [productOfferId, setProductOfferId] = useState("");
   const [billingStatus, setBillingStatus] = useState("");
+  const [foundingAccess, setFoundingAccess] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [building, setBuilding] = useState(false);
@@ -97,7 +99,7 @@ export default function OwnerSetupPage() {
   const [integrationPriorities, setIntegrationPriorities] = useState<string[]>([]);
 
   const plan = business ? CQA_PLANS.find((item) => item.key === business.plan) : null;
-  const activeBilling = ["active", "trialing"].includes(billingStatus);
+  const activeBilling = foundingAccess || ["active", "trialing"].includes(billingStatus);
 
   async function accessToken() {
     const { data } = await supabase.auth.getSession();
@@ -196,6 +198,7 @@ export default function OwnerSetupPage() {
         .eq("business_id", b.id)
         .maybeSingle();
       setBillingStatus(billing?.status || "");
+      setFoundingAccess(!["active", "trialing"].includes(billing?.status || "") && !!result.machine && await checkFoundingMachineAccess(b.id, token, result.machine.id));
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Unable to load machine setup. Please try again.");
     } finally {
@@ -422,7 +425,7 @@ export default function OwnerSetupPage() {
             <span className="eyebrow">YOUR PLAN</span>
             <h2>{plan?.name}</h2>
             <p className="small">{plan?.setupMode}</p>
-            <p className="small">Billing: <strong>{billingStatus || "payment required"}</strong></p>
+            <p className="small">Access <strong>{foundingAccess ? "Founding member" : billingStatus || "payment required"}</strong></p>
             {!activeBilling ? <Link href="/owner/dashboard" className="button primary">Activate plan</Link> : null}
           </article>
 
@@ -451,16 +454,16 @@ export default function OwnerSetupPage() {
       <section className="glass-card setup-build-panel">
         <div>
           <span className="eyebrow">BUILD MODE</span>
-          <h2>{business.plan === "elite" ? "Done-for-you machine draft" : business.plan === "pro" ? "AI-assisted machine build" : "Guided editable shell"}</h2>
+          <h2>{business.plan === "elite" ? "Done-for-you machine draft" : business.plan === "pro" || foundingAccess ? "AI-assisted machine build" : "Guided editable shell"}</h2>
           <p className="small">
-            {business.plan === "starter"
+            {business.plan === "starter" && !foundingAccess
               ? "Starter keeps the locked CQA shell and lets you load products manually. Upgrade to Pro for automatic build-and-install from your questionnaire."
               : "CQA can turn your saved answers into machine copy, colours, draft products/services, fulfilment fields and integration recommendations. Generated offers stay inactive until you review them."}
           </p>
         </div>
         <div className="setup-build-actions">
           <button type="button" className="button ghost" disabled={saving || building} onClick={() => void saveSetup()}>{saving ? "Saving…" : "Save progress"}</button>
-          {business.plan === "starter"
+          {business.plan === "starter" && !foundingAccess
             ? <Link href="/pricing" className="button primary">Upgrade for AI build</Link>
             : <button type="button" className="button primary" disabled={!activeBilling || saving || building} onClick={() => void buildMachine()}>{building ? "Building machine…" : "Build & install draft"}</button>}
           <Link href="/owner/dashboard" className="button ghost">Connect Stripe</Link>

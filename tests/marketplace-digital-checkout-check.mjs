@@ -69,6 +69,7 @@ function harness(options = {}) {
     '@/lib/stripe': { getStripeClient: () => stripe },
     '@/lib/cqa-supabase-admin': { getCqaSupabaseAdmin: () => admin },
     '@/lib/cqa-billing': { isActiveBillingStatus: status => ['active', 'trialing'].includes(status) },
+    '@/lib/cqa-founders-machine-access': { hasFoundingMachineAccess: async (business, machine) => options.foundingAccess === true && business === businessId && machine === machineId },
     '@/lib/cqa-marketplace-assets': assets,
     '@/lib/cqa-marketplace': { platformFeePercent: originalMarket.platformFeePercent,
       getPublicSupabaseClient: () => ({
@@ -93,6 +94,12 @@ function harness(options = {}) {
         body: JSON.stringify({ machineSlug: 'test-store', offerId, ...extra }) }));
     } };
 }
+
+await test('a linked active founding machine can accept payments without a recurring plan', async () => {
+  const test = harness({ inactive: true, foundingAccess: true });
+  assert.equal((await test.post()).status, 200);
+  assert.equal(test.sessions.length, 1);
+});
 
 await test('digital gate permits isolated sandbox credentials and requires both explicit live approvals', async () => {
   for (const prefix of ['sk_test_', 'rk_test_', 'rkcs_test_']) assert.equal(gates({ ...isolatedEnv, STRIPE_SECRET_KEY: prefix + 'a'.repeat(24) }).isCqaDigitalCheckoutAllowed(), true);

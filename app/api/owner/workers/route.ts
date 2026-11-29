@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireCqaOwner } from "@/lib/cqa-owner-auth";
 import { runCqaAgent, type CqaAgentKey } from "@/lib/cqa-ai-core";
+import { hasFoundingMachineAccess } from "@/lib/cqa-founders-machine-access";
+import { isActiveBillingStatus } from "@/lib/cqa-billing";
 import { canUseCqaWorker } from "@/lib/cqa-worker-access";
 
 const roles: Record<string, { agent: CqaAgentKey; instruction: string }> = {
@@ -19,7 +21,9 @@ export async function POST(req: Request) {
     ]);
     if (plan.error) throw plan.error;
     if (worker.error) throw worker.error;
-    if (!canUseCqaWorker(plan.data?.plan, plan.data?.status, input.workerId, worker.data?.status)) return NextResponse.json({ error: "Activate Pro or Enterprise, or add a worker subscription to an active Starter plan." }, { status: 403 });
+    const activeSubscription = isActiveBillingStatus(plan.data?.status);
+    const foundingAccess = !activeSubscription && await hasFoundingMachineAccess(business.id);
+    if (!foundingAccess && !canUseCqaWorker(plan.data?.plan, plan.data?.status, input.workerId, worker.data?.status)) return NextResponse.json({ error: "Activate Pro or Enterprise, or add a worker subscription to an active Starter plan." }, { status: 403 });
     const role = roles[input.workerId];
     const result = await runCqaAgent({ businessId: business.id, userId: user.id, agentKey: role.agent, task: `${role.instruction}\n\nOwner request: ${input.task}`, metadata: { source: "owner_worker", workerId: input.workerId } });
     return NextResponse.json(result);

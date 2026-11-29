@@ -9,12 +9,14 @@ import { orderState } from "./types";
 export function PortalFrame({
   email,
   detail,
+  founders,
   logout,
   loggingOut,
   children,
 }: {
   email?: string;
   detail?: boolean;
+  founders?: boolean;
   logout: () => void;
   loggingOut: boolean;
   children: ReactNode;
@@ -32,10 +34,13 @@ export function PortalFrame({
         <nav className={styles.nav}>
           <Link
             href="/account"
-            aria-current={!detail ? "page" : undefined}
-            className={!detail ? styles.selectedNav : ""}
+            aria-current={!detail && !founders ? "page" : undefined}
+            className={!detail && !founders ? styles.selectedNav : ""}
           >
             <span aria-hidden="true">▦</span> My orders
+          </Link>
+          <Link href="/founders/dashboard" aria-current={founders ? "page" : undefined} className={founders ? styles.selectedNav : undefined}>
+            <span aria-hidden="true">✧</span> Founding members
           </Link>
           <Link href="/marketplace/library">
             <span aria-hidden="true">↓</span> Downloads
@@ -77,7 +82,7 @@ export function PortalFrame({
       <section className={styles.content}>
         <div className={styles.topline}>
           <span>
-            MY ACCOUNT <i>/</i> {detail ? "ORDER DETAILS" : "MY ORDERS"}
+            MY ACCOUNT <i>/</i> {founders ? "FOUNDING MEMBERS" : detail ? "ORDER DETAILS" : "MY ORDERS"}
           </span>
           <Link href="/marketplace" className={styles.marketLink}>
             Visit marketplace <span aria-hidden="true">→</span>

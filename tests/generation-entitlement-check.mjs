@@ -10,6 +10,7 @@ const cases = [
   { name: 'anonymous rejected before data/provider', anonymous: true, expected: 401 },
   { name: 'inactive Pro denied', plan: 'pro', status: 'canceled', expected: 402 },
   { name: 'missing subscription denied', missing: true, expected: 402 },
+  { name: 'active founding grant allows a linked Starter machine to generate', missing: true, founding: true, businessPlan: 'starter', expected: 200 },
   { name: 'active Starter denied despite stale Pro workspace', plan: 'starter', status: 'active', businessPlan: 'pro', expected: 403 },
   { name: 'legacy basic Starter denied', plan: 'basic', status: 'active', expected: 403 },
   { name: 'unknown paid tier denied', plan: 'unknown', status: 'active', expected: 403 },
@@ -28,10 +29,10 @@ for (const t of cases) {
     };
     return q;
   } };
-  const post = new Function('NextResponse', 'z', 'requireCqaOwner', 'buildAIExecutionPlan', 'getCqaChatProvider', 'console', js + ';return POST;')(
+  const post = new Function('NextResponse', 'z', 'requireCqaOwner', 'buildAIExecutionPlan', 'getCqaChatProvider', 'hasFoundingMachineAccess', 'console', js + ';return POST;')(
     { json: (body, o) => ({ body, status: o?.status || 200 }) }, z,
     async () => { if (t.anonymous) throw Object.assign(Error('Authentication required.'), { status: 401 }); return { business: { id, name: 'Example', category: 'Consulting', plan: t.businessPlan || t.plan }, admin }; },
-    () => ({}), async () => { providers++; return null; }, { error() {} }
+    () => ({}), async () => { providers++; return null; }, async (business, machine) => t.founding && business === id && machine === 'machine', { error() {} }
   );
   const r = await post(new Request('https://example.test/generate', { method: 'POST', body: JSON.stringify({ businessId: id }) }));
   assert.equal(r.status, t.expected, t.name);

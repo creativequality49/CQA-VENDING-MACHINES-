@@ -39,7 +39,8 @@ function LoginForm() {
 
   const requestedNext = searchParams.get("next") || "/owner/dashboard";
   const next = requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !/[\\\u0000-\u0020]/.test(requestedNext) ? requestedNext : "/owner/dashboard";
-  const customerAccess = next.startsWith("/account") || next.startsWith("/marketplace/library") || next.startsWith("/machine/");
+  const nextPath = next.split(/[?#]/, 1)[0];
+  const customerAccess = nextPath.startsWith("/account") || nextPath === "/founders" || nextPath.startsWith("/founders/") || nextPath.startsWith("/marketplace/library") || nextPath.startsWith("/machine/");
   const confirmationUrl = () => `${getCqaAuthOrigin()}/auth/confirm?next=${encodeURIComponent(next)}`;
 
   function switchMode(value: "login" | "signup") {

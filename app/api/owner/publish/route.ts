@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireCqaOwner } from "@/lib/cqa-owner-auth";
 import { getCqaSupabaseAdmin } from "@/lib/cqa-supabase-admin";
+import { hasFoundingMachineAccess } from "@/lib/cqa-founders-machine-access";
 import { isActiveBillingStatus } from "@/lib/cqa-billing";
 import { getStripeClient } from "@/lib/stripe";
 import { evaluateCqaMachineReadiness } from "@/lib/cqa-machine-readiness";
@@ -22,7 +23,8 @@ export async function POST(req: Request) {
     ]);
     const failed = [billing, connection, machine, offers].find((result) => result.error);
     if (failed?.error) throw failed.error;
-    if (!isActiveBillingStatus(billing.data?.status)) return NextResponse.json({ error: "Activate your machine plan before publishing." }, { status: 409 });
+    if (!isActiveBillingStatus(billing.data?.status) &&
+        !await hasFoundingMachineAccess(business.id, machine.data?.id, admin)) return NextResponse.json({ error: "Activate your machine plan before publishing." }, { status: 409 });
     if (!machine.data?.title || !offers.data?.length) return NextResponse.json({ error: "Add and activate your first offer before publishing." }, { status: 409 });
     if (!connection.data?.stripe_account_id) return NextResponse.json({ error: "Connect Stripe before publishing." }, { status: 409 });
     const account = await getStripeClient().accounts.retrieve(connection.data.stripe_account_id);

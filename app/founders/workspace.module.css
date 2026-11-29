@@ -1,0 +1,76 @@
+.records {
+  display: grid;
+  gap: .85rem;
+  margin-block: 1rem 2rem;
+}
+
+.record {
+  padding: 1.25rem;
+  border: 1px solid #ffffff26;
+  border-radius: .75rem;
+  background: #18151a;
+  overflow-wrap: anywhere;
+}
+
+.record h3 {
+  margin: 0 0 .5rem;
+}
+
+.record p {
+  margin-block: .5rem;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  gap: .75rem;
+  margin-block: 1rem;
+}
+
+.details dt {
+  color: #d0bdce;
+}
+
+.details dd {
+  margin: .25rem 0 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .75rem;
+  margin-block-start: 1rem;
+}
+
+.actions label {
+  display: grid;
+  gap: .35rem;
+}
+
+.actions input,
+.actions textarea,
+.actions select {
+  color: #f5f3f7;
+  background: #100f12;
+  border: 1px solid #ffffff45;
+  border-radius: .4rem;
+  padding: .5rem;
+  width: 100%;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #ff80c9;
+  border-radius: .5rem;
+  color: #fff;
+  background: #431933;
+  padding: .55rem .85rem;
+  min-height: 44px;
+}
+
+.status {
+  color: #ffaad9;
+  font-weight: 700;
+}

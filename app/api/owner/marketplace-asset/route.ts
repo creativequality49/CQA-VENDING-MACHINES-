@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getPublicSupabaseClient } from "@/lib/cqa-marketplace";
 import { getCqaSupabaseAdmin } from "@/lib/cqa-supabase-admin";
+import { consumeFoundingMachineAllowance, restoreFoundingStorageAllowance } from "@/lib/cqa-founders-machine-access";
 import { uploadPrivateMarketplaceAsset } from "@/lib/storage";
 import { isCqaDigitalCheckoutAllowed } from "@/lib/cqa-launch-gate";
 import {
@@ -93,7 +94,13 @@ export async function POST(req: Request) {
     if (!validateMarketplaceAsset(bytes, contentType))
       return NextResponse.json({ error: "The file contents do not match a supported product file." }, { status: 400 });
     const key = `marketplace/${business.id}/${offer.id}/${crypto.randomUUID()}.${MARKETPLACE_ASSET_EXTENSIONS[contentType]}`;
-    await uploadPrivateMarketplaceAsset(key, bytes, contentType);
+    const entitlementId = await consumeFoundingMachineAllowance(business.id, "storage_bytes", bytes.length, offer.machine_id, admin);
+    try {
+      await uploadPrivateMarketplaceAsset(key, bytes, contentType);
+    } catch (error) {
+      if (entitlementId) await restoreFoundingStorageAllowance(admin, entitlementId, bytes.length);
+      throw error;
+    }
     let update = admin.from("cqa_offers")
       .update({ fulfillment_config: { ...previous, asset_key: key, asset_size_bytes: bytes.length, asset_content_type: contentType } })
       .eq("id", offer.id).eq("business_id", business.id).eq("machine_id", offer.machine_id);
@@ -108,6 +115,8 @@ export async function POST(req: Request) {
   } catch (failure) {
     if (failure instanceof MarketplaceUploadError)
       return NextResponse.json({ error: failure.message }, { status: failure.status, headers: privateHeaders });
+    const status = (failure as { status?: number })?.status;
+    if (status === 403 || status === 409) return NextResponse.json({ error: (failure as Error).message }, { status, headers: privateHeaders });
     return NextResponse.json({ error: "Private upload unavailable. No file attachment was confirmed; refresh before retrying." }, { status: 503, headers: privateHeaders });
   }
 }
