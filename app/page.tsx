@@ -1,5 +1,5 @@
 import Link from "next/link";
-import VendingConsole from "@/components/VendingConsole";
+import NeonMachine from "@/components/NeonMachine";
 import StorefrontExample from "@/components/StorefrontExample";
 import WorkerShowcase from "@/components/WorkerShowcase";
 import MachineBuildDemo from "@/components/MachineBuildDemo";
@@ -14,24 +14,10 @@ const steps = [
 
 export default function HomePage() {
   return <main className="studio-page">
-    <section className="studio-hero studio-wrap cqa-machine-hero">
-      <div className="studio-hero-copy">
-        <span className="studio-kicker">CQA / DIGITAL VENDING SYSTEM</span>
-        <h1>Your business.<br/><em>Inside a machine.</em></h1>
-        <p className="studio-lead">Products, services, bookings and memberships. One branded machine for customers to explore, select and connect with your business.</p>
-        <div className="studio-actions"><Link href="/onboarding?plan=pro" className="studio-button">Design my machine <span aria-hidden="true">→</span></Link><Link href="/machines" className="studio-button-secondary">Explore the collection</Link></div>
-        <p className="studio-micro">Free design preview · No payment to explore</p>
-        <Link href="#machine-build-demo" className="studio-text-link">Watch the example build →</Link>
-      </div>
-      <div data-theme-art><VendingConsole label="CQA BUSINESS MACHINE" items={[
-        { code: "A1", title: "Products", description: "Give every product its own display bay. Build a storefront around your brand.", image: "/images/slots/sneaker.svg", href: "/machines" },
-        { code: "A2", title: "Services", description: "Present your services with a clear next step for enquiries and quotes.", image: "/images/slots/bag.svg", href: "/machines" },
-        { code: "A3", title: "Bookings", description: "Let customers explore appointment and booking offers in one place.", image: "/images/slots/watch.svg", href: "/machines" },
-        { code: "B1", title: "Digital goods", description: "Preview a branded machine for digital products and collections.", image: "/images/slots/tablet.svg", href: "/onboarding?plan=starter" },
-        { code: "B2", title: "Memberships", description: "Design recurring offers and membership experiences for your audience.", image: "/images/slots/headphones.svg", href: "/pricing" },
-        { code: "B3", title: "AI workers", description: "Explore AI draft workers for customer enquiries, sales and marketing.", image: "/images/slots/camera.svg", href: "/workers" }
-      ]}/></div>
-    </section>
+    <NeonMachine />
+    <details className="studio-wrap neon-home-details">
+      <summary>About CQA and the machine builder</summary>
+      <Link href="#machine-build-demo" className="studio-text-link">Watch the example build →</Link>
     <div className="studio-feature-strip"><div className="studio-wrap"><span>01 <b>Branded storefront</b></span><span>02 <b>Owner workspace</b></span><span>03 <b>AI draft workers</b></span><span>04 <b>Guided setup</b></span></div></div>
 
     <section className="studio-section studio-wrap">
@@ -56,5 +42,6 @@ export default function HomePage() {
       <details><summary>What if I want help with setup?</summary><p>Request premium setup or custom automation support. We will confirm the scope with you before implementation. The optional Pro Launch Package is listed on the pricing page.</p></details>
     </div></section>
     <section className="studio-wrap studio-final"><div><span className="studio-kicker">YOUR NEXT CHAPTER STARTS WITH A PREVIEW</span><h2>Make room for<br/><em>your big idea.</em></h2><p>Design first. Review the details. Take the next step with confidence.</p></div><div><Link href="/onboarding?plan=pro" className="studio-button">Create my free preview →</Link><Link href="/founding-customers" className="studio-text-link">Register for assisted early access →</Link></div></section>
+    </details>
   </main>;
 }

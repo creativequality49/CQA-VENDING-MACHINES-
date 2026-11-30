@@ -12,6 +12,15 @@ const PREVIEW_LIFETIME_MS = 24 * 60 * 60 * 1000;
 function OnboardingForm() {
   const router = useRouter(); const search = useSearchParams();
   const supabase = useMemo(() => getBrowserSupabaseClient(), []);
+  const offer = search.get("offer");
+  const offerPrompts: Record<string, string> = {
+    Products: "Describe the products you want customers to find.",
+    Services: "Describe your services and what customers can enquire about.",
+    Bookings: "Describe the appointments or sessions customers could book.",
+    Memberships: "Describe what members would receive and how often.",
+  };
+  const offerPrompt = offer && Object.hasOwn(offerPrompts, offer) ? offerPrompts[offer] : null;
+  const lighting = search.get("lighting");
   const requestedPlan = search.get("plan");
   const initialPlan: PlanKey = requestedPlan === "pro" || requestedPlan === "elite" ? requestedPlan : "starter";
   const [userId, setUserId] = useState<string | null>(null); const [checking, setChecking] = useState(true);
@@ -134,8 +143,8 @@ function OnboardingForm() {
     } catch { setError(workspaceSaved ? "Your workspace is saved. Setup or secure checkout could not be reached; you can retry activation." : "Your workspace could not be saved. Please check your connection and try again."); }
     finally { busy.current = false; setLoading(false); }
   }
-  return <form ref={formRef} onSubmit={submit} className="glass-card cqa-launch-form cqa-launch-wizard">
-    <div className="cqa-launch-intro"><span id="machine-preview" className="cqa-anchor" aria-hidden="true" /><span className="eyebrow">DESIGN FIRST · NO PAYMENT REQUIRED</span><h1>Build Your <em>Digital Machine</em></h1><p className="small">Create your own branded digital storefront in four steps. Design and preview for free, then choose whether to activate.</p><Link href="/pricing">Compare plans</Link></div>
+  return <form ref={formRef} onSubmit={submit} className="glass-card cqa-launch-form cqa-launch-wizard neon-builder" data-lighting={lighting}>
+    <div className="cqa-launch-intro"><span id="machine-preview" className="cqa-anchor" aria-hidden="true" /><span className="eyebrow">DESIGN FIRST · NO PAYMENT REQUIRED</span><h1>Build My <em>Machine</em></h1><p className="small">Create your own branded digital storefront in four steps. Design and preview for free, then choose whether to activate.</p><div className="neon-builder-links"><Link href="/">← Back to the machine</Link><Link href="/pricing">Compare plans</Link></div></div>
     <nav className="cqa-launch-stepper" aria-label="Launch setup progress" aria-live="polite">
       <span className="cqa-step-count">STEP {step + 1} OF {stepNames.length}</span>
       <div>{stepNames.map((label, index) => <button key={label} type="button" className={index === step ? "is-current" : index < step ? "is-complete" : ""} aria-current={index === step ? "step" : undefined} disabled={index > step} onClick={() => { setStep(index); window.scrollTo({ top: 0, behavior: "smooth" }); }}><i>{index < step ? "✓" : index + 1}</i><span>{label}</span></button>)}</div>
@@ -144,7 +153,7 @@ function OnboardingForm() {
     </nav>
     {step === 0 ? <section className="cqa-wizard-panel cqa-launch-fields" aria-labelledby="business-heading">
       <div className="cqa-step-example"><div><strong>Want to look around first?</strong><p className="small">Load a sample business to see the preview filled in.</p></div><button type="button" className="button ghost" onClick={() => { setUsingExample(true); setName("Example Studio"); setCategory("Professional Services"); setDescription("Practical advice and personal support for local small businesses. Explore our services or send an enquiry to discuss what you need."); setLocation("Adelaide, South Australia"); setOffers([{ name: "Initial consultation", price: "" }, { name: "Business review", price: "" }]); setStep(2); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Use example</button></div>
-      <h3 id="business-heading">Business details</h3>
+      <h3 id="business-heading">Business details</h3>{offerPrompt && <p className="small">{offerPrompt}</p>}
       <label><span className="small">Business name</span><input required minLength={2} maxLength={120} value={name} onChange={(e) => setName(e.target.value)} placeholder="Example: Summit Plumbing Co." /></label>
       <label><span className="small">Business category</span><select aria-describedby="category-help" style={{ colorScheme: "dark", backgroundColor: "#16111e", color: "#fff" }} value={category} onChange={(e) => setCategory(e.target.value)}>{["Trades & Services", "Beauty", "Fitness", "Coaching", "Professional Services", "Retail", "Creator", "Other"].map((item) => <option key={item}>{item}</option>)}</select><span id="category-help" className="small">Choose from eight business categories.</span></label>
       <label><span className="small">What does the business provide?</span><textarea required minLength={10} maxLength={2000} rows={4} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Describe your services, products and ideal customers." /></label>
