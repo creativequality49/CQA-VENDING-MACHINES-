@@ -1,6 +1,13 @@
 name: CQA public health
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/cqa-public-health.yml'
+      - 'scripts/cqa-engineer/health.mjs'
+      - 'tests/cqa-engineer/health.test.mjs'
+      - 'ops/cqa-engineer/config.json'
   schedule:
     - cron: '17,47 * * * *'
   workflow_dispatch:
@@ -9,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: cqa-public-health
+  group: cqa-public-health-${{ github.event.pull_request.number || 'scheduled' }}
   cancel-in-progress: false
 
 jobs:
@@ -25,7 +32,11 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '24'
+      - name: Test health reporting and failure handling
+        if: github.event_name == 'pull_request'
+        run: node --test tests/cqa-engineer/health.test.mjs
       - name: Check public pages and configuration
+        if: github.event_name != 'pull_request'
         run: node scripts/cqa-engineer/health.mjs
       - name: Publish the health report
         if: always()
