@@ -78,3 +78,5 @@
   .builderPage .builderHero { grid-template-columns: minmax(0, 1fr); }
   .builderHero .builderArt { display: none; }
 }
+
+.builderPage .wizard :global(.cqa-step-count) { color: var(--theme-accent); }
