@@ -109,6 +109,7 @@ html[data-accent="pink"] .cqvm {
 .cqvm .cqvm-keypad button, .cqvm .cqvm-action { border-color: var(--cabinet-glow); }
 .cqvm .cqvm-keypad button[aria-pressed="true"], .cqvm .cqvm-action { background: var(--cabinet-glow); color: #100a14; }
 .cqvm .cqvm-action:hover { background: #f3f7ff; }
+.cqvm .cqvm-topline, .cqvm .cqvm-topline > span:last-child { color: var(--theme-muted); }
 .cqvm .cqvm-bay-name { font-size: clamp(0.65rem, 1vw, 0.77rem); overflow-wrap: anywhere; }
 .cqvm .cqvm-keypad button { min-height: 44px; }
 .cqvm .cqvm-display > strong { font-size: 0.82rem; }

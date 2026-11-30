@@ -50,7 +50,7 @@ export default function AutomationsPage() {
           <VendingConsole title="CQA Automation Machine" label="Select a bay to see what it does" actionLabel="View workflow" items={[...packages, ...specialist].slice(0, 6).map((offer, index) => ({
             code: `${index < 3 ? "A" : "B"}${index % 3 + 1}`,
             title: offer.name,
-            symbol: ["↻", "⇄", "✦", "⌕", "↗", "◎"][index],
+            symbol: ["↻", "⇄", "✦", "⌕", "+", "◎"][index],
             description: offer.description,
             href: `#${offer.id}`
           }))} />
