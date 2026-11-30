@@ -23,3 +23,7 @@ html[data-theme] main .neon-builder .button.primary {
   background: #a60055 !important;
   color: #fff !important;
 }
+@media (max-width: 360px) {
+  body:has(.cqa-premium-builder) .cqa-logo-image { max-width: 125px !important; width: 100%; }
+  body:has(.cqa-premium-builder) .cqa-nav-shell { gap: 6px; }
+}
