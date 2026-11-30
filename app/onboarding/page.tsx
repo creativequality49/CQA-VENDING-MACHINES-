@@ -4,6 +4,7 @@ import { FormEvent, Suspense, useEffect, useMemo, useRef, useState } from "react
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CQA_PLANS, getBrowserSupabaseClient, type PlanKey } from "@/lib/cqa-marketplace";
+import { MACHINE_LAYOUT_LABELS, MACHINE_OFFER_LAYOUTS, parseMachineOfferLayout, takeMachineDemoDraft, type MachineOfferLayout } from "@/lib/cqa-machine-demo";
 import CqaMachinePreview, { type PreviewOffer } from "@/components/CqaMachinePreview";
 import MachineArtwork from "@/components/MachineArtwork";
 import JourneyNav from "@/components/JourneyNav";
@@ -17,6 +18,7 @@ function OnboardingForm() {
   const router = useRouter(); const search = useSearchParams();
   const supabase = useMemo(() => getBrowserSupabaseClient(), []);
   const requestedPlan = search.get("plan");
+  const fromMachineDemo = search.get("from") === "machine-demo";
   const initialPlan: PlanKey = requestedPlan === "pro" || requestedPlan === "elite" ? requestedPlan : "starter";
   const [userId, setUserId] = useState<string | null>(null); const [checking, setChecking] = useState(true);
   const [name, setName] = useState(""); const [category, setCategory] = useState("Trades & Services");
@@ -26,12 +28,15 @@ function OnboardingForm() {
   const [launchPackage, setLaunchPackage] = useState(initialPlan === "pro" && search.get("package") === "launch");
   const [offers, setOffers] = useState<PreviewOffer[]>([{ name: "", price: "" }]);
   const [colour, setColour] = useState("#ff7bd3"); const [reviewed, setReviewed] = useState(false);
+  const [offerLayout, setOfferLayout] = useState<MachineOfferLayout>("shelves");
+  const [importedDemo, setImportedDemo] = useState(false);
   const [restored, setRestored] = useState(false); const [usingExample, setUsingExample] = useState(false);
   const [error, setError] = useState(""); const [loading, setLoading] = useState(false);
   const [submissionMode, setSubmissionMode] = useState<"activate" | "draft">("activate");
   const [step, setStep] = useState(0);
   const busy = useRef(false); const previewRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const incomingDemo = useRef<ReturnType<typeof takeMachineDemoDraft> | undefined>(undefined);
   const chosenPlan = CQA_PLANS.find((item) => item.key === plan)!;
   const stepNames = ["Business", "Offers & style", "Preview", "Plan & launch"];
   const reviewPreview = () => {
@@ -68,6 +73,7 @@ function OnboardingForm() {
         if (typeof saved.description === "string") setDescription(saved.description.slice(0, 2000));
         if (typeof saved.location === "string") setLocation(saved.location.slice(0, 160));
         if (typeof saved.colour === "string" && /^#[0-9a-f]{6}$/i.test(saved.colour)) setColour(saved.colour);
+        setOfferLayout(parseMachineOfferLayout(saved.offerLayout));
         if (Array.isArray(saved.offers)) {
           const safeOffers = saved.offers.slice(0, 3).filter((offer: PreviewOffer) => offer && typeof offer.name === "string" && typeof offer.price === "string").map((offer: PreviewOffer) => ({ name: offer.name.slice(0, 120), price: offer.price.slice(0, 12) }));
           if (safeOffers.length) setOffers(safeOffers);
@@ -77,15 +83,28 @@ function OnboardingForm() {
         if (!requestedPlan && saved.plan === "pro") setLaunchPackage(saved.launchPackage === true);
       }
     } catch { /* Preview remains usable if storage is unavailable. */ }
+    if (fromMachineDemo) {
+      try {
+        if (incomingDemo.current === undefined) incomingDemo.current = takeMachineDemoDraft(window.sessionStorage);
+        const draft = incomingDemo.current;
+        if (draft) {
+          if (draft.name) { setName(draft.name); setUsingExample(false); }
+          if (draft.offers.length) setOffers(draft.offers);
+          setColour(draft.colour);
+          setOfferLayout(draft.offerLayout);
+          setImportedDemo(true);
+        }
+      } catch { /* A blocked or invalid handoff leaves the current draft intact. */ }
+    }
     setRestored(true);
-  }, [requestedPlan]);
+  }, [fromMachineDemo, requestedPlan]);
   useEffect(() => {
     if (!restored) return;
-    const draft = JSON.stringify({ version: 2, expiresAt: Date.now() + PREVIEW_LIFETIME_MS, name, category, description, location, offers, colour, plan, launchPackage, usingExample });
+    const draft = JSON.stringify({ version: 2, expiresAt: Date.now() + PREVIEW_LIFETIME_MS, name, category, description, location, offers, colour, offerLayout, plan, launchPackage, usingExample });
     try { sessionStorage.setItem(STORAGE, draft); } catch { /* Keep the in-memory draft usable. */ }
     try { localStorage.setItem(STORAGE, draft); } catch { /* Session storage may still preserve the draft. */ }
     setReviewed(false);
-  }, [restored, name, category, description, location, offers, colour, plan, launchPackage, usingExample]);
+  }, [restored, name, category, description, location, offers, colour, offerLayout, plan, launchPackage, usingExample]);
   useEffect(() => {
     let active = true;
     void supabase.auth.getSession().then(({ data, error: sessionError }) => {
@@ -122,11 +141,12 @@ function OnboardingForm() {
         && currentSetup.business?.description === description.trim();
       const savedPreviewMatches = businessMatches && currentSetup.setup?.business_summary === description.trim()
         && currentSetup.setup?.primary_color === colour
+        && parseMachineOfferLayout(currentSetup.machine?.customization?.offerLayout) === offerLayout
         && currentSetup.setup?.answers?.catalogBrief === catalogBrief;
       // Existing setup is never overwritten. An identical saved preview can retry checkout.
       if (result.existing && (!businessMatches || (currentSetup.setup && !savedPreviewMatches))) { setError("You already have a workspace with different saved details. Open your existing setup below to review or change those details before activating; this example has not replaced them."); return; }
       if (!currentSetup.setup) {
-        const setupSave = await fetch("/api/owner/setup", { method: "POST", headers, body: JSON.stringify({ businessId: result.businessId, setupMode: plan === "starter" ? "shell" : "guided", businessSummary: description, primaryColor: colour, answers: { catalogBrief }, completedSteps: ["business", "preview"] }) });
+        const setupSave = await fetch("/api/owner/setup", { method: "POST", headers, body: JSON.stringify({ businessId: result.businessId, setupMode: plan === "starter" ? "shell" : "guided", businessSummary: description, primaryColor: colour, offerLayout, answers: { catalogBrief }, completedSteps: ["business", "preview"] }) });
         if (!setupSave.ok) { setError("Your workspace is saved, but the preview brief could not be saved. Please retry before checkout."); return; }
       }
       if (saveDraft) { router.push("/owner/dashboard"); return; }
@@ -148,6 +168,7 @@ function OnboardingForm() {
       <p>{step === 0 ? "Start with a few details. You can change them any time." : step === 1 ? "These details shape the example shown in your preview." : step === 2 ? "Check what customers will see in your sample storefront." : "Choose how to finish. Review plan costs in Pricing before starting checkout."}</p>
     </nav>
     {step === 0 ? <section className="cqa-wizard-panel cqa-launch-fields" aria-labelledby="business-heading">
+      {importedDemo && <p className="small" role="status">Your demo choices are ready to edit in this draft. Add your business details to continue.</p>}
       <div className="cqa-step-example"><div><strong>Want to look around first?</strong><p className="small">Load a sample business to see the preview filled in.</p></div><button type="button" className="button ghost" onClick={() => { setUsingExample(true); setName("Example Studio"); setCategory("Professional Services"); setDescription("Practical advice and personal support for local small businesses. Explore our services or send an enquiry to discuss what you need."); setLocation("Adelaide, South Australia"); setOffers([{ name: "Initial consultation", price: "" }, { name: "Business review", price: "" }]); setStep(2); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Use example</button></div>
       <h3 id="business-heading">Business details</h3>
       <label><span className="small">Business name</span><input required minLength={2} maxLength={120} value={name} onChange={(e) => setName(e.target.value)} placeholder="Example: Summit Plumbing Co." /></label>
@@ -159,8 +180,11 @@ function OnboardingForm() {
       <h3 id="offers-heading">Your first offers <span className="small">Optional</span></h3><p className="small">Add up to three offers. Leave prices blank if you quote individually. These are drafts only and will not create live listings or accept payments.</p>
       <fieldset className="cqa-launch-offers"><legend>Offers</legend>{offers.map((offer, index) => <div key={index} className="grid grid-2 cqa-offer-row"><label><span className="small">Offer {index + 1}</span><input maxLength={120} value={offer.name} placeholder="e.g. Initial consultation" onChange={(event) => setOffers(offers.map((item, i) => i === index ? { ...item, name: event.target.value } : item))} /></label><label><span className="small">Price in AUD · optional</span><input type="number" min="0" max="999999" step="0.01" value={offer.price} placeholder="Price to be confirmed" onChange={(event) => setOffers(offers.map((item, i) => i === index ? { ...item, price: event.target.value } : item))} /></label></div>)}{offers.length < 3 ? <button type="button" className="button ghost" onClick={() => setOffers([...offers, { name: "", price: "" }])}>+ Add another offer</button> : null}</fieldset>
       <div className="cqa-brand-picker"><div><strong>Brand accent</strong><p className="small">Preview your machine with a colour you like.</p></div><label><span className="small">Accent colour</span><input type="color" aria-label="Preview brand accent colour" value={colour} onChange={(event) => setColour(event.target.value)} /><span className="small">{colour}</span></label></div>
+      <fieldset className={styles.layoutChoices}><legend>Offer layout</legend>{MACHINE_OFFER_LAYOUTS.map((layout) => (
+        <label key={layout}><input type="radio" name="offerLayout" checked={offerLayout === layout} onChange={() => setOfferLayout(layout)} />{MACHINE_LAYOUT_LABELS[layout]}</label>
+      ))}</fieldset>
     </section> : null}
-    {step === 2 ? <section className="cqa-wizard-panel cqa-launch-preview" aria-labelledby="preview-heading"><div ref={previewRef} id="machine-preview-content"><span className="eyebrow">YOUR PERSONALISED TEMPLATE</span><h3 id="preview-heading">A first look at your machine</h3><p className="small">This is an illustrative design using your answers. It is not AI-generated or published. Review final content and layout in your workspace before publishing.</p><CqaMachinePreview name={name} category={category} description={description} location={location} offers={offers} colour={colour} /></div><div className="cqa-preview-edit-actions"><button type="button" className="button ghost" onClick={() => setStep(0)}>Edit business details</button><button type="button" className="button ghost" onClick={() => setStep(1)}>Edit offers & style</button></div></section> : null}
+    {step === 2 ? <section className="cqa-wizard-panel cqa-launch-preview" aria-labelledby="preview-heading"><div ref={previewRef} id="machine-preview-content"><span className="eyebrow">YOUR PERSONALISED TEMPLATE</span><h3 id="preview-heading">A first look at your machine</h3><p className="small">This is an illustrative design using your answers. It is not AI-generated or published. Review final content and layout in your workspace before publishing.</p><CqaMachinePreview name={name} category={category} description={description} location={location} offers={offers} colour={colour} offerLayout={offerLayout} /></div><div className="cqa-preview-edit-actions"><button type="button" className="button ghost" onClick={() => setStep(0)}>Edit business details</button><button type="button" className="button ghost" onClick={() => setStep(1)}>Edit offers & style</button></div></section> : null}
     {step === 3 ? <section className="cqa-wizard-panel cqa-launch-plan-section"><p className="small" role="status">Customer payments are paused while CQA completes launch verification. You can save a free draft or <Link href="/founding-customers">request founding-customer early access</Link>. Reviewing a plan here does not activate a subscription.</p><fieldset className="cqa-plan-options"><legend className="small">Choose your machine plan</legend><div className="grid grid-3">{CQA_PLANS.map((item) => <label key={item.key} className={`glass-card ${styles.planCard}`}><input type="radio" name="plan" checked={plan === item.key} onChange={() => setPlan(item.key)} /> <strong className={styles.planName}>{item.name}</strong><span className="small"><strong>{item.setupMode}</strong> · {item.automationLevel}</span></label>)}</div></fieldset>
       {plan === "pro" ? <label className="glass-card cqa-launch-package" style={{ padding: "1rem" }}><input type="checkbox" checked={launchPackage} onChange={(event) => setLaunchPackage(event.target.checked)} /> <strong>Add Pro Launch Package</strong><p className="small">Branded setup, offers loaded, payment connection, automation, receptionist and sales follow-up drafts, and launch configuration.</p></label> : null}
       <div className="glass-card cqa-plan-summary"><div><strong>{chosenPlan.name} selected</strong><p className="small"><Link href="/pricing#machine-plans">See plan prices and fees →</Link></p></div><details><summary>What’s included in {chosenPlan.name}</summary><p className="small">{chosenPlan.slots} · {chosenPlan.setupMode} · {chosenPlan.automationLevel}</p><ul className="small">{chosenPlan.features.map((feature) => <li key={feature}>{feature}</li>)}</ul><p className="small">{plan === "starter" ? "You fill and configure the machine yourself using guided setup." : "The paid build prepares drafts from your fuller setup answers. Review and edit them before going live; this free preview does not run AI."} Stripe processing fees are additional. Publishing and taking customer payments requires completing your Stripe connection.</p></details></div>

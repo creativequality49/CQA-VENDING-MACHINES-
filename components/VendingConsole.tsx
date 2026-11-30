@@ -9,12 +9,14 @@ export type VendingConsoleItem = {
   description: string;
   price?: string;
   image?: string;
+  symbol?: string;
   href: string;
 };
 
-export default function VendingConsole({ items, title = "CQA VENDING", label = "Your business. Ready to select." }: {
+export default function VendingConsole({ items, title = "CQA VENDING", actionLabel = "Explore selection", label = "Your business. Ready to select." }: {
   items: VendingConsoleItem[];
   title?: string;
+  actionLabel?: string;
   label?: string;
 }) {
   const [selectedCode, setSelectedCode] = useState(items[0]?.code);
@@ -35,7 +37,7 @@ export default function VendingConsole({ items, title = "CQA VENDING", label = "
               {items.map((item) => (
                 <button key={item.code} type="button" className={`cqvm-bay${selected.code === item.code ? " cqvm-bay-selected" : ""}`} aria-pressed={selected.code === item.code} aria-controls={selectionId} onClick={() => setSelectedCode(item.code)}>
                   <span className="cqvm-bay-code">{item.code}</span>
-                  <span className="cqvm-product"><Image src={item.image || "/images/slots/tablet.svg"} alt="" width={96} height={96} /></span>
+                  <span className="cqvm-product">{item.symbol ? <span className="cqvm-symbol" aria-hidden="true">{item.symbol}</span> : <Image src={item.image || "/images/slots/tablet.svg"} alt="" width={96} height={96} />}</span>
                   <span className="cqvm-bay-name">{item.title}</span>
                   <span className="cqvm-shelf" aria-hidden="true" />
                 </button>
@@ -55,7 +57,7 @@ export default function VendingConsole({ items, title = "CQA VENDING", label = "
             <div className="cqvm-keypad" aria-label="Choose a product bay">
               {items.map((item) => <button type="button" key={item.code} aria-label={`Select ${item.code}: ${item.title}`} aria-pressed={selected.code === item.code} aria-controls={selectionId} onClick={() => setSelectedCode(item.code)}>{item.code}</button>)}
             </div>
-            <a className="cqvm-action" href={selected.href}>Explore selection <span aria-hidden="true">↗</span></a>
+            <a className="cqvm-action" href={selected.href}>{actionLabel} <span aria-hidden="true">↗</span></a>
             <div className="cqvm-reader" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M5 8a6 6 0 0 1 0 8M9 5a10 10 0 0 1 0 14M13 2a14 14 0 0 1 0 20" /></svg><span>PREVIEW MODE<br /><b>No payment taken</b></span></div>
           </aside>
         </div>

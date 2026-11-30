@@ -80,3 +80,30 @@
 }
 
 .builderPage .wizard :global(.cqa-step-count) { color: var(--theme-accent); }
+
+.layoutChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 10px 10px;
+  border: 1px solid var(--theme-border);
+  border-radius: 10px;
+}
+
+.wizard .layoutChoices label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 8px;
+  cursor: pointer;
+}
+
+.wizard .layoutChoices input {
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--theme-accent);
+}

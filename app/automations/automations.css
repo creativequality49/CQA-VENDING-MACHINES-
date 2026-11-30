@@ -96,3 +96,18 @@ html[data-theme] .cqa-automation-page .automation-features span { color: var(--t
   .cqa-automation-page :is(.automation-process, .automation-packages, .automation-specialists) { grid-template-columns: 1fr; }
   .cqa-automation-page .automation-custom { align-items: flex-start; flex-direction: column; }
 }
+
+html[data-theme] main.cqa-automation-page .automation-hero h1 span {
+  color: var(--theme-accent) !important;
+}
+
+.cqa-automation-page .automation-machine-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: clamp(24px, 4vw, 42px);
+}
+
+.cqa-automation-page .automation-machine-link p { margin: 0; }
