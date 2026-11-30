@@ -58,8 +58,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-AU" data-theme="light" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: `(function(){var t="light";try{if(localStorage.getItem("cqa-theme")==="dark")t="dark"}catch(e){}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t})()` }} /></head>
+    <html lang="en-AU" data-theme="light" data-accent="aqua" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: `(function(){var t="light",a="aqua";try{if(localStorage.getItem("cqa-theme")==="dark")t="dark";if(localStorage.getItem("cqa-accent")==="pink")a="pink"}catch(e){}document.documentElement.dataset.theme=t;document.documentElement.dataset.accent=a;document.documentElement.style.colorScheme=t})()` }} /></head>
       <body>
         <NavBar />
         {children}

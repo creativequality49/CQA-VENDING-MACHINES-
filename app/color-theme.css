@@ -1,6 +1,6 @@
-/* One persistent site theme. Artwork stays artwork; application surfaces share tokens. */
-:root,html[data-theme="light"]{color-scheme:light;--theme-page:#fff;--theme-surface:#fff;--theme-soft:#f4f6fa;--theme-text:#152440;--theme-muted:#53637c;--theme-border:#d8dfeb;--theme-accent:#2456dc;--theme-accent-soft:#edf2ff;--theme-positive:#286747;--bg:var(--theme-page);--panel:var(--theme-surface);--panel-2:var(--theme-soft);--text:var(--theme-text);--muted:var(--theme-muted);--border:var(--theme-border)}
-html[data-theme="dark"]{color-scheme:dark;--theme-page:#0c0e12;--theme-surface:#151922;--theme-soft:#1b2230;--theme-text:#eef2f9;--theme-muted:#b3c0d4;--theme-border:#354156;--theme-accent:#91b6ff;--theme-accent-soft:#233653;--theme-positive:#9ce1b8;--bg:var(--theme-page);--panel:var(--theme-surface);--panel-2:var(--theme-soft);--text:var(--theme-text);--muted:var(--theme-muted);--border:var(--theme-border)}
+/* Application surfaces share mode and accent tokens. */
+:root,html[data-theme="light"]{color-scheme:light;--theme-page:#fff;--theme-surface:#fff;--theme-soft:#f4f6fa;--theme-text:#152440;--theme-muted:#53637c;--theme-border:#d8dfeb;--theme-accent:#006875;--theme-accent-soft:#e2f8fa;--theme-on-accent:#fff;--theme-positive:#286747;--bg:var(--theme-page);--panel:var(--theme-surface);--panel-2:var(--theme-soft);--text:var(--theme-text);--muted:var(--theme-muted);--border:var(--theme-border)}
+html[data-theme="dark"]{color-scheme:dark;--theme-page:#0c0e12;--theme-surface:#151922;--theme-soft:#1b2230;--theme-text:#eef2f9;--theme-muted:#b3c0d4;--theme-border:#354156;--theme-accent:#63e5f1;--theme-accent-soft:#19363f;--theme-on-accent:#081c21;--theme-positive:#9ce1b8;--bg:var(--theme-page);--panel:var(--theme-surface);--panel-2:var(--theme-soft);--text:var(--theme-text);--muted:var(--theme-muted);--border:var(--theme-border)}
 html[data-theme] body,html[data-theme] main{background:var(--theme-page)!important;color:var(--theme-text)!important}
 html[data-theme] main :is(section,article,aside,form,fieldset,[role="dialog"],[class*="_page"],[class*="_panel"],[class*="_card"],[class*="_Card"],[class*="_editor"],[class*="_readiness"],[class*="_empty"],[class*="_group"],[class*="_formArea"],[class*="_visual"],[class*="_selection"],.glass-card,.studio-dark-band,.studio-final,.studio-plan,.studio-worker,.studio-collection-card,.neon-plan,.machine-detail-main,.machine-offer-slot,.machine-detail-screen,.machine-demo-banner,.owner-workspace-nav):not([data-theme-art],[data-theme-art] *){background:var(--theme-surface)!important;color:var(--theme-text)!important;border-color:var(--theme-border)!important;box-shadow:none!important}
 html[data-theme] :is(.owner-workspace-shell,.owner-workspace-nav){background:var(--theme-page)!important;color:var(--theme-text)!important;border-color:var(--theme-border)!important}
@@ -12,7 +12,7 @@ html[data-theme] main :is(.eyebrow,.studio-kicker,[class*="_kicker"],[class*="_e
 html[data-theme] main :is(input:not([type="checkbox"]):not([type="radio"]),textarea,select):not([data-theme-art] *){background:var(--theme-surface)!important;color:var(--theme-text)!important;border:1px solid var(--theme-border)!important;color-scheme:inherit}
 html[data-theme] main :is(input,textarea)::placeholder{color:var(--theme-muted)!important;opacity:1}
 html[data-theme] main :is(button,.button,[class*="_secondary"],[class*="_outline"]):not([data-theme-art] *){background:var(--theme-soft)!important;color:var(--theme-text)!important;border-color:var(--theme-border)!important;box-shadow:none!important}
-html[data-theme] main :is(.button.primary,.studio-button,.neon-enter-button,[class*="_primary"],[class*="_action__"]):not([data-theme-art] *){background:#2456dc!important;color:#fff!important;border-color:#2456dc!important}
+html[data-theme] main :is(.button.primary,.studio-button,.neon-enter-button,[class*="_primary"],[class*="_action__"]):not([data-theme-art] *){background:var(--theme-accent)!important;color:var(--theme-on-accent)!important;border-color:var(--theme-accent)!important}
 html[data-theme] main :is([class*="_textLink"],[class*="_back"],.text-link,.studio-button-secondary):not([data-theme-art] *){color:var(--theme-accent)!important}
 html[data-theme] main button[aria-pressed="true"]:not([data-theme-art] *){background:var(--theme-accent-soft)!important;border-color:var(--theme-accent)!important;color:var(--theme-text)!important}
 html[data-theme] :is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid var(--theme-accent)!important;outline-offset:3px}
@@ -33,3 +33,44 @@ html[data-theme] [class*="_shell"]>:is(header,aside,nav):not([data-theme-art],[d
 html[data-theme] main :is(.card,.panel,div[style*="background:"]):not([data-theme-art],[data-theme-art] *){background:var(--theme-surface)!important;color:var(--theme-text)!important;border-color:var(--theme-border)!important}
 html[data-theme] :is([class*="_topbar"],[class*="_sidebar"]):not([data-theme-art],[data-theme-art] *){background:var(--theme-surface)!important;color:var(--theme-text)!important;border-color:var(--theme-border)!important}
 html[data-theme] :is([class*="_topbar"],[class*="_sidebar"]) :is(a,strong,span):not([data-theme-art] *){color:var(--theme-text)!important}
+
+html[data-theme="light"][data-accent="pink"] {
+  --theme-accent: #a51461;
+  --theme-accent-soft: #fce9f3;
+  --theme-on-accent: #fff;
+}
+
+html[data-theme="dark"][data-accent="pink"] {
+  --theme-accent: #ffa0d1;
+  --theme-accent-soft: #3d2739;
+  --theme-on-accent: #2b0d20;
+}
+
+@media (max-width: 480px) {
+  .cqa-topbar .cqa-dashboard-link { display: none; }
+  .cqa-topbar .cqa-logo-image { max-width: 126px !important; }
+  .cqa-topbar .cqa-logo-lockup { min-width: 0 !important; }
+}
+
+/* Merchant brand accents are scoped to their cabinet, independent of the site palette. */
+html[data-theme] main .cqa-custom-cabinet {
+  --cabinet-primary: var(--machine-accent, var(--theme-accent));
+  --cabinet-secondary: var(--machine-secondary, var(--theme-accent));
+  border-color: color-mix(in srgb, var(--cabinet-primary) 60%, var(--theme-border)) !important;
+  box-shadow: inset 2px 0 var(--cabinet-primary), inset -2px 0 var(--cabinet-secondary) !important;
+}
+
+.machine-brand-logo {
+  display: block;
+  margin-block-end: 0.6rem;
+  border-radius: 12px;
+  object-fit: contain;
+  background: var(--theme-soft);
+}
+
+.machine-detail-screen.has-media { isolation: isolate; position: relative; overflow: hidden; }
+.machine-detail-screen.has-media .machine-screen-art { z-index: -2; object-fit: cover; }
+.machine-detail-screen.has-media::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, #05070aeb, #05070a9c); }
+html[data-theme] main .machine-detail-screen.has-media :is(strong, p, span, small, b) { color: #f3f6ff !important; }
+.machine-detail-page .machine-offer-bay[data-offer-layout="list"],
+.machine-private-offers[data-offer-layout="list"] { grid-template-columns: minmax(0, 1fr); }
