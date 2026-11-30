@@ -5,8 +5,8 @@
   gap: clamp(20px, 4vw, 56px);
 }
 
-.hero em {
-  color: var(--theme-accent);
+:global(html[data-theme]) main.board .hero h1 em {
+  color: var(--theme-accent) !important;
   font-style: normal;
 }
 
@@ -25,10 +25,6 @@
 .board :is(.group, .support) {
   margin-top: clamp(38px, 6vw, 76px);
   scroll-margin-top: 100px;
-}
-
-:global(html[data-theme]) .board .group {
-  background: transparent !important;
 }
 
 .sectionHead { margin-bottom: 20px; }
@@ -154,3 +150,18 @@
 @media (max-width: 680px) {
   .hero, .launch { grid-template-columns: minmax(0, 1fr); }
 }
+
+.board .hero {
+  padding: clamp(20px, 3vw, 42px);
+  margin-block-end: clamp(16px, 2.5vw, 28px);
+}
+
+.board .hero h1 { font-size: clamp(2.3rem, 4.75vw, 4.4rem); }
+.board .hero :global([data-theme-art]) { max-height: 225px; }
+.board .hero :global([data-theme-art]) img { object-fit: cover; }
+
+:global(html[data-theme]) main.board .group {
+  background: transparent !important;
+}
+
+.board .notice + .group { margin-top: clamp(26px, 3.5vw, 46px); }
