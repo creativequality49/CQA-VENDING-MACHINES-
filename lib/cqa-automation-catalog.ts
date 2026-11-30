@@ -122,6 +122,11 @@ export const CQA_AUTOMATION_OFFERS: readonly CqaAutomationOffer[] = [
   }
 ] as const;
 
+export const CQA_CUSTOM_AUTOMATION_PRICING = {
+  setup: [2500, 7500],
+  monthly: [299, 799]
+} as const;
+
 export function firstPaymentAud(offer: CqaAutomationOffer) {
   if (offer.setupAud === null || offer.monthlyAud === null) return null;
   return offer.setupAud + offer.monthlyAud;

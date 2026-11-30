@@ -1,55 +1,98 @@
-/* Automation catalogue: quieter hierarchy, consistent pricing and readable cards. */
-.cqa-premium-dark .cqa-automation-page { padding-block: 56px 80px; }
-.cqa-automation-page .automation-hero { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); align-items: center; gap: 40px; padding-block: 24px 56px; }
-.cqa-automation-page .automation-hero h1 { max-width: 780px; margin: 20px 0 24px; font-size: clamp(36px, 3.8vw, 54px); line-height: 1.08; letter-spacing: -.045em; font-weight: 600; text-wrap: balance; }
-.cqa-automation-page .automation-hero p { max-width: 650px; color: var(--muted); line-height: 1.8; font-size: 15px; }
-.cqa-automation-page .automation-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-.cqa-automation-page .automation-summary { border-left: 1px solid var(--border); padding: 12px 0 12px 32px; }
-.cqa-automation-page .automation-availability { display: block; font-size: 10px; letter-spacing: .12em; color: var(--muted); line-height: 1.6; }
-.cqa-automation-page .automation-summary > strong { display: block; margin-top: 22px; font-size: 76px; line-height: 1; font-weight: 400; letter-spacing: -.065em; }
-.cqa-automation-page .automation-summary small { display: block; margin-top: 10px; color: var(--text); }
-.cqa-automation-page .automation-summary p { font-size: 12px; margin: 22px 0 0; }
-.cqa-automation-page .automation-process { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 32px; border-block: 1px solid var(--border); padding-block: 28px; }
-.cqa-automation-page .automation-process h3 { font-size: 16px; font-weight: 550; margin: 12px 0 8px; }
-.cqa-automation-page .automation-process p { font-size: 13px; margin: 0; }
-.cqa-automation-page .automation-section { padding-top: 64px; scroll-margin-top: 110px; }
-.cqa-automation-page .automation-section > h2 { font-size: clamp(25px, 3vw, 36px); font-weight: 550; line-height: 1.25; letter-spacing: -.03em; max-width: 720px; margin: 14px 0 28px; }
-.cqa-automation-page .automation-offers { display: grid; gap: 16px; }
-.cqa-automation-page .automation-packages { grid-template-columns: repeat(3, minmax(0,1fr)); }
-.cqa-automation-page .automation-specialists { grid-template-columns: repeat(2, minmax(0,1fr)); }
-.cqa-automation-page .automation-offer { min-width: 0; display: flex; flex-direction: column; padding: 28px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); scroll-margin-top: 110px; }
-.cqa-automation-page .automation-offer-featured { border-color: #719bb2; background: #17232e; }
-.cqa-automation-page .automation-offer h3 { font-size: 23px; font-weight: 550; line-height: 1.25; letter-spacing: -.025em; margin: 18px 0 12px; }
-.cqa-automation-page .automation-description { color: var(--muted); font-size: 14px; line-height: 1.75; margin: 0; min-height: 98px; }
-.cqa-automation-page .automation-price { border-block: 1px solid var(--border); padding-block: 22px; margin-block: 22px; }
-.cqa-automation-page .automation-price > strong { display: block; font-size: 27px; font-weight: 550; letter-spacing: -.03em; margin-bottom: 7px; }
-.cqa-automation-page .automation-first-payment { font-size: 12px; line-height: 1.7; color: var(--muted); margin-top: 12px; }
-.cqa-automation-page .automation-features { display: grid; gap: 13px; list-style: none; margin: 0 0 28px; padding: 0; font-size: 13px; line-height: 1.6; }
-.cqa-automation-page .automation-features li { display: flex; gap: 12px; }
-.cqa-automation-page .automation-features span { color: #b4c8b9; }
-.cqa-automation-page .automation-offer-action { margin-top: auto; width: 100%; text-align: center; }
-.cqa-automation-page .automation-custom { display: flex; justify-content: space-between; align-items: center; gap: 36px; padding: 36px; margin-top: 48px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); }
-.cqa-automation-page .automation-custom > div { max-width: 700px; }
-.cqa-automation-page .automation-custom h2 { font-size: 28px; letter-spacing: -.03em; font-weight: 550; }
-.cqa-automation-page .automation-custom p { color: var(--muted); line-height: 1.75; font-size: 14px; }
-.cqa-automation-page .automation-custom > a { flex-shrink: 0; }
-.cqa-automation-page .automation-responsibility { border-top: 1px solid var(--border); padding-top: 26px; margin-top: 40px; }
-.cqa-automation-page .automation-responsibility p { max-width: 850px; font-size: 12px; }
-@media (max-width: 1000px) {
-  .cqa-automation-page .automation-hero { grid-template-columns: 1fr; gap: 36px; }
-  .cqa-automation-page .automation-packages { grid-template-columns: 1fr; }
-  .cqa-automation-page .automation-description { min-height: 0; }
+/* Public automation catalogue. */
+.cqa-automation-page .automation-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(20px, 4vw, 40px);
 }
-@media (max-width: 640px) {
-  .cqa-premium-dark .cqa-automation-page { padding-block: 28px 48px; }
-  .cqa-automation-page .automation-hero { grid-template-columns: 1fr; gap: 32px; padding-block: 12px 36px; }
-  .cqa-automation-page .automation-summary { padding: 20px; border: 1px solid var(--border); border-radius: 12px; }
-  .cqa-automation-page .automation-summary > strong { font-size: 48px; margin-top: 14px; }
-  .cqa-automation-page .automation-summary p { margin-top: 14px; }
-  .cqa-automation-page .automation-process, .cqa-automation-page .automation-specialists { grid-template-columns: 1fr; }
-  .cqa-automation-page .automation-process { gap: 24px; }
-  .cqa-automation-page .automation-section { padding-top: 40px; }
-  .cqa-automation-page .automation-offer { padding: 24px; }
-  .cqa-automation-page .automation-custom { padding: 24px; align-items: flex-start; flex-direction: column; }
-  .cqa-automation-page .automation-actions > a, .cqa-automation-page .automation-custom > a { width: 100%; }
+
+.cqa-automation-page .automation-hero h1 {
+  font-size: clamp(2.35rem, 4.5vw, 4.5rem);
+  text-wrap: balance;
+}
+
+.cqa-automation-page .automation-availability {
+  width: fit-content;
+  padding: 5px 9px;
+  border: 1px solid var(--theme-border);
+  border-radius: 6px;
+  background: var(--theme-surface);
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+
+.cqa-automation-page .automation-console { min-width: 0; }
+.cqa-automation-page .automation-process {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  border-block: 1px solid var(--theme-border);
+  padding-block: 24px;
+}
+
+.cqa-automation-page .automation-process h3 { margin: 10px 0 6px; }
+.cqa-automation-page .automation-process p { margin: 0; line-height: 1.6; }
+.cqa-automation-page .automation-section { padding-top: clamp(36px, 6vw, 64px); }
+.cqa-automation-page :is(.automation-section, .automation-offer, .automation-custom) { scroll-margin-top: 110px; }
+.cqa-automation-page .automation-section > h2 {
+  max-width: 30ch;
+  margin: 8px 0 18px;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.cqa-automation-page .automation-section > p { max-width: 70ch; line-height: 1.65; }
+.cqa-automation-page .automation-offers { display: grid; gap: 16px; }
+.cqa-automation-page .automation-packages { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cqa-automation-page .automation-specialists { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cqa-automation-page :is(.automation-offer, .automation-custom, .automation-comparison) {
+  padding: clamp(18px, 3vw, 28px);
+  border: 1px solid var(--theme-border);
+  border-radius: 19px;
+}
+
+.cqa-automation-page .automation-offer { min-width: 0; display: flex; flex-direction: column; }
+html[data-theme] .cqa-automation-page .automation-offer-featured {
+  background: linear-gradient(145deg, var(--theme-accent-soft), var(--theme-surface) 70%) !important;
+  border-color: color-mix(in srgb, var(--theme-accent) 40%, var(--theme-border)) !important;
+}
+
+.cqa-automation-page .automation-offer h3 { margin: 12px 0 8px; font-size: 1.35rem; line-height: 1.2; }
+.cqa-automation-page .automation-description { margin: 0; font-size: 0.95rem; line-height: 1.65; }
+.cqa-automation-page .automation-features {
+  display: grid;
+  gap: 9px;
+  margin: 18px 0 24px;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--theme-border);
+  list-style: none;
+  font-size: 0.91rem;
+  line-height: 1.5;
+}
+
+.cqa-automation-page .automation-features li { display: flex; gap: 10px; }
+html[data-theme] .cqa-automation-page .automation-features span { color: var(--theme-accent) !important; }
+.cqa-automation-page .automation-offer-actions { margin-top: auto; }
+.cqa-automation-page :is(.automation-custom, .automation-comparison, .automation-faq) { margin-top: clamp(24px, 4vw, 42px); }
+.cqa-automation-page .automation-custom { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.cqa-automation-page :is(.automation-custom, .automation-comparison, .automation-faq) h2 { margin-top: 0; font-size: clamp(1.4rem, 2.5vw, 1.9rem); }
+.cqa-automation-page .automation-custom > a { flex-shrink: 0; }
+.cqa-automation-page .automation-custom p:last-child { margin-bottom: 0; }
+.cqa-automation-page .automation-faq details { margin-block: 9px; border: 1px solid var(--theme-border); border-radius: 10px; }
+.cqa-automation-page .automation-faq summary { min-height: 44px; padding: 12px 14px; cursor: pointer; font-weight: 700; }
+.cqa-automation-page .automation-faq details p { margin: 0 14px 14px; line-height: 1.6; }
+.cqa-automation-page .automation-faq > p { line-height: 1.8; }
+.cqa-automation-page .automation-faq p a { text-decoration: underline; text-underline-offset: .2em; }
+.cqa-automation-page .automation-responsibility { border-top: 1px solid var(--theme-border); padding-top: 20px; margin-top: 36px; }
+.cqa-automation-page .automation-responsibility p { max-width: 75ch; line-height: 1.6; }
+
+@media (max-width: 1000px) {
+  .cqa-automation-page .automation-hero { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 740px) {
+  .cqa-automation-page :is(.automation-process, .automation-packages, .automation-specialists) { grid-template-columns: 1fr; }
+  .cqa-automation-page .automation-custom { align-items: flex-start; flex-direction: column; }
 }

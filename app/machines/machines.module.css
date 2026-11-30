@@ -96,9 +96,7 @@
 .details p { line-height: 1.55; }
 .details ul { margin: 0.2em 0 1.4em; padding-inline-start: 1.2em; color: var(--theme-muted); line-height: 1.6; }
 .details li::marker { color: var(--theme-accent); }
-.cost { width: 100%; margin-block-start: auto; padding-block-start: 14px; border-top: 1px solid var(--theme-border); }
-.cost strong { font-size: 1.8rem; line-height: 1; }
-.cost p { font-size: 0.86rem; }
+.details :global(.studio-button) { margin-block-start: auto; }
 .help { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; background: var(--theme-accent-soft); border: 1px solid var(--theme-border); border-radius: 20px; padding: clamp(20px, 4vw, 50px); }
 .help h2, .help p { margin: 0; }
 

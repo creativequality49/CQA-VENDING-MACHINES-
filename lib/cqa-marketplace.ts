@@ -105,6 +105,9 @@ export const CQA_PLANS = [
   }
 ]
 
+// One-time setup charge for the optional Pro Launch package.
+export const PRO_LAUNCH_SETUP_AUD = 997;
+
 export const CQA_WORKERS = [
   ["receptionist", "AI Receptionist", 49, "Drafts FAQ replies, enquiry summaries and booking requests for owner review."],
   ["sales", "AI Sales Worker", 69, "Qualifies leads, recommends offers and prepares follow-ups for approval."],

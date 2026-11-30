@@ -1,0 +1,80 @@
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(225px, 0.32fr);
+  align-items: start;
+  gap: clamp(12px, 2vw, 24px);
+}
+
+:global(html[data-theme]) .stage .wizard {
+  max-width: none;
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  padding: clamp(14px, 3vw, 34px);
+  border-radius: 22px;
+  box-shadow: 0 12px 27px color-mix(in srgb, var(--theme-text) 8%, transparent) !important;
+}
+
+.handoff {
+  position: sticky;
+  top: 102px;
+  display: grid;
+  gap: 14px;
+}
+
+.handoff h2 { font-size: 1.23rem; }
+.handoff p { margin-bottom: 0.7rem; }
+.handoff ol { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 7px; }
+.handoff li { padding: 9px; border-radius: 8px; color: var(--theme-muted); }
+.handoff li[aria-current] { background: var(--theme-accent-soft); color: var(--theme-accent); font-weight: 700; }
+
+.planName { display: block; margin-block: 0.35em; font-size: 1.1rem; }
+.planCard { display: block; padding: 0.85rem; border: 1px solid var(--theme-border); border-radius: 12px; cursor: pointer; }
+:global(html[data-theme]) .stage .planCard:has(input:checked) { border-color: var(--theme-accent) !important; background: var(--theme-accent-soft) !important; }
+
+@media (max-width: 850px) {
+  .stage { grid-template-columns: minmax(0, 1fr); }
+  .handoff { position: static; }
+  .handoff > :first-child { display: none; }
+}
+
+:global(html[data-theme]) .builderPage {
+  width: 100% !important;
+  max-width: none !important;
+  padding: 0 !important;
+}
+
+.builderPage .builderHero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  align-items: center;
+  gap: clamp(14px, 3vw, 38px);
+}
+
+.builderHero h1 { font-size: clamp(2.2rem, 4.6vw, 4.25rem); }
+
+.builderHero .builderArt {
+  max-height: 240px;
+  box-shadow: none;
+  border-color: var(--theme-border);
+}
+
+.builderHero .builderArt img { object-fit: cover; }
+
+:global(html[data-theme]) .wizard :global(.cqa-launch-stepper) {
+  background: var(--theme-accent-soft);
+  border-color: var(--theme-border);
+}
+
+:global(html[data-theme]) .wizard button[aria-current="step"] {
+  border-color: var(--theme-accent) !important;
+  color: var(--theme-accent) !important;
+}
+
+:global(html[data-theme]) .wizard button i { color: inherit; border-color: currentColor; }
+.wizard input[type="radio"], .wizard input[type="checkbox"] { accent-color: var(--theme-accent); }
+
+@media (max-width: 630px) {
+  .builderPage .builderHero { grid-template-columns: minmax(0, 1fr); }
+  .builderHero .builderArt { display: none; }
+}

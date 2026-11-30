@@ -20,7 +20,7 @@ export default function MachinesPage() {
           <p>Give customers one place to shop, book and get in touch. Find the digital vending machine that fits what you sell.</p>
           <div className={styles.actions}>
             <a href="#collection" className="studio-button">Explore machines <span aria-hidden="true">↓</span></a>
-            <Link href="/pricing" className={styles.secondary}>Compare plans</Link>
+            <Link href="/pricing#machine-plans" className={styles.secondary}>Compare plans</Link>
           </div>
         </div>
         <div className={styles.art}>
@@ -41,10 +41,7 @@ export default function MachinesPage() {
                   <h3>{item.name}</h3>
                   <p>{item.description}</p>
                   <ul>{item.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>
-                  <div className={styles.cost}>
-                    <strong>${plan.price}</strong> <small>AUD / month</small>
-                    <p>{plan.fee}% CQA sale fee + Stripe processing</p>
-                  </div>
+
                   <Link className="studio-button" href={`/onboarding?plan=${plan.key}`}>Preview {plan.name} <span aria-hidden="true">→</span></Link>
                 </div>
               </article>
