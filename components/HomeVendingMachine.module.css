@@ -141,6 +141,7 @@
 
 @media (max-width: 760px) {
   .machine { grid-template-columns: minmax(0, 1fr); }
+  .stage .intro h1 { font-family: system-ui, sans-serif; }
   .touchscreen { grid-column: 1; }
   .keys button { min-height: 48px; }
   .cabinet { grid-row: 3; min-height: clamp(255px, 60vw, 390px); }

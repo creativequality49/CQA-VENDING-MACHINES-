@@ -59,11 +59,11 @@ function AutomationTile({ offer, approved, specialist = false }: { offer: CqaAut
       <AutomationPrice offer={offer} approved={approved} />
       <div className={`${journey.actions} ${styles.offerActions}`}>
         {approved && offer.paymentUrl ? (
-          <a href={offer.paymentUrl} className={journey.primary} aria-label={`Buy ${offer.name} securely with Stripe`}>Buy securely with Stripe</a>
+          <a href={offer.paymentUrl} className={journey.primary} aria-label={`Buy securely with Stripe: ${offer.name}`}>Buy securely with Stripe</a>
         ) : (
           <Link href="/founding-customers" className={journey.secondary} aria-label={`Register early interest in ${offer.name}`}>Register early interest</Link>
         )}
-        <Link href={`/automations#${offer.id}`} className={journey.secondary} aria-label={`Review the workflow for ${offer.name}`}>Review workflow</Link>
+        <Link href={`/automations#${offer.id}`} className={journey.secondary} aria-label={`Review workflow for ${offer.name}`}>Review workflow</Link>
       </div>
     </article>
   );
