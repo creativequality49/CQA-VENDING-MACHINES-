@@ -14,7 +14,7 @@ const steps = [
 
 export default function HomePage() {
   return <main className="studio-page">
-    <section className={styles.stage} aria-label="CQA digital vending machine">
+    <section data-theme-art className={styles.stage} aria-label="CQA digital vending machine">
       <div className={styles.cabinet}>
         <header className={styles.heading}>
           <span>CREATIVE QUALITY AUSTRALIA</span>
