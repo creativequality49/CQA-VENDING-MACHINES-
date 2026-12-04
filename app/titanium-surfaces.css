@@ -1,0 +1,17 @@
+/* Titanium surfaces scoped to CQA public machine experiences. */
+html[data-theme] main.cqa-titanium{--theme-page:#0b1017;--theme-surface:#17222e;--theme-soft:#263544;--theme-text:#f4f7fa;--theme-muted:#c4d0dc;--theme-border:#526477;--theme-accent:#78bfff;--theme-accent-soft:#34485d;--theme-positive:#9bcfff;color-scheme:dark}
+html[data-theme] main.cqa-titanium :is(.automation-hero,.cqa-launch-form){background:linear-gradient(145deg,#303944,#101720 40%,#17222e)!important;border:1px solid #788899!important;border-radius:24px;padding:clamp(16px,3vw,40px);box-shadow:inset 0 0 0 4px #222d38,0 18px 45px #0005!important}
+html[data-theme] main.cqa-titanium :is(.automation-offer,.automation-process article,.cqa-wizard-panel,.cqa-launch-stepper,.cqa-plan-options .glass-card){background:linear-gradient(155deg,#263544,#101720)!important;border:1px solid #526477!important;border-radius:16px;padding:clamp(14px,2vw,26px)}
+html[data-theme] main.cqa-titanium :is(.automation-offer-featured,.cqa-launch-stepper button.is-current,.cqa-plan-options label:has(input:checked)){border-color:#78bfff!important;background:#263b50!important}
+html[data-theme] main.cqa-titanium .button.primary{background:#9bcfff!important;color:#0b1017!important;border-color:#9bcfff!important}
+html[data-theme] main.cqa-titanium .button.ghost{background:#17222e!important;color:#f4f7fa!important;border-color:#526477!important}
+html[data-theme] main.cqa-titanium :is(.eyebrow,.cqa-step-count,.cqa-launch-intro h1 em,.automation-features span){color:#9bcfff!important}
+html[data-theme] main.cqa-titanium .cqa-launch-stepper button.is-complete{border-color:#78bfff!important}
+html[data-theme] main.cqa-titanium :is(input[type=radio],input[type=checkbox]){accent-color:#78bfff}
+html[data-theme] main.cqa-titanium .cqa-launch-intro>a{color:#9bcfff}
+html[data-theme] main.cqa-titanium .cqa-launch-error{border-color:#ff628a!important}
+html[data-theme] main.cqa-titanium .cqvm{color:#f4f7fa}
+html[data-theme] main.cqa-titanium .cqvm :is(.cqvm-cabinet,.cqvm-glass,.cqvm-control,.cqvm-display,.cqvm-bay,.cqvm-collection){background:linear-gradient(145deg,#303944,#101720)!important;border-color:#526477!important;color:#f4f7fa!important;box-shadow:none!important}
+html[data-theme] main.cqa-titanium .cqvm :is(.cqvm-bay-selected,.cqvm-action){border-color:#78bfff!important;background:#263b50!important;color:#f4f7fa!important}
+html[data-theme] main.cqa-titanium .cqvm :is(.cqvm-shelf,.cqvm-status i){background:#78bfff!important;box-shadow:none!important}
+@media(max-width:700px){html[data-theme] main.cqa-titanium .automation-hero{grid-template-columns:minmax(0,1fr);gap:20px}html[data-theme] main.cqa-titanium .automation-process{grid-template-columns:1fr}}
