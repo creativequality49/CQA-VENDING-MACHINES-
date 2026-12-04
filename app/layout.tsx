@@ -13,6 +13,7 @@ import "./vending-console.css";
 import "./creative-theme.css";
 import "./public-catalog-theme.css";
 import "./color-theme.css";
+import "./titanium-surfaces.css";
 import { NavBar } from "@/components/NavBar";
 
 // Keep the public fallback aligned with the domain attached to the production

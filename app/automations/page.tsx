@@ -39,7 +39,7 @@ export default function AutomationsPage() {
   };
 
   return (
-    <main className="container cqa-automation-page">
+    <main className="container cqa-automation-page cqa-titanium">
       <section className="automation-hero">
         <div>
           <span className="eyebrow">CQA AUTOMATION MARKETPLACE</span>

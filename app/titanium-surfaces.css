@@ -1,0 +1,33 @@
+/* Titanium surfaces scoped to CQA public machine experiences. */
+html[data-theme] main.cqa-titanium{--theme-page:#0b1017;--theme-surface:#17222e;--theme-soft:#263544;--theme-text:#f4f7fa;--theme-muted:#c4d0dc;--theme-border:#526477;--theme-accent:#78bfff;--theme-accent-soft:#34485d;--theme-positive:#9bcfff;color-scheme:dark}
+html[data-theme] main.cqa-titanium :is(.automation-hero,.cqa-launch-form){background:linear-gradient(145deg,#303944,#101720 40%,#17222e)!important;border:1px solid #788899!important;border-radius:24px;padding:clamp(16px,3vw,40px);box-shadow:inset 0 0 0 4px #222d38,0 18px 45px #0005!important}
+html[data-theme] main.cqa-titanium :is(.automation-offer,.automation-process article,.cqa-wizard-panel,.cqa-launch-stepper,.cqa-plan-options .glass-card){background:linear-gradient(155deg,#263544,#101720)!important;border:1px solid #526477!important;border-radius:16px;padding:clamp(14px,2vw,26px)}
+html[data-theme] main.cqa-titanium :is(.automation-offer-featured,.cqa-launch-stepper button.is-current,.cqa-plan-options label:has(input:checked)){border-color:#78bfff!important;background:#263b50!important}
+html[data-theme] main.cqa-titanium .button.primary{background:#9bcfff!important;color:#0b1017!important;border-color:#9bcfff!important}
+html[data-theme] main.cqa-titanium .button.ghost{background:#17222e!important;color:#f4f7fa!important;border-color:#526477!important}
+html[data-theme] main.cqa-titanium :is(.eyebrow,.cqa-step-count,.cqa-launch-intro h1 em,.automation-features span){color:#9bcfff!important}
+html[data-theme] main.cqa-titanium .cqa-launch-stepper button.is-complete{border-color:#78bfff!important}
+html[data-theme] main.cqa-titanium :is(input[type=radio],input[type=checkbox]){accent-color:#78bfff}
+html[data-theme] main.cqa-titanium .cqa-launch-intro>a{color:#9bcfff}
+html[data-theme] main.cqa-titanium .cqa-launch-error{border-color:#ff628a!important}
+html[data-theme] main.cqa-titanium .cqvm{color:#f4f7fa}
+html[data-theme] main.cqa-titanium .cqvm :is(.cqvm-cabinet,.cqvm-glass,.cqvm-control,.cqvm-display,.cqvm-bay,.cqvm-collection){background:linear-gradient(145deg,#303944,#101720)!important;border-color:#526477!important;color:#f4f7fa!important;box-shadow:none!important}
+html[data-theme] main.cqa-titanium .cqvm :is(.cqvm-bay-selected,.cqvm-action){border-color:#78bfff!important;background:#263b50!important;color:#f4f7fa!important}
+html[data-theme] main.cqa-titanium .cqvm :is(.cqvm-shelf,.cqvm-status i){background:#78bfff!important;box-shadow:none!important}
+@media(max-width:700px){html[data-theme] main.cqa-titanium .automation-hero{grid-template-columns:minmax(0,1fr);gap:20px}html[data-theme] main.cqa-titanium .automation-process{grid-template-columns:1fr}}
+
+.cqa-worker-cabinet{padding:clamp(12px,3vw,32px);border:1px solid #8493a3;border-radius:24px;background:linear-gradient(145deg,#46525f,#101720 30%,#303944);color:#f4f7fa;box-shadow:inset 0 0 0 4px #222d38}
+.cqa-worker-cabinet>header,.cqa-worker-cabinet>footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px;color:#bfc9d4;font-size:11px;letter-spacing:.08em}
+.cqa-worker-bays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px;background:#080d14;border-radius:16px}
+html[data-theme] main .cqa-worker-bays button{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:clamp(8px,2vw,24px);border:1px solid #526477!important;border-radius:12px;background:linear-gradient(155deg,#303944,#101720)!important;color:#f4f7fa!important;text-align:center;cursor:pointer}
+html[data-theme] main .cqa-worker-bays button[aria-pressed=true]{border-color:#78bfff!important;background:#263b50!important}
+.cqa-worker-bays svg{width:clamp(30px,6vw,65px);color:#9bcfff}.cqa-worker-bays strong{font-size:clamp(11px,2vw,20px);overflow-wrap:anywhere}.cqa-worker-bays small{font-size:10px;color:#c4d0dc!important}
+.cqa-worker-cabinet .studio-worker-grid{display:grid;grid-template-columns:minmax(0,1fr);margin-top:12px}
+html[data-theme] main .cqa-worker-cabinet .studio-worker{background:#17222e!important;color:#f4f7fa!important;border:1px solid #526477!important;border-radius:14px;padding:clamp(16px,3vw,30px)}
+html[data-theme] main .cqa-worker-cabinet :is(h3,p,li,.studio-meta,.studio-worker-title){color:#e0e8f0!important}
+html[data-theme] main .cqa-worker-cabinet :is(.studio-kicker,.studio-text-link){color:#9bcfff!important}
+.cqa-worker-cabinet .studio-worker-sample{background:#101720;border-color:#526477}
+html[data-theme] main.cqa-titanium :is(.studio-button,.neon-enter-button){background:#9bcfff!important;color:#0b1017!important;border-color:#9bcfff!important}
+html[data-theme] main.cqa-titanium :is(.studio-collection-card,.neon-plan,[class*="marketplace_card"]){background:linear-gradient(145deg,#303944,#101720)!important;border:1px solid #526477!important;border-radius:20px}
+html[data-theme] main.cqa-titanium :is(.studio-text-link,.studio-button-secondary){color:#9bcfff!important}
+@media(max-width:600px){.cqa-worker-cabinet{padding:10px}.cqa-worker-bays{gap:5px;padding:5px}.cqa-worker-bays button{min-height:125px}.cqa-worker-cabinet>header,.cqa-worker-cabinet>footer{font-size:9px}}
