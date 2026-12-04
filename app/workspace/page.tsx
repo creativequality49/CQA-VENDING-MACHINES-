@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CQA_WORKERS } from "@/lib/cqa-marketplace";
 
 export const metadata = {
+  alternates: { canonical: "/workspace" },
   title: "Business Workspace | Creative Quality Australia",
   description: "Manage your digital vending machines and AI workforce from one CQA workspace."
 };

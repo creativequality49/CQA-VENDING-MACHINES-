@@ -1,12 +1,13 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
-import { notFound } from "next/navigation";
+import { cache, type CSSProperties } from "react";
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
 import { MarketplaceCheckoutButton } from "@/components/MarketplaceCheckoutButton";
 import { isCqaDigitalCheckoutAllowed, isCqaPhysicalCheckoutAllowed, isNewCqaCheckoutAllowed } from "@/lib/cqa-launch-gate";
 import { getCqaOfferCheckoutHold, physicalShippingConfig } from "@/lib/cqa-offer-readiness";
 import { DEMO_MACHINES, formatAud, getPublicSupabaseClient, type MarketplaceMachine } from "@/lib/cqa-marketplace";
 
-async function getLiveMachine(slug: string): Promise<MarketplaceMachine | null> {
+const getLiveMachine = cache(async (slug: string): Promise<MarketplaceMachine | null> => {
   try {
     const supabase = getPublicSupabaseClient();
     const { data, error } = await supabase
@@ -23,7 +24,7 @@ async function getLiveMachine(slug: string): Promise<MarketplaceMachine | null> 
   } catch {
     return null;
   }
-}
+});
 
 function themeClass(theme?: string | null) {
   if (theme === "purple") return "violet";
@@ -34,10 +35,28 @@ function themeClass(theme?: string | null) {
 
 type MarketplaceOfferWithActive = { active?: boolean };
 
-export default async function MachinePage({ params }: { params: Promise<{ slug: string }> }) {
+type MachinePageProps = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: MachinePageProps): Promise<Metadata> {
   const { slug } = await params;
   const live = await getLiveMachine(slug);
   const machine = live || DEMO_MACHINES.find((item) => item.slug === slug);
+  if (!machine) return { title: "Machine unavailable", robots: { index: false } };
+
+  const path = `/machine/${encodeURIComponent(machine.slug)}`;
+  return {
+    title: machine.business.name,
+    description: machine.business.description || machine.subtitle || undefined,
+    alternates: { canonical: path },
+    ...(live ? {} : { robots: { index: false, follow: true } }),
+  };
+}
+
+export default async function MachinePage({ params }: MachinePageProps) {
+  const { slug } = await params;
+  const live = await getLiveMachine(slug);
+  const machine = live || DEMO_MACHINES.find((item) => item.slug === slug);
+  if (!machine && slug === "store") redirect("/marketplace");
   if (!machine) notFound();
 
   const checkoutAllowed = isNewCqaCheckoutAllowed();

@@ -4,5 +4,10 @@
       "path": "/api/cron/automations",
       "schedule": "*/15 * * * *"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "codex/cqa-release-gates": false
+    }
+  }
 }

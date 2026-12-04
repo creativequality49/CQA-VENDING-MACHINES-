@@ -105,7 +105,7 @@ export default function VaultPage() {
           <button className="cta secondary" disabled={loading || downloading !== null} onClick={() => void loadVault()}>Refresh access</button>
         </section>
       )}
-      <p><Link href="/machine/store">Browse products</Link></p>
+      <p><Link href="/marketplace">Browse products</Link></p>
     </main>
   );
 }

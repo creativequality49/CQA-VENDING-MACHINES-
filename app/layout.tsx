@@ -16,8 +16,7 @@ import "./color-theme.css";
 import "./titanium-surfaces.css";
 import { NavBar } from "@/components/NavBar";
 
-// Keep the public fallback aligned with the domain attached to the production
-// Vercel project. Vercel still overrides this with NEXT_PUBLIC_SITE_URL when set.
+// Search and sharing metadata always use the public CQA origin.
 const siteUrl = "https://www.creativequalityaustralia.tech";
 
 export const metadata: Metadata = {
@@ -37,21 +36,21 @@ export const metadata: Metadata = {
     "Creative Quality Australia",
     "CQA Vending Marketplace",
   ],
-  alternates: { canonical: "/" },
-  robots: {
+  robots: process.env.VERCEL_ENV === "preview" ? { index: false, follow: false } : {
     index: true,
     follow: true,
     googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
   },
   openGraph: {
     type: "website",
-    url: siteUrl,
     siteName: "CQA Vending Marketplace",
     title: "CQA Vending Marketplace",
+    images: [{ url: "/videos/cqa-machine-build-poster.jpg", alt: "Creative Quality Australia digital vending machine" }],
     description: "Branded digital business machines, marketplace discovery, Stripe-connected payments and optional AI workers for Australian businesses.",
   },
   twitter: {
     card: "summary_large_image",
+    images: ["/videos/cqa-machine-build-poster.jpg"],
     title: "CQA Vending Marketplace",
     description: "Digital business machines, marketplace discovery and AI-assisted operations for Australian businesses.",
   },
@@ -65,7 +64,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <NavBar />
         {children}
         <footer className="studio-footer"><div><Link href="/" className="studio-footer-brand">CQA<span style={{color:"#ff58a7"}}> / </span>AUSTRALIA</Link><p>Branded digital storefronts and AI draft workers for your next stage of business.</p><p>Creative Quality Australia<br/>ABN 50 752 160 542</p></div><div><strong>EXPLORE</strong><Link href="/machines">Machine collection</Link><Link href="/workers">AI draft workers</Link><Link href="/pricing">Plans & inclusions</Link><Link href="/login?next=/owner/dashboard">Owner workspace</Link></div><div><strong>HERE TO HELP</strong><Link href="/contact?service=support">Contact & support</Link><Link href="/terms">Terms of service</Link><Link href="/privacy">Privacy policy</Link><Link href="/refund-policy">Refund policy</Link></div></footer>
-        <Analytics />
+        {process.env.VERCEL === "1" && <Analytics />}
       </body>
     </html>
   );

@@ -30,7 +30,7 @@ export default function MachineBuildDemo() {
         </video>
       </div>
       <div className={styles.below}>
-        <p id="machine-build-note">Illustrative example with sample business details; no real payment is shown. This is a condensed walkthrough, not a promise of a one-minute launch. Plan activation and Stripe verification are required before publishing. Features, including AI assistance, depend on your plan.</p>
+        <p id="machine-build-note">This example uses sample business details. Publishing requires a plan and Stripe verification, and AI features depend on your plan. <Link href="/digital-vending-machine" className="studio-text-link">Explore the interactive machine</Link>.</p>
         <Link href="/onboarding?plan=pro" className="button primary">Try your own preview <b>→</b></Link>
       </div>
       <details className={styles.transcript}>

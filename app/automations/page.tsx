@@ -8,6 +8,7 @@ function Money({ value }: { value: number }) {
 }
 
 export const metadata = {
+  alternates: { canonical: "/automations" },
   title: "CQA Business Automations | Creative Quality Australia",
   description: "Explore CQA business automation plans and register interest in assisted early access."
 };

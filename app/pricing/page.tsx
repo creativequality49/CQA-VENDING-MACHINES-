@@ -4,6 +4,12 @@ import MachineArtwork from "@/components/MachineArtwork";
 import { CQA_PLANS } from "@/lib/cqa-marketplace";
 import { isNewCqaCheckoutAllowed } from "@/lib/cqa-launch-gate";
 
+export const metadata = {
+  title: "Machine pricing and plan inclusions",
+  description: "Compare CQA vending machine plans, included selling slots and AI draft workers, and review pricing in Australian dollars.",
+  alternates: { canonical: "/pricing" },
+};
+
 export default function PricingPage() {
   const launchApproved = isNewCqaCheckoutAllowed();
   return (

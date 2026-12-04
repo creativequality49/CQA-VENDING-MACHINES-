@@ -21,6 +21,7 @@ const offerId = '10000000-0000-4000-8000-000000000003';
 const buyerId = '10000000-0000-4000-8000-000000000004';
 const foreignId = '10000000-0000-4000-8000-000000000005';
 const assetKey = `marketplace/${businessId}/${offerId}/10000000-0000-4000-8000-000000000006.pdf`;
+const assetETag = '"fixture-version"';
 const checkoutUrl = 'https://checkout.stripe.com/c/pay/cs_test_synthetic';
 const testKey = 'sk_test_' + 'a'.repeat(24);
 const liveKey = 'sk_live_' + 'a'.repeat(24);
@@ -80,10 +81,10 @@ function harness(options = {}) {
           return { data: { user: { id: buyerId, email: 'buyer@example.test', is_anonymous: !!options.anonymous, email_confirmed_at: options.unconfirmed ? null : '2026-10-31' } }, error: null };
         } },
       }) },
-    '@/lib/storage': { verifyPrivateMarketplaceAsset: async (...args) => {
+    '@/lib/storage': { getPrivateMarketplaceAssetVersion: async (...args) => {
       events.push('head'); checks.push(args);
       if (options.headError) throw Error('private-storage-provider-detail');
-      return !options.headMissing;
+      return options.headMissing ? null : assetETag;
     } },
   }, { process: { env }, console: { error: (...args) => logs.push(args.map(String).join(' ')), warn: (...args) => logs.push(args.map(String).join(' ')) } });
   return { ...route, env, events, sessions, checks, queries, logs, authTokens, context, bindings, expirations,
@@ -133,6 +134,7 @@ await test('real digital checkout binds verified buyer, original price, fee, acc
   assert.equal(data.payment_intent_data.application_fee_amount, Math.round(1299 * .03));
   assert.deepEqual(data.metadata, { cqaBusinessId: businessId, cqaMachineId: machineId, cqaOfferId: offerId, cqaPlan: 'pro', cqaBuyerUserId: buyerId, cqaDigitalDelivery: '1' });
   assert.equal(data.client_reference_id, buyerId); assert.equal(h.bindings.length, 1);
+  assert.deepEqual(h.bindings[0].purchase_snapshot.digitalAsset, { key: assetKey, sizeBytes: 64, contentType: 'application/pdf', etag: assetETag });
   assert.equal(h.bindings[0].status, 'pending'); assert.equal(h.bindings[0].buyer_user_id, buyerId);
   assert.equal(h.bindings[0].stripe_checkout_session_id, 'cs_test_synthetic'); assert.equal(h.bindings[0].amount_cents,1299);
   assert.deepEqual(data.payment_intent_data.metadata, data.metadata); assert.deepEqual(request, { stripeAccount: 'acct_test' });
@@ -269,15 +271,23 @@ await test('ready service checkout preserve original anonymous pricing and fee b
 });
 
 await test('actual private-storage verification checks HeadObject metadata before permitting a sale', async () => {
-  const commands = []; let head = { ContentLength: 64, ContentType: 'application/pdf' }, fail = false;
+  const commands = []; let head = { ContentLength: 64, ContentType: 'application/pdf', ETag: assetETag }, fail = false;
   class Command { constructor(input) { this.input = input; } }
   class HeadObjectCommand extends Command {}
-  class S3Client { async send(command) { commands.push(command); if (fail) throw Error('Synthetic storage failure'); return head; } }
+  class S3Client {
+    async send(command) { commands.push(command); if (fail) throw Error('Synthetic storage failure'); return head; }
+    destroy() {}
+  }
   const storage = evaluate('lib/storage.ts', { '@aws-sdk/client-s3': { S3Client, HeadObjectCommand, GetObjectCommand: Command, PutObjectCommand: Command },
     '@aws-sdk/s3-request-presigner': { getSignedUrl() { throw Error('Unexpected signing'); } }, '@/lib/cqa-marketplace-assets': assets,
   }, { process: { env: { R2_ACCOUNT_ID: 'synthetic', R2_ACCESS_KEY_ID: 'synthetic', R2_SECRET_ACCESS_KEY: 'synthetic', R2_BUCKET: 'private-test' } } });
   assert.equal(await storage.verifyPrivateMarketplaceAsset(assetKey, 64, 'application/pdf'), true);
   assert.ok(commands[0] instanceof HeadObjectCommand); assert.deepEqual(commands[0].input, { Bucket: 'private-test', Key: assetKey });
+  assert.equal(await storage.getPrivateMarketplaceAssetVersion(assetKey, 64, 'application/pdf'), assetETag);
+  for (const etag of [undefined, "", 'W/"weak"', '"invalid\nheader"']) {
+    head = { ...head, ETag: etag };
+    assert.equal(await storage.getPrivateMarketplaceAssetVersion(assetKey, 64, 'application/pdf'), null);
+  }
   for (const type of ['constructor', 'toString', '__proto__']) {
     const count = commands.length; assert.equal(await storage.verifyPrivateMarketplaceAsset(assetKey, 64, type), false); assert.equal(commands.length, count);
   }

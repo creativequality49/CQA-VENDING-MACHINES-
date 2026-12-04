@@ -15,7 +15,7 @@ export async function POST(request:NextRequest){
   if(!apiKey||!to||!from)return NextResponse.json({error:"Safety-report delivery is not configured."},{status:503});
   const resend=new Resend(apiKey);
   try {
-  const result = await resend.emails.send({from,to,reply_to:email,subject:`FanXFantasy safety report: ${category}`,text:`Reporter: ${email}\nCategory: ${category}\nContent reference: ${contentUrl||"Not supplied"}\n\nDetails:\n${details}\n\nSafety note: do not request or forward unlawful imagery by email.`});
+  const result = await resend.emails.send({from,to,replyTo:email,subject:`FanXFantasy safety report: ${category}`,text:`Reporter: ${email}\nCategory: ${category}\nContent reference: ${contentUrl||"Not supplied"}\n\nDetails:\n${details}\n\nSafety note: do not request or forward unlawful imagery by email.`});
   if (result.error) return NextResponse.json({error:"Report delivery failed. Please try again or use the alternative contact on the compliance page."},{status:502});
   } catch {
     return NextResponse.json({error:"Report delivery failed. Please try again or use the alternative contact on the compliance page."},{status:502});
