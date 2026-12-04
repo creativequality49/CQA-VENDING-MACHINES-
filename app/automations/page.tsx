@@ -1,5 +1,5 @@
 import Link from "next/link";
-import VendingConsole from "@/components/VendingConsole";
+import AutomationTerminal from "@/components/AutomationTerminal";
 import { CQA_AUTOMATION_OFFERS, firstPaymentAud } from "@/lib/cqa-automation-catalog";
 import { isCqaLiveCatalogCheckoutAllowed } from "@/lib/cqa-launch-gate";
 
@@ -40,26 +40,13 @@ export default function AutomationsPage() {
 
   return (
     <main className="container cqa-automation-page cqa-titanium">
-      <section className="automation-hero">
-        <div>
-          <span className="eyebrow">CQA AUTOMATION MARKETPLACE</span>
-          <span className="automation-availability">{launchApproved ? "LIVE CHECKOUT" : "PRELAUNCH · PAYMENTS PAUSED"}</span>
-          <h1>{launchApproved ? "Select your next business automation." : "Your next automation. One selection away."}</h1>
-          <p>{launchApproved ? "Agree your workflow scope, tool compatibility and delivery timing with CQA, review the setup and monthly costs, then complete your implementation brief after confirmed payment." : "Customer launch is not yet approved. Automation purchases are paused while we verify delivery, payments and customer access. These are proposed offers; register your interest without paying or committing to a subscription."}</p>
-          <div className="automation-actions">
-            <a href="#packages" className="button primary">View Automation Packages</a>
-            <Link href="/contact" className="button ghost">Request a Custom Build</Link>
-          </div>
-        </div>
-        <VendingConsole label="CQA AUTOMATION MACHINE" items={[...packages, ...specialist].slice(0, 6).map((offer, index) => ({
-          code: `${index < 3 ? "A" : "B"}${index % 3 + 1}`,
-          title: offer.name,
-          image: `/images/slots/${["tablet", "headphones", "camera", "bag", "watch", "sneaker"][index]}.svg`,
-          description: offer.description,
-          price: `$${offer.setupAud?.toLocaleString("en-AU")} setup + $${offer.monthlyAud}/mo AUD`,
-          href: `#${offer.id}`
-        }))}/>
-
+      <section id="packages" className="automation-section" style={{marginTop:0}}>
+        <span className="eyebrow">CQA AUTOMATION MARKETPLACE</span>
+        <h1 style={{fontSize:"clamp(1.65rem,4vw,3rem)",margin:".5rem 0"}}>Choose your automation.</h1>
+        <p className="small" style={{color:"#d0dce8"}}>{launchApproved ? "Confirm scope, compatibility and delivery timing before checkout." : "Prelaunch · Purchases paused. Register interest without payment or subscription commitment while delivery and access are verified."}</p>
+        <AutomationTerminal label="CORE PACKAGES" items={packages.map(offer=>({id:offer.id,name:offer.name,setup:offer.setupAud!,monthly:offer.monthlyAud!}))}>{packages.map(offer=>renderOffer(offer))}</AutomationTerminal>
+        <div className="automation-actions"><a href="#specialists" className="button ghost">Explore specialist workers</a><Link href="/contact" className="button ghost">Request a Custom Build</Link></div>
+        <p className="small">Confirm scope, tool compatibility and delivery timing with CQA before purchase.</p>
       </section>
 
       <section className="automation-process" aria-label="How it works">
@@ -68,17 +55,10 @@ export default function AutomationsPage() {
         <article><span className="eyebrow">03 · IMPLEMENT</span><h3>CQA configures the workflow</h3><p className="small">We connect the agreed tools, configure the workflow and prepare it for your business.</p></article>
       </section>
 
-      <section id="packages" className="automation-section">
-        <span className="eyebrow">CORE PACKAGES</span>
-        <h2>Scale from one automation to an AI operations layer.</h2>
-        <p className="small">Starter covers one agreed workflow. Pro connects up to three automations. Specialist workers below have a defined job, such as lead qualification or follow-up. Confirm scope, tool compatibility and delivery timing with CQA.</p>
-        <div className="automation-offers automation-packages">{packages.map((offer, index) => renderOffer(offer, index === 1))}</div>
-      </section>
-
-      <section className="automation-section">
+      <section id="specialists" className="automation-section">
         <span className="eyebrow">SPECIALIST AUTOMATIONS</span>
         <h2>Add only the operational capacity your business needs.</h2>
-        <div className="automation-offers automation-specialists">{specialist.map((offer) => renderOffer(offer))}</div>
+        <AutomationTerminal label="SPECIALIST AUTOMATIONS" items={specialist.map(offer=>({id:offer.id,name:offer.name,setup:offer.setupAud!,monthly:offer.monthlyAud!}))}>{specialist.map(offer=>renderOffer(offer))}</AutomationTerminal>
       </section>
 
       {custom ? (
