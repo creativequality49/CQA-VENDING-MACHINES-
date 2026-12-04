@@ -84,7 +84,7 @@ export default function VaultPage() {
   }
 
   return (
-    <main className="container" style={{ paddingBottom: "2rem" }}>
+    <main className="container cqa-titanium" style={{ paddingBottom: "2rem" }}>
       <h1 className="section-title">Customer Vault</h1>
       <p className="small">Your confirmed purchases and active access appear here after payment confirmation.</p>
       {error && <p role="alert">{error}</p>}
