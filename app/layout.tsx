@@ -36,7 +36,6 @@ export const metadata: Metadata = {
     "Creative Quality Australia",
     "CQA Vending Marketplace",
   ],
-  alternates: { canonical: "/" },
   robots: {
     index: true,
     follow: true,
@@ -44,7 +43,6 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    url: siteUrl,
     siteName: "CQA Vending Marketplace",
     title: "CQA Vending Marketplace",
     description: "Branded digital business machines, marketplace discovery, Stripe-connected payments and optional AI workers for Australian businesses.",

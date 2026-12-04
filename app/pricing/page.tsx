@@ -8,6 +8,7 @@ import journey from "@/app/journey.module.css";
 import styles from "./pricing-board.module.css";
 
 export const metadata = {
+  alternates: { canonical: "/pricing" },
   title: "Pricing | Creative Quality Australia",
   description: "Compare CQA digital vending machine plans, monthly AI worker add-ons, and setup and ongoing costs for business automations."
 };

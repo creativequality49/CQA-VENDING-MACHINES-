@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import HomeVendingMachine from "@/components/HomeVendingMachine";
 import CustomMachineDemo from "@/components/CustomMachineDemo";
 import VendingConsole from "@/components/VendingConsole";
 import StorefrontExample from "@/components/StorefrontExample";
@@ -7,6 +7,8 @@ import WorkerShowcase from "@/components/WorkerShowcase";
 import MachineBuildDemo from "@/components/MachineBuildDemo";
 import { CQA_PLANS } from "@/lib/cqa-marketplace";
 import styles from "./home-hero.module.css";
+
+export const metadata = { alternates: { canonical: "/" } };
 
 const steps = [
   ["01", "Choose your direction", "A creator brand, a local service or a business with more to offer. Start with the machine that fits."],
@@ -17,26 +19,7 @@ const steps = [
 
 export default function HomePage() {
   return <main className="studio-page">
-    <section className={styles.hero} data-theme-art>
-      <div className={styles.heroGrid}>
-        <div className={styles.heroCopy}>
-          <span className={styles.kicker}>Creative Quality Australia · Digital vending</span>
-          <h1>Your business. <em>Inside a machine.</em></h1>
-          <p className={styles.description}>Give customers one branded storefront to discover your products, book services and explore memberships.</p>
-          <div className={styles.actions}>
-            <Link href="/onboarding?plan=pro" className={styles.primary}>Design my machine <span aria-hidden="true">→</span></Link>
-            <a href="#custom-machine-demo">Try the machine demo</a>
-          </div>
-          <p className={styles.note}>Free design preview. No payment required.</p>
-        </div>
-        <figure className={styles.stage}>
-          <Image src="/images/cqa-digital-vending-machine.png" alt="Black and chrome CQA vending cabinet with a robotic arm and pink and aqua lighting" width={1086} height={1448} sizes="(max-width: 800px) 90vw, 42vw" priority />
-          <div className={`${styles.feature} ${styles.featureBrand}`}><strong>Branded storefront</strong><span>Custom colours and offers</span></div>
-          <div className={`${styles.feature} ${styles.featureOwner}`}><strong>Owner workspace</strong><span>Manage offers and orders</span></div>
-          <figcaption>Illustrative digital machine design</figcaption>
-        </figure>
-      </div>
-    </section>
+    <HomeVendingMachine />
     <nav className={styles.featureNav} aria-label="Explore CQA tools">
       <Link href="/machines">Machine collection</Link>
       <Link href="/workspace">Business workspace</Link>

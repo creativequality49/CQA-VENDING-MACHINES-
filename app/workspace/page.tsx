@@ -6,6 +6,7 @@ import styles from "../journey.module.css";
 import workspace from "./workspace.module.css";
 
 export const metadata = {
+  alternates: { canonical: "/workspace" },
   title: "Business Workspace | Creative Quality Australia",
   description: "Manage your digital vending machines and AI workforce from one CQA workspace."
 };

@@ -6,6 +6,7 @@ import { isCqaLiveCatalogCheckoutAllowed } from "@/lib/cqa-launch-gate";
 import styles from "../journey.module.css";
 
 export const metadata = {
+  alternates: { canonical: "/automations" },
   title: "CQA Business Automations | Creative Quality Australia",
   description: "Explore CQA business automation plans and register interest in assisted early access."
 };

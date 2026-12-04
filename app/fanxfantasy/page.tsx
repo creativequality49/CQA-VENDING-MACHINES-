@@ -16,7 +16,7 @@ export default async function Home() {
     <main className={styles.page}>
       <header className={styles.header}>
         <Link href="/fanxfantasy" aria-label="FanXFantasy home">
-          <img className={styles.logo} src="/fanx/logo.png" alt="FanXFantasy" />
+          <img className={styles.logo} src="/fanxfantasy-logo.webp" alt="FanXFantasy" />
         </Link>
         <div className={styles.headerActions}>
           <Link className={styles.iconBtn} href="/fanxfantasy/explore" aria-label="Search creators">⌕</Link>
@@ -57,7 +57,7 @@ export default async function Home() {
               <Link className={styles.creatorCard} key={creator.id} href={`/fanxfantasy/creator/${creator.slug}`}>
                 <div
                   className={styles.creatorImage}
-                  style={{ backgroundImage: `url(${creator.avatar_url || creator.cover_url || "/fanx/mascot.png"})` }}
+                  style={{ backgroundImage: `url(${creator.avatar_url || creator.cover_url || "/fanxfantasy-mascot.webp"})` }}
                 />
                 <div className={styles.creatorInfo}>
                   <div className={styles.creatorTop}>
