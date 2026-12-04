@@ -59,7 +59,7 @@ export default function HomeVendingMachine() {
         </div>
         <div className={styles.cabinet}>
           <div className={styles.art} aria-hidden="true">
-            <Image src="/images/cqa-digital-vending-machine.png" alt="" fill priority sizes="(max-width: 760px) 85vw, 52vw" />
+            <Image src="/images/cqa-cabinet-hero.webp" alt="" fill priority unoptimized sizes="(max-width: 760px) 85vw, 52vw" />
           </div>
           <div className={styles.door} aria-hidden="true"><span /></div>
           <div id={compartmentId} className={styles.compartment} ref={compartment} hidden={!active} tabIndex={-1} role="region" aria-labelledby={`${compartmentId}-title`}>
