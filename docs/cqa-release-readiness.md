@@ -64,3 +64,5 @@ The 4 December `npm audit --omit=dev` against the starting lockfile reported 11 
 | Authenticated customer and owner dashboards | Verified with local customer browser fixtures and existing order and access tests. Hosted users, receipts, delivery, refunds and expiry remain unverified. |
 | Fleet Command aggregate metrics | Verified for server-side denial and count queries with local fixtures. Hosted verified platform admin account and actual count reconciliation remain required. Platform-wide management, revenue roll-ups, support queue and administrative mutation features are not implemented. |
 | Full WCAG 2.2 AA and Lighthouse 90+ | Browser checks and lab measurements are scoped to the recorded routes and viewports. Full accessibility audit, hosted Core Web Vitals and Lighthouse target attainment remain unverified. |
+
+The candidate lockfile now resolves `cross-spawn` to 7.1.2 within the existing major range. The repeated production-only npm advisory check reported zero entries on 4 December. This is dependency scanner evidence for the lockfile, separate from authorization tests and hosted release verification.
