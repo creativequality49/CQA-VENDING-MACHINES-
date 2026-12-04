@@ -1,5 +1,6 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import Image from "next/image";
+import { machineAppearance } from "@/lib/cqa-machine-appearance";
 import { notFound } from "next/navigation";
 import { MarketplaceCheckoutButton } from "@/components/MarketplaceCheckoutButton";
 import { isCqaDigitalCheckoutAllowed, isCqaPhysicalCheckoutAllowed, isNewCqaCheckoutAllowed } from "@/lib/cqa-launch-gate";
@@ -42,14 +43,11 @@ export default async function MachinePage({ params }: { params: Promise<{ slug: 
 
   const checkoutAllowed = isNewCqaCheckoutAllowed();
   const theme = themeClass(machine.theme);
-  const primaryColor = machine.customization?.primaryColor;
-  const brandStyle: CSSProperties = typeof primaryColor === "string" && /^#[0-9a-f]{6}$/i.test(primaryColor)
-    ? { "--machine-accent": primaryColor, "--machine-accent-rgb": [1, 3, 5].map((start) => parseInt(primaryColor.slice(start, start + 2), 16)).join(",") } as CSSProperties
-    : {};
+  const appearance = machineAppearance(machine.customization);
 
   return (
-    <main className={`container machine-detail-page machine-theme-${theme}`} style={{ ...brandStyle, paddingTop: "2.5rem", paddingBottom: "4rem" }}>
-      <section className="machine-detail-shell">
+    <main className={`container machine-detail-page machine-theme-${theme}`} style={{ ...appearance.styles, paddingTop: "2.5rem", paddingBottom: "4rem" }}>
+      <section className="machine-detail-shell cqa-custom-cabinet">
         <aside className="machine-detail-rail" aria-hidden="true">
           <span className="rail-logo">CQΛ</span>
           <div className="rail-meter">2·5</div>
@@ -68,6 +66,7 @@ export default async function MachinePage({ params }: { params: Promise<{ slug: 
         <div className="machine-detail-main">
           <header className="machine-detail-header">
             <div>
+              {machine.business.logo_url && <Image className="machine-brand-logo" src={machine.business.logo_url} width={56} height={56} alt="" unoptimized />}
               <span className="eyebrow">{machine.business.category} · CQA BUSINESS MACHINE</span>
               <h1>{machine.business.name}</h1>
               <p>{machine.business.description || machine.subtitle}</p>
@@ -80,11 +79,12 @@ export default async function MachinePage({ params }: { params: Promise<{ slug: 
 
           <section
             className={machine.hero_image_url ? "machine-detail-screen has-media" : "machine-detail-screen"}
-            style={machine.hero_image_url ? { backgroundImage: `linear-gradient(90deg,rgba(4,4,7,.93),rgba(4,4,7,.36)),url("${machine.hero_image_url}")` } : undefined}
           >
+            {machine.hero_image_url && <Image className="machine-screen-art" src={machine.hero_image_url} alt="" fill unoptimized />}
             <div>
               <span>WELCOME TO</span>
-              <strong>{machine.title}</strong>
+              <strong>{appearance.headline || machine.title}</strong>
+              {appearance.subheadline && <p>{appearance.subheadline}</p>}
               <small>{machine.business.verified ? "CQA VERIFIED MACHINE" : "CQA MARKETPLACE MACHINE"}</small>
             </div>
             <div className="machine-screen-stats">
@@ -98,7 +98,7 @@ export default async function MachinePage({ params }: { params: Promise<{ slug: 
             <div className="machine-demo-banner">DEMO MODE · No payment is taken for demonstration offers.</div>
           ) : null}
 
-          <section className="machine-offer-bay" aria-label="Products and offers in this machine">
+          <section className="machine-offer-bay" data-offer-layout={appearance.layout} aria-label="Products and offers in this machine">
             {!machine.offers.length ? <p className="glass-card" style={{ padding: "1rem", gridColumn: "1 / -1" }}>This business is preparing its products. No active offers are available yet.</p> : null}
             {machine.offers.map((offer, index) => {
               const bookingLike = ["service", "booking", "quote", "consultation"].includes(offer.offer_type);

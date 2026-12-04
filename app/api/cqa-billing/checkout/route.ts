@@ -7,6 +7,7 @@ import { z } from "zod";
 import {
   getAuthenticatedSupabaseClient,
   getPublicSupabaseClient,
+  PRO_LAUNCH_SETUP_AUD,
   type PlanKey
 } from "@/lib/cqa-marketplace";
 import { getStripeClient, isStripeConfigurationError, sanitizedStripeError } from "@/lib/stripe";
@@ -175,7 +176,7 @@ export async function POST(req: Request) {
       line_items: [lineItem, ...(payload.kind === "plan" && payload.launchPackage ? [{
         price_data: {
           currency: "aud",
-          unit_amount: 99700,
+          unit_amount: PRO_LAUNCH_SETUP_AUD * 100,
           product_data: { name: "CQA Pro Launch Package — one-time implementation" }
         },
         quantity: 1

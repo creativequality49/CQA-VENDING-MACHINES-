@@ -74,3 +74,54 @@
   .cqvm-base { font-size: 5px; gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .cqvm-bay { transition: none; } }
+
+/* The same glass cabinet follows whichever site accent the visitor chooses. */
+.cqvm {
+  --cabinet-glow: #65e9ff;
+  --cabinet-rim: #ff58ac;
+}
+
+html[data-accent="pink"] .cqvm {
+  --cabinet-glow: #ff92d3;
+  --cabinet-rim: #65e9ff;
+}
+
+.cqvm .cqvm-cabinet {
+  background:
+    linear-gradient(155deg, #d5dbe3 0%, #59606b 2%, #0b0c12 7%, #14141e 48%, #07080b 83%, #474a56 99%);
+  border-radius: 24px;
+  box-shadow: inset 0 1px 1px #fff9, 0 0 0 2px #08090f, 0 24px 48px #0006;
+}
+
+.cqvm .cqvm-header strong { color: var(--cabinet-glow); }
+.cqvm .cqvm-status i { background: var(--cabinet-glow); box-shadow: 0 0 8px var(--cabinet-glow); }
+.cqvm .cqvm-glass {
+  background: linear-gradient(125deg, #2a394f88, transparent 43%), #05070c;
+  box-shadow: inset 2px 0 var(--cabinet-glow), inset -2px 0 var(--cabinet-rim), 0 0 14px color-mix(in srgb, var(--cabinet-glow) 24%, transparent);
+}
+
+.cqvm .cqvm-bay-selected, .cqvm .cqvm-bay:hover {
+  border-color: var(--cabinet-glow);
+  background: linear-gradient(155deg, color-mix(in srgb, var(--cabinet-glow) 18%, #0c0d17), #0c0d17);
+}
+
+.cqvm .cqvm-bay-code, .cqvm .cqvm-keypad button, .cqvm .cqvm-display-code { color: var(--cabinet-glow); }
+.cqvm .cqvm-keypad button, .cqvm .cqvm-action { border-color: var(--cabinet-glow); }
+.cqvm .cqvm-keypad button[aria-pressed="true"], .cqvm .cqvm-action { background: var(--cabinet-glow); color: #100a14; }
+.cqvm .cqvm-action:hover { background: #f3f7ff; }
+.cqvm .cqvm-topline, .cqvm .cqvm-topline > span:last-child { color: var(--theme-muted); }
+.cqvm .cqvm-bay-name { font-size: clamp(0.65rem, 1vw, 0.77rem); overflow-wrap: anywhere; }
+.cqvm .cqvm-keypad button { min-height: 44px; }
+.cqvm .cqvm-display > strong { font-size: 0.82rem; }
+.cqvm .cqvm-display p { font-size: 0.75rem; }
+.cqvm .cqvm-symbol {
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 45px;
+  border: 1px solid color-mix(in srgb, var(--cabinet-glow) 60%, transparent);
+  border-radius: 12px;
+  color: var(--cabinet-glow);
+  font-size: 1.6rem;
+  box-shadow: inset 0 0 12px color-mix(in srgb, var(--cabinet-glow) 18%, transparent);
+}

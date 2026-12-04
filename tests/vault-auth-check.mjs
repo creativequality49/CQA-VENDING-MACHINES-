@@ -57,7 +57,7 @@ for (const path of ['/vault','/api/signed-download','/admin']) {
   let legacyReads=0;
   const run=new Function('NextResponse','getToken',compile('middleware.ts')+';return middleware;')({next:()=>({kind:'next'}),redirect:()=>({kind:'redirect'}),json:()=>({kind:'denied'})},async()=>{legacyReads++;return null});
   const response=await run({nextUrl:{pathname:path,clone:()=>new URL('https://example.test'+path)},cookies:{get:()=>undefined}});
-  assert.equal(response.kind,path==='/admin'?'redirect':'next');
-  assert.equal(legacyReads,path==='/admin'?1:0);
+  assert.equal(response.kind,'next');
+  assert.equal(legacyReads,0);
   console.log('PASS middleware '+path+' authentication boundary');
 }

@@ -230,6 +230,7 @@ assert.equal(storageCalls.length, 1);
 assert.equal(storageCalls[0].Bucket, 'private-test-bucket');
 assert.equal(storageCalls[0].CacheControl, 'private, no-store');
 assert.equal(storageCalls[0].ContentDisposition, 'attachment');
+assert.equal(storageCalls[0].IfNoneMatch, '*', 'An upload must never overwrite an existing private asset key');
 assert.equal(storageCalls[0].ACL, undefined);
 console.log('PASS actual storage helper writes configured bucket as private attachment without creating a URL');
 

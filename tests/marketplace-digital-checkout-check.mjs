@@ -133,6 +133,7 @@ await test('real digital checkout binds verified buyer, original price, fee, acc
   assert.equal(data.payment_intent_data.application_fee_amount, Math.round(1299 * .03));
   assert.deepEqual(data.metadata, { cqaBusinessId: businessId, cqaMachineId: machineId, cqaOfferId: offerId, cqaPlan: 'pro', cqaBuyerUserId: buyerId, cqaDigitalDelivery: '1' });
   assert.equal(data.client_reference_id, buyerId); assert.equal(h.bindings.length, 1);
+  assert.deepEqual(h.bindings[0].purchase_snapshot.digitalAsset, { key: assetKey, sizeBytes: 64, contentType: 'application/pdf' });
   assert.equal(h.bindings[0].status, 'pending'); assert.equal(h.bindings[0].buyer_user_id, buyerId);
   assert.equal(h.bindings[0].stripe_checkout_session_id, 'cs_test_synthetic'); assert.equal(h.bindings[0].amount_cents,1299);
   assert.deepEqual(data.payment_intent_data.metadata, data.metadata); assert.deepEqual(request, { stripeAccount: 'acct_test' });
@@ -343,22 +344,30 @@ await test('actual purchase button rejects unsafe checkout destinations', async 
 await test('actual storefront keeps live digital holds closed and marks sandbox digital purchases as account-required', async () => {
   const jsx = (type, props) => ({ type, props });
   const machine = { id: machineId, slug: 'test-store', title: 'Synthetic storefront', subtitle: '', theme: 'pink', assistant_enabled: false,
-    business: { status: 'live', id: businessId, category: 'Testing', name: 'Synthetic business', description: '', plan: 'pro', verified: false },
+    hero_image_url: 'https://example.test/banner.jpg', customization: { offerLayout: 'list', primaryColor: '#8deaff', secondaryColor: '#ff7bd3', storefrontHeadline: 'Generated headline' },
+    business: { status: 'live', id: businessId, category: 'Testing', name: 'Synthetic business', description: '', logo_url: 'https://example.test/logo.png', plan: 'pro', verified: false },
     offers: [ { active: true, id: offerId, name: 'Digital file', offer_type: 'digital_product', fulfillment_type: 'digital', price_cents: 1299 },
       { active: true, id: foreignId, name: 'Digital fulfilment', offer_type: 'physical_product', fulfillment_type: 'digital', price_cents: 1299 },
       { active: true, id: 'service', name: 'Service', offer_type: 'service', price_cents: 1299, fulfillment_config: { deliveryDescription: 'Delivered report', deliveryTiming: 'Three days', supportDetails: 'Email us', refundTerms: 'Refund before work starts' } },
       { active: true, id: 'subscription', name: 'Subscription', offer_type: 'subscription', price_cents: 1299 } ] };
   for (const [allowed, demo] of [[false, false], [true, false], [true, true]]) {
     const page = evaluate('app/machine/[slug]/page.tsx', {
-      'next/link': { default: 'Link' }, 'next/navigation': { notFound() { throw Error('Unexpected missing machine'); } },
+      'next/link': { default: 'Link' }, 'next/image': { default: 'Image' }, 'next/navigation': { notFound() { throw Error('Unexpected missing machine'); } },
       'react/jsx-runtime': { jsx, jsxs: jsx }, '@/components/MarketplaceCheckoutButton': { MarketplaceCheckoutButton: 'Checkout' },
       '@/lib/cqa-offer-readiness': evaluate('lib/cqa-offer-readiness.ts'),
+      '@/lib/cqa-machine-appearance': evaluate('lib/cqa-machine-appearance.ts', { '@/lib/cqa-machine-demo': evaluate('lib/cqa-machine-demo.ts') }),
       '@/lib/cqa-launch-gate': { isCqaDigitalCheckoutAllowed: () => allowed, isCqaPhysicalCheckoutAllowed: () => false, isNewCqaCheckoutAllowed: () => true },
       '@/lib/cqa-marketplace': { DEMO_MACHINES: [], formatAud: originalMarket.formatAud, getPublicSupabaseClient: () => ({
         from() { const q = { select() { return q; }, eq() { return q; }, single: async () => ({ data: { ...machine, demo }, error: null }) }; return q; },
       }) },
     }).default;
     const tree = await page({ params: Promise.resolve({ slug: 'test-store' }) });
+    assert.equal(tree.props.style['--machine-accent'], '#8deaff');
+    assert.equal(tree.props.style['--machine-secondary'], '#ff7bd3');
+    assert.ok(find(tree, node => node.props?.['data-offer-layout'] === 'list'));
+    assert.ok(find(tree, node => node.type === 'Image' && node.props.src === machine.hero_image_url));
+    assert.ok(find(tree, node => node.type === 'Image' && node.props.src === machine.business.logo_url));
+    assert.match(textOf(tree), /Generated headline/);
     const digital = find(tree, node => node.type === 'Checkout' && node.props.offerId === offerId);
     const alternate = find(tree, node => node.type === 'Checkout' && node.props.offerId === foreignId);
     if (allowed && !demo) { assert.equal(digital.props.requiresBuyerAccount, true); assert.equal(alternate, undefined); }

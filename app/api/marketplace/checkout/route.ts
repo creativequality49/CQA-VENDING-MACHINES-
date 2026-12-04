@@ -4,7 +4,7 @@ import { getCqaOfferCheckoutHold, physicalShippingConfig } from "@/lib/cqa-offer
 import { getCqaSiteUrl } from "@/lib/cqa-site-url";
 import { isCqaPhysicalCheckoutAllowed, isNewCqaCheckoutAllowed, isCqaDigitalCheckoutAllowed, CQA_PRELAUNCH_CHECKOUT_MESSAGE } from "@/lib/cqa-launch-gate";
 import { verifyPrivateMarketplaceAsset } from "@/lib/storage";
-import { MAX_MARKETPLACE_ASSET_BYTES, MARKETPLACE_ASSET_EXTENSIONS } from "@/lib/cqa-marketplace-assets";
+import { MAX_MARKETPLACE_ASSET_BYTES, MARKETPLACE_ASSET_EXTENSIONS, validMarketplaceAssetKey, type PurchasedDigitalAsset } from "@/lib/cqa-marketplace-assets";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getStripeClient } from "@/lib/stripe";
@@ -81,16 +81,15 @@ export async function POST(req: Request) {
       buyerUserId = buyer.id;
       buyerEmail = buyer.email.trim().toLowerCase();
     }
+    let digitalAsset: PurchasedDigitalAsset | undefined;
     if (digital) {
       const config = offer.fulfillment_config;
       const key = config && typeof config === "object" && !Array.isArray(config) ? config.asset_key : null;
       const size = config?.asset_size_bytes;
       const contentType = config?.asset_content_type;
-      const prefix = `marketplace/${context.business_id}/${context.offer_id}/`;
       if (context.offer_id !== payload.offerId || context.machine_slug !== payload.machineSlug ||
           offer.id !== context.offer_id || offer.business_id !== context.business_id || offer.machine_id !== context.machine_id ||
-          typeof key !== "string" || !key.startsWith(prefix) || key.length <= prefix.length ||
-          key.includes("..") || key.includes("\\") || /[?#]/.test(key) ||
+          !validMarketplaceAssetKey(key, context.business_id, context.offer_id) ||
           !Number.isSafeInteger(size) || size < 1 || size > MAX_MARKETPLACE_ASSET_BYTES ||
           typeof contentType !== "string" || !Object.hasOwn(MARKETPLACE_ASSET_EXTENSIONS, contentType)) {
         return NextResponse.json({ error: "This product is not ready for protected delivery." }, { status: 409 });
@@ -98,6 +97,7 @@ export async function POST(req: Request) {
       try {
         if (!await verifyPrivateMarketplaceAsset(key, size, contentType))
           return NextResponse.json({ error: "This product is not ready for protected delivery." }, { status: 409 });
+        digitalAsset = { key, sizeBytes: size, contentType };
       } catch {
         return NextResponse.json({ error: "The private product file could not be verified. Please try again later.", code: "CQA_DIGITAL_ASSET_UNAVAILABLE" }, { status: 503 });
       }
@@ -197,7 +197,7 @@ export async function POST(req: Request) {
       const { data: pendingOrder, error: bindingError } = await getCqaSupabaseAdmin().from("cqa_orders").insert({
         business_id: context.business_id, machine_id: context.machine_id, offer_id: context.offer_id,
         buyer_user_id: buyerUserId, customer_user_id: buyerUserId, customer_email: buyerEmail, amount_cents: priceCents + (shipping?.shippingRateCents || 0),
-        purchase_snapshot: { title: String(context.offer_name).slice(0, 300), offerType: String(context.offer_type), fulfillmentType: String(offer.fulfillment_type || "none"), quantity: 1, unitPriceCents: priceCents, terms: Object.fromEntries(["deliveryDescription", "deliveryTiming", "supportDetails", "refundTerms"].map(key => [key, offer.fulfillment_config?.[key] || ""])), ...(shipping ? { shipping: { provider: "merchant", rateCents: shipping.shippingRateCents, countries: shipping.shippingCountries, dispatchTiming: offer.fulfillment_config.shipping.dispatchTiming, reservationId } } : {}) },
+        purchase_snapshot: { ...(digitalAsset ? { digitalAsset } : {}), title: String(context.offer_name).slice(0, 300), offerType: String(context.offer_type), fulfillmentType: String(offer.fulfillment_type || "none"), quantity: 1, unitPriceCents: priceCents, terms: Object.fromEntries(["deliveryDescription", "deliveryTiming", "supportDetails", "refundTerms"].map(key => [key, offer.fulfillment_config?.[key] || ""])), ...(shipping ? { shipping: { provider: "merchant", rateCents: shipping.shippingRateCents, countries: shipping.shippingCountries, dispatchTiming: offer.fulfillment_config.shipping.dispatchTiming, reservationId } } : {}) },
         currency: String(context.currency || "aud").toLowerCase(), stripe_checkout_session_id: checkout.id,
         status: "pending"
       }).select("id").single();

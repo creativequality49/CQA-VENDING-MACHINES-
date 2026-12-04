@@ -1,3 +1,5 @@
+import { fanxMedia } from "@/lib/fanx-media";
+import FanXWordmark from "@/components/FanXWordmark";
 import Link from "next/link";
 import { getFanXDb } from "@/lib/fanx-db";
 import styles from "./home.module.css";
@@ -16,7 +18,7 @@ export default async function Home() {
     <main className={styles.page}>
       <header className={styles.header}>
         <Link href="/fanxfantasy" aria-label="FanXFantasy home">
-          <img className={styles.logo} src="/fanx/logo.png" alt="FanXFantasy" />
+          <FanXWordmark className={styles.logo} />
         </Link>
         <div className={styles.headerActions}>
           <Link className={styles.iconBtn} href="/fanxfantasy/explore" aria-label="Search creators">⌕</Link>
@@ -57,7 +59,7 @@ export default async function Home() {
               <Link className={styles.creatorCard} key={creator.id} href={`/fanxfantasy/creator/${creator.slug}`}>
                 <div
                   className={styles.creatorImage}
-                  style={{ backgroundImage: `url(${creator.avatar_url || creator.cover_url || "/fanx/mascot.png"})` }}
+                  style={{ backgroundImage: fanxMedia(creator.avatar_url || creator.cover_url) }}
                 />
                 <div className={styles.creatorInfo}>
                   <div className={styles.creatorTop}>

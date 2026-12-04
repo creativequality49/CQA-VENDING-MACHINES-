@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireCqaOwner } from "@/lib/cqa-owner-auth";
+import { MACHINE_OFFER_LAYOUTS } from "@/lib/cqa-machine-demo";
 
 const saveSchema = z.object({
   businessId: z.string().uuid(),
@@ -14,6 +15,7 @@ const saveSchema = z.object({
   audience: z.string().trim().max(1200).optional().nullable(),
   brandDirection: z.string().trim().max(1200).optional().nullable(),
   primaryColor: z.string().trim().max(32).optional().nullable(),
+  offerLayout: z.enum(MACHINE_OFFER_LAYOUTS).optional(),
   secondaryColor: z.string().trim().max(32).optional().nullable(),
   designNotes: z.string().trim().max(3000).optional().nullable(),
   businessSummary: z.string().trim().max(3000).optional().nullable(),
@@ -99,6 +101,7 @@ export async function POST(req: Request) {
     if (currentMachineError) throw currentMachineError;
     const customization = {
       ...(currentMachine?.customization || {}),
+      ...(payload.offerLayout ? { offerLayout: payload.offerLayout } : {}),
       primaryColor: payload.primaryColor || null,
       secondaryColor: payload.secondaryColor || null,
       brandDirection: payload.brandDirection || null,

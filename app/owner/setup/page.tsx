@@ -3,6 +3,7 @@
 import { ChangeEvent, DragEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { MACHINE_OFFER_LAYOUTS, parseMachineOfferLayout, type MachineOfferLayout } from "@/lib/cqa-machine-demo";
 import { CQA_PLANS, getBrowserSupabaseClient, type PlanKey } from "@/lib/cqa-marketplace";
 
 type Business = {
@@ -92,6 +93,7 @@ export default function OwnerSetupPage() {
   const [brandDirection, setBrandDirection] = useState("");
   const [primaryColor, setPrimaryColor] = useState("#ff2fae");
   const [secondaryColor, setSecondaryColor] = useState("#20d9ff");
+  const [offerLayout, setOfferLayout] = useState<MachineOfferLayout>("shelves");
   const [designNotes, setDesignNotes] = useState("");
   const [catalogBrief, setCatalogBrief] = useState("");
   const [integrationPriorities, setIntegrationPriorities] = useState<string[]>([]);
@@ -184,6 +186,7 @@ export default function OwnerSetupPage() {
       }
 
       setMachine(result.machine || null);
+      setOfferLayout(parseMachineOfferLayout(result.machine?.customization?.offerLayout));
       setAssets(result.assets || []);
       setOffers(result.offers || []);
       if (!productOfferId && result.offers?.[0]?.id) setProductOfferId(result.offers[0].id);
@@ -237,6 +240,7 @@ export default function OwnerSetupPage() {
           brandDirection,
           primaryColor,
           secondaryColor,
+          offerLayout,
           designNotes,
           answers: { catalogBrief, integrationPriorities },
           completedSteps: ["basics", "brand", "first_offer"].slice(0, step + 1)
@@ -368,8 +372,8 @@ export default function OwnerSetupPage() {
     },
     {
       title: "Give the machine its brand direction.",
-      body: "The activewear vending-machine structure is locked. We customise the brand, colour, hero media and products inside it.",
-      content: <div className="setup-fields"><textarea rows={4} value={brandDirection} onChange={(e) => setBrandDirection(e.target.value)} placeholder="Brand style, mood, customer feeling" /><div className="setup-colors"><label>Primary <input type="color" value={primaryColor} onChange={(e) => setPrimaryColor(e.target.value)} /></label><label>Secondary <input type="color" value={secondaryColor} onChange={(e) => setSecondaryColor(e.target.value)} /></label></div><textarea rows={3} value={designNotes} onChange={(e) => setDesignNotes(e.target.value)} placeholder="Extra design instructions" /></div>
+      body: "Personalise your vending cabinet with your brand colours, imagery and the way your offers are arranged.",
+      content: <div className="setup-fields"><textarea rows={4} value={brandDirection} onChange={(e) => setBrandDirection(e.target.value)} placeholder="Brand style, mood, customer feeling" /><div className="setup-colors"><label>Primary <input type="color" value={primaryColor} onChange={(e) => setPrimaryColor(e.target.value)} /></label><label>Secondary <input type="color" value={secondaryColor} onChange={(e) => setSecondaryColor(e.target.value)} /></label></div><label>Offer layout<select value={offerLayout} onChange={(e) => setOfferLayout(parseMachineOfferLayout(e.target.value))}>{MACHINE_OFFER_LAYOUTS.map((layout) => <option key={layout} value={layout}>{layout === "list" ? "Single-column list" : "Vending shelves"}</option>)}</select></label><textarea rows={3} value={designNotes} onChange={(e) => setDesignNotes(e.target.value)} placeholder="Extra design instructions" /></div>
     },
     {
       title: "Tell CQA what you want loaded into the machine.",

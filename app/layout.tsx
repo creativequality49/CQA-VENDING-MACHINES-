@@ -21,6 +21,7 @@ const siteUrl = "https://www.creativequalityaustralia.tech";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  icons: { icon: "/cqa-logo.svg" },
   title: {
     default: "CQA Vending Marketplace | Business Machines + AI Workers",
     template: "%s | CQA Vending Marketplace",
@@ -36,7 +37,6 @@ export const metadata: Metadata = {
     "Creative Quality Australia",
     "CQA Vending Marketplace",
   ],
-  alternates: { canonical: "/" },
   robots: {
     index: true,
     follow: true,
@@ -44,7 +44,6 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    url: siteUrl,
     siteName: "CQA Vending Marketplace",
     title: "CQA Vending Marketplace",
     description: "Branded digital business machines, marketplace discovery, Stripe-connected payments and optional AI workers for Australian businesses.",
@@ -58,13 +57,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-AU" data-theme="light" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: `(function(){var t="light";try{if(localStorage.getItem("cqa-theme")==="dark")t="dark"}catch(e){}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t})()` }} /></head>
+    <html lang="en-AU" data-theme="light" data-accent="aqua" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: `(function(){var t="light",a="aqua";try{if(localStorage.getItem("cqa-theme")==="dark")t="dark";if(localStorage.getItem("cqa-accent")==="pink")a="pink"}catch(e){}document.documentElement.dataset.theme=t;document.documentElement.dataset.accent=a;document.documentElement.style.colorScheme=t})()` }} /></head>
       <body>
         <NavBar />
         {children}
         <footer className="studio-footer"><div><Link href="/" className="studio-footer-brand">CQA<span style={{color:"#ff58a7"}}> / </span>AUSTRALIA</Link><p>Branded digital storefronts and AI draft workers for your next stage of business.</p><p>Creative Quality Australia<br/>ABN 50 752 160 542</p></div><div><strong>EXPLORE</strong><Link href="/machines">Machine collection</Link><Link href="/workers">AI draft workers</Link><Link href="/pricing">Plans & inclusions</Link><Link href="/login?next=/owner/dashboard">Owner workspace</Link></div><div><strong>HERE TO HELP</strong><Link href="/contact?service=support">Contact & support</Link><Link href="/terms">Terms of service</Link><Link href="/privacy">Privacy policy</Link><Link href="/refund-policy">Refund policy</Link></div></footer>
-        <Analytics />
+        {process.env.VERCEL_ENV && <Analytics />}
       </body>
     </html>
   );

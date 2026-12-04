@@ -32,7 +32,7 @@ export default function WorkerShowcase({ compact = false, dashboardReady = false
   return (
     <section className={compact ? "studio-workers studio-workers-compact" : "studio-workers"} aria-label="CQA AI draft workers">
       <div className="studio-worker-grid">
-        {CQA_WORKERS.map(([id, name, price]) => {
+        {CQA_WORKERS.map(([id, name]) => {
           const details = workerDetails[id];
           return (
             <article className="studio-worker" key={id}>
@@ -49,7 +49,7 @@ export default function WorkerShowcase({ compact = false, dashboardReady = false
               </div>
               <ul>{details.outputs.map(output => <li key={output}>{output}</li>)}</ul>
               <Link className="studio-text-link" href={compact ? "/workers#workers" : dashboardReady ? "/owner/dashboard?worker=" + id : "/contact?service=ai-worker"}>{compact ? "Explore this role" : dashboardReady ? "Open worker dashboard" : "Request activation"} →</Link>
-              <div className="studio-meta"><strong>Included with Pro &amp; Enterprise</strong><span>Starter add-on · ${price} AUD/month</span></div>
+              <div className="studio-meta"><strong>Included with Pro &amp; Enterprise</strong><Link href="/pricing#ai-workers" className="studio-text-link">See Starter add-on pricing</Link></div>
             </article>
           );
         })}
