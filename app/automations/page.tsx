@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AutomationTerminal from "@/components/AutomationTerminal";
 import VendingConsole from "@/components/VendingConsole";
 import { CQA_AUTOMATION_OFFERS, firstPaymentAud } from "@/lib/cqa-automation-catalog";
 import { isCqaLiveCatalogCheckoutAllowed } from "@/lib/cqa-launch-gate";
@@ -72,13 +73,13 @@ export default function AutomationsPage() {
         <span className="eyebrow">CORE PACKAGES</span>
         <h2>Scale from one automation to an AI operations layer.</h2>
         <p className="small">Starter covers one agreed workflow. Pro connects up to three automations. Specialist workers below have a defined job, such as lead qualification or follow-up. Confirm scope, tool compatibility and delivery timing with CQA.</p>
-        <div className="automation-offers automation-packages">{packages.map((offer, index) => renderOffer(offer, index === 1))}</div>
+        <AutomationTerminal label="CORE PACKAGES" items={packages.map(offer=>({id:offer.id,name:offer.name,setup:offer.setupAud!,monthly:offer.monthlyAud!}))}>{packages.map(offer=>renderOffer(offer))}</AutomationTerminal>
       </section>
 
       <section className="automation-section">
         <span className="eyebrow">SPECIALIST AUTOMATIONS</span>
         <h2>Add only the operational capacity your business needs.</h2>
-        <div className="automation-offers automation-specialists">{specialist.map((offer) => renderOffer(offer))}</div>
+        <AutomationTerminal label="SPECIALIST AUTOMATIONS" items={specialist.map(offer=>({id:offer.id,name:offer.name,setup:offer.setupAud!,monthly:offer.monthlyAud!}))}>{specialist.map(offer=>renderOffer(offer))}</AutomationTerminal>
       </section>
 
       {custom ? (
