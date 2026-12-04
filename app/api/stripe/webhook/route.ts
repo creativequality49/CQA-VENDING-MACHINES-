@@ -122,7 +122,15 @@ export async function POST(req: Request) {
   if (claimedAt) await finishCqaWebhookEvent(event.id, claimedAt);
   return NextResponse.json({ ok: true, fanXHandled, cqaBillingHandled });
   } catch (error) {
-    if (claimedAt) await finishCqaWebhookEvent(event.id, claimedAt, error instanceof Error ? error.message : "Processing failed.");
+    if (claimedAt) {
+      try {
+        await finishCqaWebhookEvent(event.id, claimedAt, error instanceof Error ? error.message : "Processing failed.");
+      } catch {
+        // A lost lease or failed database write still requires Stripe to retry.
+        // Keep the original processing failure and the public response sanitized.
+        console.error("[stripe-webhook] failure state could not be confirmed");
+      }
+    }
     console.error("[stripe-webhook] processing failed", error);
     return NextResponse.json({ error: "Webhook processing failed." }, { status: 500 });
   }

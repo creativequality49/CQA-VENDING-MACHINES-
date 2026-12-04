@@ -29,7 +29,9 @@ export async function middleware(request: NextRequest) {
   }
   // Vault is a public shell; its APIs verify Supabase bearer sessions and entitlements.
   // Requiring a NextAuth cookie here would reject valid Supabase customers.
-  if (!isAdminPath(pathname)) return NextResponse.next();
+  // /admin is now a data-free compatibility redirect into the Supabase owner
+  // shell. Keep any other legacy admin paths behind their existing role gate.
+  if (pathname === "/admin" || pathname === "/admin/" || !isAdminPath(pathname)) return NextResponse.next();
   const token = await getToken({ req: request, secret: process.env.NEXTAUTH_SECRET });
   if (!token?.sub) {
     if (pathname.startsWith("/api/")) return NextResponse.json({ error: "Authentication required" }, { status: 401 });

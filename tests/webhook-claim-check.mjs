@@ -9,7 +9,41 @@ for(const test of [{name:'new event claims processing',fresh:true},{name:'proces
  assert.equal(updates,test.reclaim||test.lost?1:0);if(updates){assert.ok(filters.some(([k,v])=>k==='status'&&v===row.status));assert.ok(filters.some(([k,v])=>k==='processed_at'&&v===row.processed_at))}
  console.log('PASS '+test.name);
 }
+for (const scenario of [
+ { name: 'finishing failure is scoped to current processing lease', message: 'failure', status: 'failed' },
+ { name: 'empty failure message remains retryable', message: '', status: 'failed' },
+ { name: 'successful completion is processed', status: 'processed' },
+ { name: 'lost completion lease cannot acknowledge success', lost: true, reject: true },
+ { name: 'failed completion write remains retryable', dbError: true, reject: true }
+]) {
+ let payload, filters = [];
+ const admin = { from(table) {
+  assert.equal(table, 'cqa_stripe_webhook_events');
+  const q = {
+   update: p => { payload = p; return q; },
+   eq: (k, v) => { filters.push([k, v]); return q; },
+   select: fields => { assert.equal(fields, 'event_id'); return q; },
+   maybeSingle: async () => ({ data: scenario.lost ? null : { event_id: 'evt_fixture' }, error: scenario.dbError ? new Error('database unavailable') : null })
+  };
+  return q;
+ }};
+ const finish = new Function('getCqaSupabaseAdmin', compiled + ';return finishCqaWebhookEvent')(() => admin);
+ if (scenario.reject) await assert.rejects(finish('evt_fixture', 'lease', scenario.message));
+ else {
+  await finish('evt_fixture', 'lease', scenario.message);
+  assert.equal(payload.status, scenario.status);
+  assert.equal(payload.last_error, scenario.message ?? null);
+ }
+ assert.deepEqual(filters, [['event_id', 'evt_fixture'], ['status', 'processing'], ['processed_at', 'lease']]);
+ console.log('PASS ' + scenario.name);
+}
 {
- let payload,filters=[];const admin={from(){const q={update:p=>{payload=p;return q},eq:(k,v)=>{filters.push([k,v]);return q},then:r=>r({error:null})};return q}};
- const finish=new Function('getCqaSupabaseAdmin',compiled+';return finishCqaWebhookEvent')(()=>admin);await finish('evt_fixture','lease','failure');assert.equal(payload.status,'failed');assert.deepEqual(filters,[['event_id','evt_fixture'],['status','processing'],['processed_at','lease']]);console.log('PASS finishing failure is scoped to current processing lease');
+ const aliasSource = fs.readFileSync('app/api/stripe/webhook-handlers/route.ts', 'utf8');
+ const aliasCompiled = ts.transpileModule(aliasSource, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
+ const canonical = { POST: async () => ({ status: 500 }) };
+ const exports = {};
+ new Function('require', 'exports', aliasCompiled)(name => { assert.equal(name, '../webhook/route'); return canonical; }, exports);
+ assert.equal(exports.POST, canonical.POST);
+ assert.equal((await exports.POST()).status, 500);
+ console.log('PASS legacy endpoint delegates to canonical retry-aware handler');
 }
