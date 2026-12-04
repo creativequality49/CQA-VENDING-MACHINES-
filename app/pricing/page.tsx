@@ -1,13 +1,8 @@
 import Link from "next/link";
+import PlanTerminal from "@/components/PlanTerminal";
 import MachineArtwork from "@/components/MachineArtwork";
 import { CQA_PLANS } from "@/lib/cqa-marketplace";
 import { isNewCqaCheckoutAllowed } from "@/lib/cqa-launch-gate";
-
-const planCopy = {
-  starter: { label: "START SIMPLE", intro: "A clear digital front door for a small business getting started.", cta: "Choose Starter", features: ["Branded machine and business profile", "Guided setup and image uploads", "Products, services and lead capture", "Stripe payment connection", "Private owner dashboard"] },
-  pro: { label: "RECOMMENDED", intro: "Your main business machine, with room for more offers and a richer customer experience.", cta: "Build My Digital Vending Machine", features: ["Everything in Starter", "More selling slots and business tools", "Bookings, subscriptions and offer details", "Your colours, hero and product images", "Receptionist, sales and marketing drafts included", "Owner-configured purchase automations"] },
-  elite: { label: "FOR LARGER OPERATIONS", intro: "A higher-touch plan for businesses with broader setup and launch needs.", cta: "Choose Enterprise", features: ["Everything in Pro", "Expanded selling and integration capacity", "Advanced fulfilment and commerce links", "CQA review and launch support", "All three AI draft workers included"] }
-} as const;
 
 export default function PricingPage() {
   const launchApproved = isNewCqaCheckoutAllowed();
@@ -23,20 +18,7 @@ export default function PricingPage() {
         </div>
         <div className="marketplace-live-panel"><MachineArtwork variant="scene" priority /></div>
       </section>
-      <section className="neon-plan-grid pricing-plan-grid" aria-label="Monthly machine plans">
-        {CQA_PLANS.map((plan) => {
-          const item = planCopy[plan.key];
-          return <article className={`neon-plan neon-plan-cyan neon-plan-full ${plan.key === "pro" ? "neon-plan-featured" : ""}`} key={plan.key}>
-            <span className="plan-popular-badge">{item.label}</span>
-            <span className="plan-cap">CQΛ</span>
-            <div className="plan-display"><span>{plan.name.toUpperCase()}</span><strong>${plan.price}</strong><small>AUD / MONTH</small></div>
-            <p className="plan-intro">{item.intro}</p>
-            <div className="plan-features">{item.features.map(feature => <span key={feature}>✓ {feature}</span>)}</div>
-            <p className="studio-plan-cost-note">{plan.fee}% CQA sale fee + Stripe processing fees</p>
-            <Link href={`/onboarding?plan=${plan.key}`} className="neon-enter-button">{launchApproved ? item.cta : `Preview ${plan.name}`} →</Link>
-          </article>;
-        })}
-      </section>
+      <PlanTerminal plans={CQA_PLANS}/>
       <section className="glass-card" style={{ padding: "1.25rem", marginTop: "1.5rem" }}><span className="eyebrow">OPTIONAL EXPERT HELP</span><h2>Prefer CQA to build it with you?</h2><p>Keep the self-service machine builder free to preview, or request premium setup, custom automation and AI worker implementation. An enquiry does not charge you.</p><div style={{ display: "flex", flexWrap: "wrap", gap: ".75rem" }}><Link href="/contact?service=premium-setup" className="button primary">Request Premium Setup</Link><Link href="/contact?service=support" className="button ghost">Customer Support</Link></div></section>
       <section className="cqa-launch-package glass-card" aria-labelledby="launch-package-title">
         <div><span className="eyebrow">PRO LAUNCH PACKAGE</span><h2 id="launch-package-title">Get your machine ready with CQA.</h2><p>For owners who want help implementing their storefront: business setup, offer structure, branding, receptionist and sales follow-up drafts, and a launch review.</p><p className="cqa-package-price"><strong>$997</strong> AUD one-off setup <span>+ $297 AUD / month for Pro</span></p><p className="small">The setup fee applies when you select this package. Standard Pro is available as a monthly plan above.</p></div>
