@@ -114,7 +114,7 @@ for (const prefix of ['sk_live_', 'rk_live_', 'rkcs_live_']) {
   assert.equal(pages.gates.isCqaLiveCatalogCheckoutAllowed(), true);
   assert.match(pages.automationHtml, /Checkout available/);
   for (const offer of sellable) assert.ok(pages.pricingHtml.includes(offer.paymentUrl));
-  assert.equal((pages.pricingHtml.match(/Buy securely with Stripe/g) || []).length, sellable.length);
+  assert.equal((pages.pricingHtml.match(/>Buy securely with Stripe</g) || []).length, sellable.length);
 }
 console.log('PASS explicit live approval exposes original payment URLs on canonical pricing only');
 
