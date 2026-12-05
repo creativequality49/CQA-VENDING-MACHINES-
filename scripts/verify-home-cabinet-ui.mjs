@@ -11,10 +11,15 @@ const browser = await chromium.launch({
 });
 const viewports = [[320,568], [360,640], [393,851], [768,1024], [1024,600], [1280,720], [1440,900]];
 const destinationLinks = [
-  ['Explore Marketplace', '/marketplace'], ['Build My Machine', '/onboarding?plan=pro'],
-  ['AI Workforce', '/workers'], ['Automations', '/automations'], ['Digital Products', '/digital-products'],
-  ['Business Solutions', '/machines'], ['Pricing', '/pricing'], ['My Dashboard', '/owner/dashboard'],
+  ['Build My Machine', '/onboarding?plan=pro'], ['Marketplace', '/marketplace'],
+  ['Pricing', '/pricing'], ['My Dashboard', '/workspace'],
 ];
+
+// Start the local app with the disposable public-nav-qa Supabase fixture URL.
+const fixtureHost = 'public-nav-qa.supabase.co';
+const fixtureOrigin = 'https://' + fixtureHost;
+const ownerId = '10000000-0000-4000-8000-000000000001';
+const businessId = '10000000-0000-4000-8000-000000000002';
 
 try {
   for (const [width, height] of viewports) {
@@ -52,10 +57,33 @@ try {
         await panel.getByRole('button', { name: 'Close compartment' }).click();
       }
       await cabinet.getByText('Browse destination links', { exact: true }).click();
-      assert.equal(await cabinet.getByRole('link', { name: 'Digital vault' }).getAttribute('href'), '/vault');
+      assert.equal(await cabinet.getByRole('link', { name: 'Support' }).getAttribute('href'), '/contact?service=support');
       await cabinet.getByText('Browse destination links', { exact: true }).click();
-      await keys.getByRole('button', { name: 'Automations', exact: true }).click();
-      await cabinet.getByRole('link', { name: /View automations/ }).click();
+      await keys.getByRole('button', { name: 'My Dashboard', exact: true }).click();
+      await cabinet.getByRole('link', { name: 'Choose your dashboard' }).click();
+      await page.waitForURL('**/workspace');
+      await page.getByRole('heading', { name: 'My Dashboard', exact: true }).waitFor();
+      assert.equal(await page.getByRole('link', { name: 'Open Business Dashboard' }).getAttribute('href'), '/owner/dashboard');
+      assert.equal(await page.getByRole('link', { name: 'Open My Orders & Downloads' }).getAttribute('href'), '/account');
+      assert.equal(await page.getByRole('link', { name: /Already use the Customer Vault/ }).getAttribute('href'), '/vault');
+      assert.equal(await page.getByRole('heading', { name: /Manage your workspace/ }).count(), 0, 'Public chooser contains no owner data');
+      for (const selector of ['.cqa-desktop-links', '.cqa-menu-panel', '.mobile-dock']) {
+        const hrefs = await page.locator(selector + ' a').evaluateAll(links => links.map(link => link.getAttribute('href')));
+        assert.deepEqual(hrefs, ['/', '/marketplace', '/pricing', '/workspace'], selector + ' has Home and three public tabs');
+      }
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+      const navSelector = width <= 760 ? '.mobile-dock' : '.cqa-desktop-links';
+      await page.locator(navSelector).getByRole('link', { name: 'Home', exact: true }).click();
+      await page.waitForURL(base.href);
+      await cabinet.getByRole('button', { name: 'Build My Machine', exact: true }).waitFor();
+      await page.goto(new URL('/marketplace', base).href);
+      const categories = page.getByRole('navigation', { name: 'Shop categories' });
+      assert.equal(await categories.getByRole('link', { name: /Digital products/ }).getAttribute('href'), '/digital-products');
+      assert.equal(await categories.getByRole('link', { name: /Machine collection/ }).getAttribute('href'), '/machines');
+      await page.goto(new URL('/pricing', base).href);
+      const automationLink = page.getByRole('link', { name: 'Compare Automation Packages' });
+      assert.equal(await page.getByRole('link', { name: 'Explore AI Workers' }).getAttribute('href'), '/workers');
+      await automationLink.click();
       await page.waitForURL('**/automations');
       await page.getByRole('heading', { name: 'Choose your automation.' }).waitFor();
       assert.equal(await page.locator('.cqa-topbar').isVisible(), true);
@@ -68,9 +96,42 @@ try {
       assert.equal(await page.locator('main a[href*="buy.stripe.com"], main a[href*="checkout.stripe.com"]').count(), 0);
     }
     assert.deepEqual(errors, []);
-    console.log(`PASS ${width}×${height}: homepage cabinet${width === 393 || width === 1440 ? ', eight destinations and Automations' : ''}`);
+    console.log(`PASS ${width}×${height}: homepage cabinet${width === 393 || width === 1440 ? ', four destinations, shopper and owner entry points, and Automations' : ''}`);
     await page.close();
   }
+  const owner = await browser.newPage({ viewport: { width: 393, height: 851 } });
+  await owner.addInitScript(({ ownerId, fixtureHost }) => {
+    const expire = Math.floor(Date.now() / 1000) + 3600;
+    const encode = (value) => btoa(JSON.stringify(value)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+    const token = encode({ alg: 'HS256', typ: 'JWT' }) + '.' + encode({ sub: ownerId, aud: 'authenticated', role: 'authenticated', exp: expire }) + '.fixture';
+    const user = { id: ownerId, email: 'owner@example.test', aud: 'authenticated', role: 'authenticated', app_metadata: { provider: 'email' }, user_metadata: {}, created_at: new Date().toISOString() };
+    localStorage.setItem('sb-' + fixtureHost.split('.')[0] + '-auth-token', JSON.stringify({ access_token: token, refresh_token: 'local-fixture', token_type: 'bearer', expires_at: expire, expires_in: 3600, user }));
+  }, { ownerId, fixtureHost });
+  let requestedOwner = false;
+  await owner.route('**/*', (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === base.origin) return route.continue();
+    if (url.origin !== fixtureOrigin) return route.abort();
+    const headers = { 'access-control-allow-origin': base.origin, 'access-control-allow-methods': 'GET, OPTIONS', 'access-control-allow-headers': '*' };
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+    if (url.pathname === '/rest/v1/cqa_businesses') {
+      requestedOwner = url.searchParams.get('owner_id') === 'eq.' + ownerId;
+      return route.fulfill({ headers, json: [{ id: businessId, name: 'QA Storefront', slug: 'qa-store', category: 'Retail', plan: 'starter', status: 'draft', verified: false }] });
+    }
+    return route.fulfill({ headers, json: [] });
+  });
+  await owner.goto(new URL('/owner/dashboard', base).href);
+  await owner.getByRole('heading', { name: 'QA Storefront', exact: true }).waitFor();
+  assert.ok(requestedOwner, 'Business fixture requested with signed-in owner filter');
+  const manage = owner.getByRole('region', { name: 'Manage your workspace' });
+  assert.equal(await manage.getByRole('heading', { level: 3 }).count(), 4);
+  for (const [label, href] of [
+    ['Machine builder', '/owner/setup'], ['Orders & dispatch', '/owner/orders'],
+    ['Manage automations', '/owner/automations'], ['Connected services', '/owner/integrations'],
+  ]) assert.equal(await manage.getByRole('link', { name: label, exact: true }).getAttribute('href'), href);
+  assert.equal(await owner.evaluate(() => document.documentElement.scrollWidth), 393);
+  console.log('PASS signed-in owner fixture: four management groups and owner-scoped business request');
+  await owner.close();
 } finally {
   await browser.close();
 }

@@ -2,18 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
+import { CQA_CABINET_DESTINATIONS as destinations } from "@/lib/cqa-navigation";
 import styles from "./HomeVendingMachine.module.css";
-
-const destinations = [
-  { label: "Explore Marketplace", href: "/marketplace", action: "Browse the marketplace", description: "Find published storefronts and see what businesses offer." },
-  { label: "Build My Machine", href: "/onboarding?plan=pro", featured: true, action: "Open the machine builder", description: "Start a free preview of a digital storefront for your own business." },
-  { label: "AI Workforce", href: "/workers", action: "Explore the AI workforce", description: "Explore draft assistants for reception, sales and marketing." },
-  { label: "Automations", href: "/automations", action: "View automations", description: "See workflows for work such as following up leads and managing orders." },
-  { label: "Digital Products", href: "/digital-products", action: "Browse digital products", description: "Browse the catalogue of downloadable products." },
-  { label: "Business Solutions", href: "/machines", action: "View business solutions", description: "Find a machine for service bookings, digital offers or retail." },
-  { label: "Pricing", href: "/pricing", action: "Compare pricing", description: "Compare CQA plans, inclusions and setup options." },
-  { label: "My Dashboard", href: "/owner/dashboard", action: "Open my dashboard", description: "Sign in to manage your machines, orders and account." },
-] as const;
 
 export default function HomeVendingMachine() {
   const compartmentId = useId();
@@ -93,8 +83,6 @@ export default function HomeVendingMachine() {
             <nav aria-label="CQA destinations">
               <ul>
                 {destinations.map((item) => <li key={item.href}><Link href={item.href}>{item.label}</Link></li>)}
-                <li><Link href="/vault">Digital vault</Link></li>
-                <li><Link href="/workspace">Business workspace</Link></li>
                 <li><Link href="/contact?service=support">Support</Link></li>
               </ul>
             </nav>
