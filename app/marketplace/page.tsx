@@ -1,3 +1,5 @@
+import Image from "next/image";
+import { CQA_ACTIVEWEAR_PREVIEW } from "@/lib/cqa-activewear-preview";
 import Link from "next/link";
 import { getPublicSupabaseClient, DEMO_MACHINES } from "@/lib/cqa-marketplace";
 import styles from "./marketplace.module.css";
@@ -28,6 +30,16 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
       <span className={styles.kicker}>CQA BRAND PREVIEW</span>
       <h2 id="activewear-preview-title">CQA Activewear</h2>
       <p>Get a first look at the planned CQA-branded gym wear and accessories range. Designs are illustrative. Products are not yet available to order.</p>
+      <ul className={styles.activewearGrid} aria-label="Activewear design concepts">
+        {CQA_ACTIVEWEAR_PREVIEW.map(({ name, image, colour }) => (
+          <li key={image}>
+            <div className={styles.activewearImage}>
+              <Image src={image} alt="" fill sizes="(max-width: 640px) 44vw, 22vw" unoptimized />
+            </div>
+            <strong>{name}</strong><span>{colour}</span>
+          </li>
+        ))}
+      </ul>
       <Link className={styles.button} href="/contact?service=cqa-activewear">Ask about CQA Activewear →</Link>
     </section>
     <section aria-label="Published merchant machines"><form className={styles.search} action="/marketplace"><label htmlFor="marketplace-search">Find a business, product or industry</label><div><input id="marketplace-search" name="q" defaultValue={query} maxLength={120} placeholder="Search machines and products" /><button className={styles.button}>Search</button></div></form>

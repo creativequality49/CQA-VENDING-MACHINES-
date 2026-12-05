@@ -45,6 +45,11 @@ try {
     const build = cabinet.getByRole('button', { name: 'Build My Machine', exact: true });
     assert.equal(await keys.getByRole('button', { name: 'Home', exact: true }).getAttribute('aria-current'), 'page');
     assert.equal(await cabinet.getByRole('link', { name: 'Explore the CQA Activewear preview' }).getAttribute('href'), '/marketplace#cqa-activewear');
+    const productImages = cabinet.getByRole('link', { name: 'Explore the CQA Activewear preview' }).locator('img');
+    assert.equal(await productImages.count(), 4);
+    await productImages.first().evaluate(img => img.decode());
+    const photo = await productImages.first().boundingBox();
+    assert.ok(photo.width > 0 && photo.height > 0 && photo.y + photo.height <= height, 'Activewear artwork is visible without scrolling');
     await build.click();
     const details = cabinet.getByRole('region', { name: 'Build My Machine' });
     assert.equal(await details.evaluate((element) => element === document.activeElement), true);
@@ -82,6 +87,10 @@ try {
       await page.waitForURL('**/marketplace#cqa-activewear');
       const activewear = page.getByRole('region', { name: 'CQA Activewear' });
       await activewear.getByText(/not yet available to order/).waitFor();
+      const conceptGrid = activewear.getByRole('list', { name: 'Activewear design concepts' });
+      assert.deepEqual(await conceptGrid.locator('strong').allTextContents(), ['Logo tee', 'Pink hoodie', 'Training leggings', 'Logo cap']);
+      await conceptGrid.locator('img').last().evaluate(img => img.decode());
+      assert.equal(await activewear.locator('a[href*="stripe.com"]').count(), 0);
       assert.equal(await activewear.getByRole('link', { name: /Ask about CQA Activewear/ }).getAttribute('href'), '/contact?service=cqa-activewear');
       const categories = page.getByRole('navigation', { name: 'Shop categories' });
       assert.equal(await categories.getByRole('link', { name: /Digital products/ }).getAttribute('href'), '/digital-products');

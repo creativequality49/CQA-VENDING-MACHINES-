@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import { CQA_ACTIVEWEAR_PREVIEW } from "@/lib/cqa-activewear-preview";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { CQA_CABINET_DESTINATIONS as destinations, CQA_PRIMARY_NAV } from "@/lib/cqa-navigation";
@@ -38,23 +40,20 @@ export default function HomeVendingMachine() {
         <div className={styles.cabinet}>
           <div className={styles.display}>
             <div className={styles.intro}>
-              <span className={styles.eyebrow}>YOUR DIGITAL STOREFRONT</span>
+              <span className={styles.eyebrow}>CQA DIGITAL VENDING MACHINE</span>
               <h1 id="home-machine-title">Your business.<br/><em>One machine.</em></h1>
               <p>Give products, services and memberships a storefront of their own.</p>
             </div>
             <div className={styles.shelves}>
-              <div className={styles.shelfLabels} aria-hidden="true"><span>01 / CQA ACTIVEWEAR</span><span>FEATURED BAY</span></div>
+              <div className={styles.shelfLabels} aria-hidden="true"><span>01 / FEATURED RANGE</span><span>CONCEPT PREVIEW</span></div>
               <Link className={styles.activewearBay} href="/marketplace#cqa-activewear" aria-label="Explore the CQA Activewear preview">
                 <div className={styles.packRow} aria-hidden="true">
-                  {["tee", "hoodie", "legging", "bottle"].map((kind) => (
-                    <span className={styles.pack} data-pack={kind} key={kind}>
-                      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-                        {kind === "tee" && <path d="m17 8-10 5-4 11 9 3 4-6v19h16V21l4 6 9-3-4-11-10-5c-2 6-12 6-14 0Z"/>}
-                        {kind === "hoodie" && <path d="M16 12c1-10 15-10 16 0l8 4 5 20-8 2-4-13v17H15V25l-4 13-8-2 5-20 8-4Zm0 0 8 7 8-7m-12 8v7m8-7v7m-9 3h10l2 5H17l2-5Z"/>}
-                        {kind === "legging" && <path d="M15 6h18l2 12-4 24h-6l-1-20-1 20h-6l-4-24 2-12Zm0 6h18"/>}
-                        {kind === "bottle" && <path d="M18 5h12v8l5 6v19a5 5 0 0 1-5 5H18a5 5 0 0 1-5-5V19l5-6V5Zm0 8h12m-17 9h22m-22 12h22"/>}
-                      </svg>
-                      <i>CQA</i>
+                  {CQA_ACTIVEWEAR_PREVIEW.map(({ name, image }, index) => (
+                    <span className={styles.pack} key={image}>
+                      <span className={styles.productWindow}>
+                        <Image src={image} alt="" fill sizes="(max-width: 820px) 27vw, 15vw" unoptimized />
+                      </span>
+                      <span className={styles.slotLabel}><b>A{index + 1}</b><span>{name}</span></span>
                     </span>
                   ))}
                 </div>
@@ -67,7 +66,7 @@ export default function HomeVendingMachine() {
           </div>
           <div className={styles.touchscreen}>
             <div className={styles.screenFrame}>
-              <div className={styles.screenHeading}><span>CQA TOUCHSCREEN</span><span aria-hidden="true">●</span></div>
+              <div className={styles.screenHeading}><span>SELECT A DESTINATION</span><span aria-hidden="true">●</span></div>
               <div className={styles.keys} role="group" aria-label="Choose a destination">
                 {CQA_PRIMARY_NAV.map((entry, index) => {
                   const item = destinations.find((candidate) => candidate.href === entry.href);
