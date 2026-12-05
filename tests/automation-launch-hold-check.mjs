@@ -16,7 +16,7 @@ function page(env) {
  const gates=load('lib/cqa-launch-gate.ts',{}, {process:{env}});
  const component=load('app/automations/page.tsx',{
   'next/link':{__esModule:true,default:props=>React.createElement('a',props,props.children)},
-  '@/components/VendingConsole':{__esModule:true,default:()=>null},'@/lib/cqa-automation-catalog':catalog,'@/lib/cqa-launch-gate':gates
+  '@/components/AutomationTerminal':{__esModule:true,default:({children})=>React.createElement(React.Fragment,null,children)},'@/lib/cqa-automation-catalog':catalog,'@/lib/cqa-launch-gate':gates
  });
  return {html:renderToStaticMarkup(React.createElement(component.default)),gates};
 }
@@ -35,24 +35,23 @@ for(const env of [
  const {html,gates}=page(env);
  assert.equal(gates.isCqaLiveCatalogCheckoutAllowed(),false);
  assert.doesNotMatch(html,/buy\.stripe\.com|checkout\.stripe\.com|LIVE CHECKOUT|Buy securely with Stripe/);
- assert.match(html,/Customer launch is not yet approved/);
- assert.match(html,/PRELAUNCH · PAYMENTS PAUSED/);
+ assert.match(html,/Prelaunch · Purchases paused/);
  assert.match(html,/href="\/founding-customers"/);
- assert.match(html,/without paying or committing to a subscription/);
+ assert.match(html,/without payment or subscription commitment/);
  for(const offer of catalog.CQA_AUTOMATION_OFFERS.filter(offer=>offer.paymentUrl))assert.equal(html.includes(offer.paymentUrl),false);
 }
 console.log('PASS closed live/missing/unknown and sandbox configurations render no external payment URLs across eleven cases');
 for(const prefix of ['sk_live_','rk_live_','rkcs_live_']) {
  const {html,gates}=page({VERCEL_ENV:'production',STRIPE_SECRET_KEY:prefix+'fixture',CQA_CUSTOMER_LAUNCH_APPROVED:'true'});
  assert.equal(gates.isCqaLiveCatalogCheckoutAllowed(),true);
- assert.match(html,/LIVE CHECKOUT/);
+ assert.match(html,/Confirm scope, compatibility and delivery timing before checkout/);
  const offers=catalog.CQA_AUTOMATION_OFFERS.filter(offer=>offer.paymentUrl);
  for(const offer of offers)assert.equal(html.includes(offer.paymentUrl),true);
  assert.equal((html.match(/Buy securely with Stripe/g)||[]).length,offers.length);
 }
 console.log('PASS explicit live approval preserves original catalogue checkout links across three credential types');
 assert.doesNotMatch(load('app/automations/page.tsx',{
- 'next/link':{__esModule:true,default:()=>null},'@/components/VendingConsole':{__esModule:true,default:()=>null},'@/lib/cqa-automation-catalog':catalog,
+ 'next/link':{__esModule:true,default:()=>null},'@/components/AutomationTerminal':{__esModule:true,default:({children})=>React.createElement(React.Fragment,null,children)},'@/lib/cqa-automation-catalog':catalog,
  '@/lib/cqa-launch-gate':{isCqaLiveCatalogCheckoutAllowed:()=>false}
 }).metadata.description,/live Stripe checkout/i);
 console.log('PASS page metadata makes no unverified live checkout claim');
