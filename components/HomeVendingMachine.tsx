@@ -73,7 +73,7 @@ export default function HomeVendingMachine() {
                 <h2 id={`${compartmentId}-title`}>{active.label}</h2>
                 <p>{active.description}</p>
                 <div className={styles.actions}>
-                  <Link className={styles.enter} href={active.href}>{active.action} <span aria-hidden="true">↗</span></Link>
+                  <Link className={styles.enter} href={active.href}>{active.action} <span aria-hidden="true">›</span></Link>
                   <button className={styles.close} type="button" onClick={close}>Close compartment</button>
                 </div>
               </div>

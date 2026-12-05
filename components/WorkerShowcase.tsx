@@ -34,7 +34,7 @@ export default function WorkerShowcase({ compact = false, dashboardReady = false
   const [selected, setSelected] = useState<string>(CQA_WORKERS[0][0]);
   return (
     <section className={compact ? "studio-workers studio-workers-compact" : "studio-workers"} aria-label="CQA AI draft workers">
-      <div className="cqa-worker-cabinet"><header><strong>CQA / AI WORKFORCE</strong><span>SELECT YOUR SPECIALIST</span></header><div className="cqa-worker-bays">{CQA_WORKERS.map(([id,name,price],index)=><button type="button" key={id} aria-pressed={selected===id} onClick={()=>setSelected(id)}><span>A0{index+1}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true"><path d={workerDetails[id].path}/></svg><strong>{name}</strong><small>${price} AUD/mo add-on</small></button>)}</div><div className="studio-worker-grid">
+      <div className="cqa-worker-cabinet" data-theme-art><header><strong>CQA / AI WORKFORCE</strong><span>SELECT YOUR SPECIALIST</span></header><div className="cqa-worker-bays">{CQA_WORKERS.map(([id,name,price],index)=><button type="button" key={id} aria-pressed={selected===id} onClick={()=>setSelected(id)}><span>A0{index+1}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true"><path d={workerDetails[id].path}/></svg><strong>{name}</strong><small>${price} AUD/mo add-on</small></button>)}</div><div className="studio-worker-grid">
         {CQA_WORKERS.filter(([id])=>id===selected).map(([id, name, price]) => {
           const details = workerDetails[id];
           return (

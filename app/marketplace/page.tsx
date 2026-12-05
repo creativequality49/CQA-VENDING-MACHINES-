@@ -88,7 +88,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
             <p>Browse published vending machines for products, subscriptions and services from independent businesses.</p>
             <div className={styles.heroLinks}>
               <Link className={styles.button} href="/digital-products">Shop CQA digital products</Link>
-              <Link className={styles.textLink} href="/owner/products">Manage my products <span aria-hidden="true">↗</span></Link>
+              <Link className={styles.textLink} href="/owner/products">Manage my products <span aria-hidden="true">›</span></Link>
             </div>
           </header>
 
@@ -156,7 +156,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
                           </ul>
                         )}
                         <p className={styles.meta}>{machine.offers.length} active {machine.offers.length === 1 ? "offer" : "offers"} · {machine.business.location_text || "Online"}</p>
-                        <Link className={styles.button} href={`/machine/${encodeURIComponent(machine.slug)}`}>Enter machine <span aria-hidden="true">↗</span></Link>
+                        <Link className={styles.button} href={`/machine/${encodeURIComponent(machine.slug)}`}>Enter machine <span aria-hidden="true">›</span></Link>
                       </article>
                     ))}
                   </div>
@@ -172,7 +172,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
               {DEMO_MACHINES.map((machine) => (
                 <li key={machine.id}>
                   <Link href={`/machine/${machine.slug}`} data-machine-theme={machine.theme}>
-                    {machine.business.name}<span aria-hidden="true">↗</span>
+                    {machine.business.name}<span aria-hidden="true">›</span>
                   </Link>
                 </li>
               ))}
