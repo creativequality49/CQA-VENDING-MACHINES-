@@ -360,7 +360,7 @@ await test('actual storefront keeps live digital holds closed and marks sandbox 
       { active: true, id: 'subscription', name: 'Subscription', offer_type: 'subscription', price_cents: 1299 } ] };
   for (const [allowed, demo] of [[false, false], [true, false], [true, true]]) {
     const page = evaluate('app/machine/[slug]/page.tsx', {
-      'next/link': { default: 'Link' }, 'next/navigation': { notFound() { throw Error('Unexpected missing machine'); } },
+      '@/components/MachineCabinet': { default: 'Cabinet' }, 'next/link': { default: 'Link' }, 'next/navigation': { notFound() { throw Error('Unexpected missing machine'); } },
       'react/jsx-runtime': { jsx, jsxs: jsx }, '@/components/MarketplaceCheckoutButton': { MarketplaceCheckoutButton: 'Checkout' },
       '@/lib/cqa-offer-readiness': evaluate('lib/cqa-offer-readiness.ts'),
       '@/lib/cqa-launch-gate': { isCqaDigitalCheckoutAllowed: () => allowed, isCqaPhysicalCheckoutAllowed: () => false, isNewCqaCheckoutAllowed: () => true },

@@ -1,3 +1,4 @@
+import MachineCabinet from "@/components/MachineCabinet";
 import Link from "next/link";
 import { cache, type CSSProperties } from "react";
 import type { Metadata } from "next";
@@ -85,34 +86,11 @@ export default async function MachinePage({ params }: MachinePageProps) {
         </aside>
 
         <div className="machine-detail-main">
-          <header className="machine-detail-header">
-            <div>
-              <span className="eyebrow">{machine.business.category} · CQA BUSINESS MACHINE</span>
-              <h1>{machine.business.name}</h1>
-              <p>{machine.business.description || machine.subtitle}</p>
-            </div>
-            <div className="machine-detail-live">
-              <span><i /> {machine.demo ? "DEMO" : "PUBLISHED"}</span>
-              <small>{machine.business.location_text || "Australia"}</small>
-            </div>
-          </header>
-
-          <section
-            className={machine.hero_image_url ? "machine-detail-screen has-media" : "machine-detail-screen"}
-            style={machine.hero_image_url ? { backgroundImage: `linear-gradient(90deg,rgba(4,4,7,.93),rgba(4,4,7,.36)),url("${machine.hero_image_url}")` } : undefined}
-          >
-            <div>
-              <span>WELCOME TO</span>
-              <strong>{machine.title}</strong>
-              <small>{machine.business.verified ? "CQA VERIFIED MACHINE" : "CQA MARKETPLACE MACHINE"}</small>
-            </div>
-            <div className="machine-screen-stats">
-              <div><b>{machine.offers.length}</b><span>OFFERS</span></div>
-              <div><b>{machine.business.plan.toUpperCase()}</b><span>PLAN</span></div>
-              <div><b>{machine.assistant_enabled ? "ASK" : "—"}</b><span>BUSINESS HELP</span></div>
-            </div>
-          </section>
-
+          <MachineCabinet businessName={machine.business.name} title={machine.title} category={machine.business.category}
+            description={machine.business.description || machine.subtitle} location={machine.business.location_text}
+            logo={machine.business.logo_url} banner={machine.hero_image_url} customization={machine.customization}
+            status={machine.demo ? "Demo" : "Published"}>
+            <p>{machine.offers.length} active offers · {machine.business.plan.toUpperCase()}{machine.business.verified ? " · CQA verified" : ""}</p>
           {machine.demo ? (
             <div className="machine-demo-banner">DEMO MODE · No payment is taken for demonstration offers.</div>
           ) : null}
@@ -189,6 +167,7 @@ export default async function MachinePage({ params }: MachinePageProps) {
             <div><span>OWNER CONTROLLED</span><small>Private dashboard</small></div>
             <div><span>AI OPTIONAL</span><small>Approval-gated workers</small></div>
           </footer>
+          </MachineCabinet>
         </div>
       </section>
 

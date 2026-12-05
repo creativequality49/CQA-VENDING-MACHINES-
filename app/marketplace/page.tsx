@@ -88,6 +88,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
             <p>Browse published vending machines for products, subscriptions and services from independent businesses.</p>
             <div className={styles.heroLinks}>
               <Link className={styles.button} href="/digital-products">Shop CQA digital products</Link>
+              <Link className={styles.textLink} href="/activewear">CQA Activewear ›</Link>
               <Link className={styles.textLink} href="/owner/products">Manage my products <span aria-hidden="true">›</span></Link>
             </div>
           </header>

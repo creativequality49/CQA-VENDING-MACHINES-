@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 const publicOrigin = "https://www.creativequalityaustralia.tech";
 const publicPages = [
-  "/", "/marketplace", "/machines", "/pricing", "/workers", "/automations",
+  "/", "/activewear", "/marketplace", "/machines", "/pricing", "/workers", "/automations",
   "/digital-products", "/digital-vending-machine", "/founding-customers",
   "/workspace", "/onboarding", "/lead-machine", "/quiz", "/contact", "/privacy", "/terms",
   "/refund-policy",
