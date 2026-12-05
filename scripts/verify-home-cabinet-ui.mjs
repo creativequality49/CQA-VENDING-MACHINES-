@@ -11,7 +11,7 @@ const browser = await chromium.launch({
 });
 const viewports = [[320,568], [360,640], [393,851], [768,1024], [1024,600], [1280,720], [1440,900]];
 const destinationLinks = [
-  ['Build My Machine', '/onboarding?plan=pro'], ['Marketplace', '/marketplace'],
+  ['Home', '/'], ['Marketplace', '/marketplace'],
   ['Pricing', '/pricing'], ['My Dashboard', '/workspace'],
 ];
 
@@ -42,7 +42,9 @@ try {
     }
     assert.equal(await cabinet.getByRole('link', { name: /Try the machine demo/ }).getAttribute('href'), '#machine-build-demo');
     assert.equal(await page.locator('#machine-build-demo').count(), 1);
-    const build = keys.getByRole('button', { name: 'Build My Machine' });
+    const build = cabinet.getByRole('button', { name: 'Build My Machine', exact: true });
+    assert.equal(await keys.getByRole('button', { name: 'Home', exact: true }).getAttribute('aria-current'), 'page');
+    assert.equal(await cabinet.getByRole('link', { name: 'Explore the CQA Activewear preview' }).getAttribute('href'), '/marketplace#cqa-activewear');
     await build.click();
     const details = cabinet.getByRole('region', { name: 'Build My Machine' });
     assert.equal(await details.evaluate((element) => element === document.activeElement), true);
@@ -50,7 +52,7 @@ try {
     await page.keyboard.press('Escape');
     assert.equal(await build.evaluate((element) => element === document.activeElement), true);
     if (width === 393 || width === 1440) {
-      for (const [label, href] of destinationLinks) {
+      for (const [label, href] of destinationLinks.slice(1)) {
         await keys.getByRole('button', { name: label, exact: true }).click();
         const panel = cabinet.getByRole('region', { name: label, exact: true });
         assert.equal(await panel.getByRole('link').getAttribute('href'), href);
@@ -76,10 +78,17 @@ try {
       await page.locator(navSelector).getByRole('link', { name: 'Home', exact: true }).click();
       await page.waitForURL(base.href);
       await cabinet.getByRole('button', { name: 'Build My Machine', exact: true }).waitFor();
-      await page.goto(new URL('/marketplace', base).href);
+      await cabinet.getByRole('link', { name: 'Explore the CQA Activewear preview' }).click();
+      await page.waitForURL('**/marketplace#cqa-activewear');
+      const activewear = page.getByRole('region', { name: 'CQA Activewear' });
+      await activewear.getByText(/not yet available to order/).waitFor();
+      assert.equal(await activewear.getByRole('link', { name: /Ask about CQA Activewear/ }).getAttribute('href'), '/contact?service=cqa-activewear');
       const categories = page.getByRole('navigation', { name: 'Shop categories' });
       assert.equal(await categories.getByRole('link', { name: /Digital products/ }).getAttribute('href'), '/digital-products');
       assert.equal(await categories.getByRole('link', { name: /Machine collection/ }).getAttribute('href'), '/machines');
+      await activewear.getByRole('link', { name: /Ask about CQA Activewear/ }).click();
+      await page.getByRole('heading', { name: 'Ask about CQA Activewear.' }).waitFor();
+      await page.getByRole('textbox', { name: 'Activewear enquiry' }).waitFor();
       await page.goto(new URL('/pricing', base).href);
       const automationLink = page.getByRole('link', { name: 'Compare Automation Packages' });
       assert.equal(await page.getByRole('link', { name: 'Explore AI Workers' }).getAttribute('href'), '/workers');
