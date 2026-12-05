@@ -27,6 +27,8 @@ export async function middleware(request: NextRequest) {
   if(isAgeRestrictedPath(pathname) && !(await verifiedAge(request.cookies.get("cqa_age_verified")?.value))){
     const url=request.nextUrl.clone();url.pathname="/age-check";url.searchParams.set("returnTo",pathname);return NextResponse.redirect(url);
   }
+  // Fleet Command serves a shell; its data endpoint verifies the Supabase administrator.
+  if (pathname === "/admin" || pathname === "/admin/") return NextResponse.next();
   // Vault is a public shell; its APIs verify Supabase bearer sessions and entitlements.
   // Requiring a NextAuth cookie here would reject valid Supabase customers.
   if (!isAdminPath(pathname)) return NextResponse.next();

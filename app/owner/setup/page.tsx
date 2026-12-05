@@ -5,6 +5,11 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CQA_PLANS, getBrowserSupabaseClient, type PlanKey } from "@/lib/cqa-marketplace";
 
+import MachineCabinet from "@/components/MachineCabinet";
+import { appearanceSchema, defaultAppearance, readAppearance } from "@/lib/cqa-machine-appearance";
+
+const appearanceFields = ["typography", "glass", "compartments", "buttons", "finish"] as const;
+
 type Business = {
   id: string;
   name: string;
@@ -90,6 +95,7 @@ export default function OwnerSetupPage() {
   const [fulfilment, setFulfilment] = useState<string[]>([]);
   const [shippingRegions, setShippingRegions] = useState("Australia");
   const [brandDirection, setBrandDirection] = useState("");
+  const [appearance, setAppearance] = useState(defaultAppearance);
   const [primaryColor, setPrimaryColor] = useState("#ff2fae");
   const [secondaryColor, setSecondaryColor] = useState("#20d9ff");
   const [designNotes, setDesignNotes] = useState("");
@@ -184,6 +190,7 @@ export default function OwnerSetupPage() {
       }
 
       setMachine(result.machine || null);
+      setAppearance(readAppearance(result.machine?.customization?.appearance));
       setAssets(result.assets || []);
       setOffers(result.offers || []);
       if (!productOfferId && result.offers?.[0]?.id) setProductOfferId(result.offers[0].id);
@@ -235,6 +242,7 @@ export default function OwnerSetupPage() {
           fulfillmentModel: fulfilment,
           shippingRegions: csv(shippingRegions),
           brandDirection,
+          appearance,
           primaryColor,
           secondaryColor,
           designNotes,
@@ -409,6 +417,12 @@ export default function OwnerSetupPage() {
           <div className="setup-progress"><span>QUESTION {step + 1} / {questions.length}</span><div><i style={{ width: `${((step + 1) / questions.length) * 100}%` }} /></div></div>
           <div className="setup-bot-bubble"><span>CQΛ BUILDER</span><h2>{current.title}</h2><p>{current.body}</p></div>
           <div className="setup-answer">{current.content}</div>
+          {step === 1 && <fieldset className="setup-fields"><legend>Machine appearance</legend>
+            {appearanceFields.map(field => <label key={field}>{field[0].toUpperCase() + field.slice(1)}
+              <select value={appearance[field]} onChange={event => setAppearance({ ...appearance, [field]: event.target.value })}>
+                {appearanceSchema.shape[field].options.map(value => <option key={value} value={value}>{value}</option>)}
+              </select></label>)}
+          </fieldset>}
           <div className="setup-chat-actions">
             <button type="button" className="button ghost" disabled={step === 0} onClick={() => setStep((value) => Math.max(0, value - 1))}>Back</button>
             {step < questions.length - 1
@@ -418,6 +432,13 @@ export default function OwnerSetupPage() {
         </article>
 
         <aside className="setup-sidebar">
+          {step === 1 && <MachineCabinet businessName={business.name} category={business.category}
+            title={machine?.title || business.name} description={businessSummary || business.description}
+            logo={business.logo_url} banner={machine?.hero_image_url} status="Preview"
+            customization={{ primaryColor, secondaryColor, appearance }}>
+            <div className="machine-offer-bay">{offers.slice(0, 4).map(offer =>
+              <article className="machine-offer-slot" key={offer.id}><strong>{offer.name}</strong></article>)}</div>
+          </MachineCabinet>}
           <article className="glass-card setup-panel">
             <span className="eyebrow">YOUR PLAN</span>
             <h2>{plan?.name}</h2>

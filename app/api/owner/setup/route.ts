@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireCqaOwner } from "@/lib/cqa-owner-auth";
 
+import { appearanceSchema, machineColour } from "@/lib/cqa-machine-appearance";
+
 const saveSchema = z.object({
   businessId: z.string().uuid(),
   setupMode: z.enum(["shell","guided","assisted","done_for_you"]).optional(),
@@ -13,8 +15,9 @@ const saveSchema = z.object({
   shippingRegions: z.array(z.string().trim().max(80)).max(20).optional(),
   audience: z.string().trim().max(1200).optional().nullable(),
   brandDirection: z.string().trim().max(1200).optional().nullable(),
-  primaryColor: z.string().trim().max(32).optional().nullable(),
-  secondaryColor: z.string().trim().max(32).optional().nullable(),
+  appearance: appearanceSchema.optional(),
+  primaryColor: machineColour.optional().nullable(),
+  secondaryColor: machineColour.optional().nullable(),
   designNotes: z.string().trim().max(3000).optional().nullable(),
   businessSummary: z.string().trim().max(3000).optional().nullable(),
   answers: z.record(z.string(), z.unknown()).optional(),
@@ -99,6 +102,7 @@ export async function POST(req: Request) {
     if (currentMachineError) throw currentMachineError;
     const customization = {
       ...(currentMachine?.customization || {}),
+      ...(payload.appearance ? { appearance: payload.appearance } : {}),
       primaryColor: payload.primaryColor || null,
       secondaryColor: payload.secondaryColor || null,
       brandDirection: payload.brandDirection || null,

@@ -1,6 +1,12 @@
 import { getCqaChatProvider } from "@/lib/cqa-ai-provider";
 import Link from "next/link";
 import WorkerShowcase from "@/components/WorkerShowcase";
+export const metadata = {
+  title: "AI Workforce",
+  description: "Explore CQA AI draft workers for reception, sales and marketing, with business context and owner review.",
+  alternates: { canonical: "/workers" },
+};
+
 export const dynamic = "force-dynamic";
 export default async function WorkersPage(){
 const aiReady = Boolean((await getCqaChatProvider()) && (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY));

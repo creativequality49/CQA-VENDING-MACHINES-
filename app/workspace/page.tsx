@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CQA_WORKERS } from "@/lib/cqa-marketplace";
 
 export const metadata = {
+  alternates: { canonical: "/workspace" },
   title: "Business Workspace | Creative Quality Australia",
   description: "Manage your digital vending machines and AI workforce from one CQA workspace."
 };
@@ -30,7 +31,7 @@ export default function BusinessWorkspacePage() {
           <h2>My Vending Machines</h2>
           <p>Manage your branded storefront, product listings, orders and machine subscription in the existing owner dashboard.</p>
           <Link className="button primary" href="/owner/dashboard">Manage Machines</Link>
-          <p className="small"><Link href="/dashboard/library">Customer Download Library</Link></p>
+          <p className="small"><Link href="/marketplace/library">Customer Download Library</Link></p>
         </article>
         <article className="glass-card" style={{ padding: "1.5rem" }}>
           <span className="eyebrow">02 · AI WORKFORCE</span>

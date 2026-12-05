@@ -3,6 +3,12 @@ import MachineArtwork from "@/components/MachineArtwork";
 import StorefrontExample from "@/components/StorefrontExample";
 import { CQA_PLANS } from "@/lib/cqa-marketplace";
 
+export const metadata = {
+  title: "Digital vending machines",
+  description: "Explore CQA vending machines for businesses and creators, with options for products, services, bookings and memberships.",
+  alternates: { canonical: "/machines" },
+};
+
 const collection = [
   {kind:"beauty" as const, plan:"pro", name:"The Business Machine", tag:"SERVICES · BOOKINGS · MEMBERSHIPS", description:"For the local expert, the growing studio and the service business ready for a clearer customer experience.", details:["Services and booking enquiries","Your brand, imagery and business details","Three AI draft workers included"]},
   {kind:"creator" as const, plan:"starter", name:"The Creator Machine", tag:"DIGITAL OFFERS · CONTENT · ENQUIRIES", description:"Bring your ideas and offers together in a storefront that feels like your brand.", details:["Four selling slots to start","Guided setup and owner workspace","Individual draft workers available as add-ons"]},

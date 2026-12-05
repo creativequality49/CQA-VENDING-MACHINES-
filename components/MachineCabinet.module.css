@@ -1,0 +1,31 @@
+.cabinet {
+  --machine-accent: color-mix(in srgb, var(--cabinet-accent, #ff2d8d) 38%, white);
+  container-type: inline-size;
+  min-width: 0;
+  padding: clamp(14px, 3vw, 36px);
+  border: 1px solid var(--cabinet-trim, #777a82);
+  border-radius: 22px;
+  color: #f5f5f7;
+  background: #131416;
+  box-shadow: inset 0 1px #ffffff35, 0 12px 32px #0003;
+  overflow-wrap: anywhere;
+}
+.cabinet[data-finish="chrome"] { background: linear-gradient(130deg, #34363b, #161719 55%, #24262c); }
+.brand { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; padding-bottom: 16px; }
+.brand :is(h1, h2), .intro strong { margin: 0; color: #fff; font-size: clamp(1.2rem, 5cqi, 3rem); line-height: 1.12; }
+.cabinet[data-font="editorial"] :is(h1, h2, h3, .intro strong) { font-family: Georgia, serif; }
+.cabinet[data-font="technical"] :is(h1, h2, h3, .intro strong) { font-family: ui-monospace, monospace; }
+.brand small, .intro small { color: #d7d8de; font-size: .85rem; }
+.status { margin-inline-start: auto; border: 1px solid #80838d; border-radius: 100px; padding: .25rem .75rem; font-size: .8rem; }
+.logo { width: 3rem; height: 3rem; object-fit: contain; }
+.display { position: relative; isolation: isolate; overflow: hidden; border-radius: 12px; background: #0b0c10; border-left: 4px solid var(--cabinet-accent, #ff2d8d); }
+.cabinet[data-glass="smoked"] .display { background: #242026; }
+.cabinet[data-glass="frosted"] .display { background: #373b41; }
+.banner { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .17; z-index: -1; }
+.intro { padding: clamp(14px, 4cqi, 32px); }
+.intro p { color: #eaebee; margin: .45rem 0; line-height: 1.5; }
+.cabinet :global(.machine-offer-bay) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.cabinet[data-compartments="shelf"] :global(.machine-offer-bay) { grid-template-columns: 1fr; }
+.cabinet :global(.machine-offer-image) { object-fit: cover; }
+.cabinet[data-buttons="square"] :global(.neon-enter-button) { border-radius: 4px; }
+@container (max-width: 430px) { .brand { gap: 8px; } .status { margin-inline-start: 0; } }

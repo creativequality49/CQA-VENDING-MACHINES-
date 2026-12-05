@@ -20,13 +20,13 @@ try{
  await page.screenshot({path:output+'/home-mobile.png',fullPage:false});
  await page.locator('summary[aria-label="Open navigation menu"]').click();
  const mobileNav=page.getByRole('navigation',{name:'Primary navigation'}).filter({visible:true});
- await mobileNav.getByRole('link',{name:'Home',exact:true}).click();
+ await mobileNav.getByRole('link',{name:/^Home(?: 01)?$/}).click();
  assert.equal(await page.locator('summary[aria-label="Open navigation menu"]').evaluate(el=>el.closest('details').open),false,'menu closes after navigation');
  await page.setViewportSize({width:844,height:390});
  await page.locator('summary[aria-label="Open navigation menu"]').click();
  const shortMenu=page.getByRole('navigation',{name:'Primary navigation'}).filter({visible:true});
  assert(await shortMenu.evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight),'short-screen menu stays within viewport');
- const workspace=shortMenu.getByRole('link',{name:'Your workspace →',exact:true});await workspace.scrollIntoViewIfNeeded();await workspace.hover();
+ const workspace=shortMenu.getByRole('link',{name:'Owner Login',exact:true});await workspace.scrollIntoViewIfNeeded();await workspace.hover();
  assert(await workspace.evaluate(el=>{
   const style=getComputedStyle(el),lum=c=>{const a=c.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return a[0]*.2126+a[1]*.7152+a[2]*.0722};
   const a=lum(style.color),b=lum(style.backgroundColor);return(Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5;
