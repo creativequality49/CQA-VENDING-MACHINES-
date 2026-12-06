@@ -1,12 +1,14 @@
+import MachineCabinet from "@/components/MachineCabinet";
 import Link from "next/link";
-import type { CSSProperties } from "react";
-import { notFound } from "next/navigation";
+import { cache, type CSSProperties } from "react";
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
 import { MarketplaceCheckoutButton } from "@/components/MarketplaceCheckoutButton";
 import { isCqaDigitalCheckoutAllowed, isCqaPhysicalCheckoutAllowed, isNewCqaCheckoutAllowed } from "@/lib/cqa-launch-gate";
 import { getCqaOfferCheckoutHold, physicalShippingConfig } from "@/lib/cqa-offer-readiness";
 import { DEMO_MACHINES, formatAud, getPublicSupabaseClient, type MarketplaceMachine } from "@/lib/cqa-marketplace";
 
-async function getLiveMachine(slug: string): Promise<MarketplaceMachine | null> {
+const getLiveMachine = cache(async (slug: string): Promise<MarketplaceMachine | null> => {
   try {
     const supabase = getPublicSupabaseClient();
     const { data, error } = await supabase
@@ -23,7 +25,7 @@ async function getLiveMachine(slug: string): Promise<MarketplaceMachine | null> 
   } catch {
     return null;
   }
-}
+});
 
 function themeClass(theme?: string | null) {
   if (theme === "purple") return "violet";
@@ -34,10 +36,28 @@ function themeClass(theme?: string | null) {
 
 type MarketplaceOfferWithActive = { active?: boolean };
 
-export default async function MachinePage({ params }: { params: Promise<{ slug: string }> }) {
+type MachinePageProps = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: MachinePageProps): Promise<Metadata> {
   const { slug } = await params;
   const live = await getLiveMachine(slug);
   const machine = live || DEMO_MACHINES.find((item) => item.slug === slug);
+  if (!machine) return { title: "Machine unavailable", robots: { index: false } };
+
+  const path = `/machine/${encodeURIComponent(machine.slug)}`;
+  return {
+    title: machine.business.name,
+    description: machine.business.description || machine.subtitle || undefined,
+    alternates: { canonical: path },
+    ...(live ? {} : { robots: { index: false, follow: true } }),
+  };
+}
+
+export default async function MachinePage({ params }: MachinePageProps) {
+  const { slug } = await params;
+  const live = await getLiveMachine(slug);
+  const machine = live || DEMO_MACHINES.find((item) => item.slug === slug);
+  if (!machine && slug === "store") redirect("/marketplace");
   if (!machine) notFound();
 
   const checkoutAllowed = isNewCqaCheckoutAllowed();
@@ -66,34 +86,11 @@ export default async function MachinePage({ params }: { params: Promise<{ slug: 
         </aside>
 
         <div className="machine-detail-main">
-          <header className="machine-detail-header">
-            <div>
-              <span className="eyebrow">{machine.business.category} · CQA BUSINESS MACHINE</span>
-              <h1>{machine.business.name}</h1>
-              <p>{machine.business.description || machine.subtitle}</p>
-            </div>
-            <div className="machine-detail-live">
-              <span><i /> {machine.demo ? "DEMO" : "PUBLISHED"}</span>
-              <small>{machine.business.location_text || "Australia"}</small>
-            </div>
-          </header>
-
-          <section
-            className={machine.hero_image_url ? "machine-detail-screen has-media" : "machine-detail-screen"}
-            style={machine.hero_image_url ? { backgroundImage: `linear-gradient(90deg,rgba(4,4,7,.93),rgba(4,4,7,.36)),url("${machine.hero_image_url}")` } : undefined}
-          >
-            <div>
-              <span>WELCOME TO</span>
-              <strong>{machine.title}</strong>
-              <small>{machine.business.verified ? "CQA VERIFIED MACHINE" : "CQA MARKETPLACE MACHINE"}</small>
-            </div>
-            <div className="machine-screen-stats">
-              <div><b>{machine.offers.length}</b><span>OFFERS</span></div>
-              <div><b>{machine.business.plan.toUpperCase()}</b><span>PLAN</span></div>
-              <div><b>{machine.assistant_enabled ? "ASK" : "—"}</b><span>BUSINESS HELP</span></div>
-            </div>
-          </section>
-
+          <MachineCabinet businessName={machine.business.name} title={machine.title} category={machine.business.category}
+            description={machine.business.description || machine.subtitle} location={machine.business.location_text}
+            logo={machine.business.logo_url} banner={machine.hero_image_url} customization={machine.customization}
+            status={machine.demo ? "Demo" : "Published"}>
+            <p>{machine.offers.length} active offers · {machine.business.plan.toUpperCase()}{machine.business.verified ? " · CQA verified" : ""}</p>
           {machine.demo ? (
             <div className="machine-demo-banner">DEMO MODE · No payment is taken for demonstration offers.</div>
           ) : null}
@@ -170,6 +167,7 @@ export default async function MachinePage({ params }: { params: Promise<{ slug: 
             <div><span>OWNER CONTROLLED</span><small>Private dashboard</small></div>
             <div><span>AI OPTIONAL</span><small>Approval-gated workers</small></div>
           </footer>
+          </MachineCabinet>
         </div>
       </section>
 

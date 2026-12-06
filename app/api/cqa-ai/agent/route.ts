@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireCqaOwner } from "@/lib/cqa-owner-auth";
+import { canUseCqaWorker } from "@/lib/cqa-worker-access";
 import { runCqaAgent } from "@/lib/cqa-ai-core";
 
 export const runtime = "nodejs";
@@ -24,7 +25,16 @@ const schema = z.object({
 export async function POST(req: Request) {
   try {
     const body = schema.parse(await req.json());
-    const { user } = await requireCqaOwner(req, body.businessId);
+    const { user, admin, business } = await requireCqaOwner(req, body.businessId);
+    const plan = await admin.from("cqa_plan_subscriptions").select("plan,status").eq("business_id", business.id).maybeSingle();
+    if (plan.error) throw new Error("Billing lookup failed");
+    const worker = ({ marketing: "marketing", product: "sales", support: "receptionist" } as Record<string, string | undefined>)[body.agentKey];
+    const subscription = worker ? await admin.from("cqa_worker_subscriptions").select("status")
+      .eq("business_id", business.id).eq("worker_id", worker).maybeSingle() : null;
+    if (subscription?.error) throw new Error("Worker lookup failed");
+    const allowed = worker ? canUseCqaWorker(plan.data?.plan, plan.data?.status, worker, subscription?.data?.status)
+      : ["pro", "elite"].includes(plan.data?.plan) && ["active", "trialing"].includes(plan.data?.status);
+    if (!allowed) return NextResponse.json({ error: "An eligible active subscription is required." }, { status: 403 });
 
     const result = await runCqaAgent({
       businessId: body.businessId,
@@ -51,7 +61,7 @@ export async function POST(req: Request) {
         ? Number((error as { status: number }).status)
         : 500;
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Unable to run CQA AI." },
+      { error: status === 500 ? "Unable to run CQA AI." : error instanceof Error ? error.message : "Request failed." },
       { status }
     );
   }

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import ts from 'typescript';
 import assert from 'node:assert/strict';
-const source = fs.readFileSync('app/onboarding/page.tsx', 'utf8');
+const source = fs.readFileSync('app/onboarding/OnboardingForm.tsx', 'utf8');
 const js = ts.transpileModule(source.replace(/^import .*;\r?\n/gm, ''), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
 const lib = fs.readFileSync('lib/cqa-marketplace.ts', 'utf8').replaceAll('\r', '');
 const plansJs = ts.transpileModule(lib.slice(lib.indexOf('export const CQA_PLANS'), lib.indexOf('export const CQA_WORKERS')), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
@@ -36,7 +36,7 @@ function harness(t = {}) {
                 throw Error('network'); return { data: { session: t.noSession ? null : { access_token: 'fake-token', user: { id: 'owner', email: 'owner@example.test' } } } }; } } }), plans, async (path, options) => { requests.push([path, options]); if (t.pending && path === '/api/onboarding') await t.pending; if (t.network && path === '/api/onboarding')
         throw Error('network'); if (t.billingFailure && path.includes('checkout'))
         throw Error('network'); return { ok: true, status: 200, json: async () => path === '/api/onboarding' ? { businessId: 'fixture-business', existing: !!t.existing } : path.includes('checkout') ? { url: 'https://checkout.stripe.test/session' } : path.startsWith('/api/owner/setup?') ? { setup: t.setup ?? null, business: { name: 'Real Studio', category: 'Professional Services', location_text: 'Adelaide', description: 'Real customer description' } } : { ok: true } }; }, { location: { assign: p => redirects.push(p) }, sessionStorage: {getItem:k=>storage.get(k)??null,removeItem:k=>storage.delete(k)}, localStorage:{getItem:k=>sharedStorage.get(k)??null,removeItem:k=>sharedStorage.delete(k)} }, Button, { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v), removeItem: k => storage.delete(k) }, { getItem: k => sharedStorage.get(k) ?? null, setItem: (k,v) => sharedStorage.set(k,v), removeItem: k => sharedStorage.delete(k) });
-    return { state, requests, redirects, refs, effects, storage, sharedStorage, render() { index = ri = 0; effects.length = 0; return fn(); }, async submit(mode = 'activate') { return find(this.render(), n => n.type === 'form').props.onSubmit({ preventDefault() { }, nativeEvent: { submitter: new Button(mode) } }); } };
+    return { state, requests, redirects, refs, effects, storage, sharedStorage, render() { index = ri = 0; effects.length = 0; return fn({ checkoutAllowed: !t.checkoutPaused }); }, async submit(mode = 'activate') { return find(this.render(), n => n.type === 'form').props.onSubmit({ preventDefault() { }, nativeEvent: { submitter: new Button(mode) } }); } };
 }
 for (const t of [{ name: 'existing different business without setup cannot be changed', existing: true, changedName: true }, { name: 'sample cannot become purchased workspace', sample: true }, { name: 'changed business name cannot charge old preview', existing: true, changedName: true, setup: { business_summary: 'Real customer description', primary_color: '#ff7bd3', answers: { catalogBrief: 'Consultation — AUD 30' } } }, { name: 'anonymous preview visible before login', anonymous: true }, { name: 'review required before payment', unreviewed: true }, { name: 'reviewed preview saves brief before Stripe' }, { name: 'free draft avoids Stripe', mode: 'draft' }, { name: 'existing different profile cannot be overwritten', existing: true, setup: { business_summary: 'Existing content', primary_color: '#123456', answers: { catalogBrief: 'Existing offer' } } }, { name: 'same preview safely retries checkout', existing: true, setup: { business_summary: 'Real customer description', primary_color: '#ff7bd3', answers: { catalogBrief: 'Consultation — AUD 30' } } }, { name: 'billing failure retains saved workspace', billingFailure: true }]) {
     const h = harness(t);
@@ -126,4 +126,14 @@ for(const expiry of [Date.now()-1, Date.now()+48*60*60*1000]){
 }
 {
  const h=harness();h.storage.set('cqa-onboarding-preview-v1','{broken');h.sharedStorage.set('cqa-onboarding-preview-v1',JSON.stringify({version:2,expiresAt:Date.now()+60000,name:'Fallback restored'}));h.render();h.effects[0]();assert.equal(h.state.name,'Fallback restored');console.log('PASS corrupted session draft still permits local fallback');
+}
+
+{
+    const h = harness({ checkoutPaused: true });
+    h.state.step = 3;
+    assert.equal(find(h.render(), n => n.props?.value === 'activate'), undefined);
+    await h.submit('activate');
+    assert.equal(h.requests.some(([url]) => url.includes('checkout')), false);
+    assert.deepEqual(h.redirects, ['/owner/dashboard']);
+    console.log('PASS launch hold exposes draft action only and prevents checkout from implicit submission');
 }

@@ -43,7 +43,7 @@ const response = await success.run();
 assert.equal(response.status, 303);
 assert.equal(response.headers.get('location'), 'http://localhost:3000/compliance?report=submitted');
 assert.equal(success.sent[0].from, 'Safety <safety@example.test>');
-assert.equal(success.sent[0].reply_to, 'reporter@example.test');
+assert.equal(success.sent[0].replyTo, 'reporter@example.test');
 assert.match(success.sent[0].text, /Synthetic report for regression testing/);
 const missing = harness(async () => { throw new Error('Must not send'); }, false);
 assert.equal((await missing.run()).status, 503);

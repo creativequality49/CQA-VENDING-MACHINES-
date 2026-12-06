@@ -17,10 +17,17 @@ try{
   assert.equal(await page.locator('html').getAttribute('data-theme'),'light',route+' defaultlight');
   assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)',route+' whitebody');
   const main=page.locator('main').first();
-  if(await main.count())assert.equal(await main.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)',route+' whitemain');
+  const mainSurface=await main.count() ? await main.evaluate(el=>({background:getComputedStyle(el).backgroundColor,branded:el.matches('.cqa-titanium, [data-theme-art]')})) : null;
+  const brandedArt=page.locator('main > [data-theme-art]').first();
+  const brandedBackground=await brandedArt.count() ? await brandedArt.evaluate(el=>getComputedStyle(el).backgroundColor) : null;
+  if(mainSurface) {
+   if(mainSurface.branded)assert.notEqual(mainSurface.background,'rgb(255, 255, 255)',route+' branded main stays dark');
+   else assert.equal(mainSurface.background,'rgb(255, 255, 255)',route+' whitemain');
+  }
   await page.getByRole('button',{name:'Switch to dark mode',exact:true}).click();
   assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(12, 14, 18)',route+' darkbody');
-  if(await main.count())assert.equal(await main.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(12, 14, 18)',route+' darkmain');
+  if(mainSurface)assert.equal(await main.evaluate(el=>getComputedStyle(el).backgroundColor),mainSurface.branded ? mainSurface.background : 'rgb(12, 14, 18)',route+' darkmain');
+  if(brandedBackground)assert.equal(await brandedArt.evaluate(el=>getComputedStyle(el).backgroundColor),brandedBackground,route+' retains branded art background');
   assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
   await page.reload({waitUntil:'networkidle'});assert.equal(await page.locator('html').getAttribute('data-theme'),'dark',route+' savedtheme');
   await page.getByRole('button',{name:'Switch to light mode',exact:true}).click();
@@ -38,6 +45,6 @@ try{
  assert.deepEqual(errors,[],'No page runtime errors');
  const blocked=await browser.newContext();await blocked.route('**/*',route=>['localhost','127.0.0.1'].includes(new URL(route.request().url()).hostname)?route.continue():route.abort());await blocked.addInitScript(()=>{Storage.prototype.getItem=()=>{throw Error('Storage blocked')};Storage.prototype.setItem=()=>{throw Error('Storage blocked')}});
  const bp=await blocked.newPage();await bp.goto(base.href,{waitUntil:'networkidle'});await bp.getByRole('button',{name:'Switch to dark mode',exact:true}).click();assert.equal(await bp.locator('html').getAttribute('data-theme'),'dark');await blocked.close();
- console.log(`PASS ${routes.length} public routes: white light backgrounds, dark backgrounds, saved preference, cross-tab sync, mobile 44px toggle, no overflow, storage-blocked fallback and no page errors. Provider workflows not exercised.`);
+ console.log(`PASS ${routes.length} public routes: theme-aware backgrounds and stable titanium art surfaces, saved preference, cross-tab sync, mobile 44px toggle, no overflow, storage-blocked fallback and no page errors. Provider workflows not exercised.`);
  await context.close();
 }finally{await browser.close();}

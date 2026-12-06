@@ -1,7 +1,7 @@
 /* Public collection and pricing only. Embedded storefront/draft previews retain their dark canvas. */
 .studio-page,.studio-pricing{--studio-aqua:#2855e8;--studio-pink:#2855e8;--studio-muted:#586477;color:#14213b;background:#fff}
 .studio-page :is(h1,h2,h3),.studio-pricing :is(h1,h2,h3){font-family:'CQA Syne',Arial,sans-serif;color:#14213b;letter-spacing:-.045em;text-shadow:none}
-.studio-page :is(.studio-lead,.studio-hero-pre),.studio-pricing p{color:#586477}
+.studio-page :is(.studio-lead,.studio-hero-pre),.studio-pricing p:not([data-theme-art] *){color:#586477}
 .studio-page :is(.studio-kicker,.studio-text-link),.studio-pricing .eyebrow{color:#2855e8}
 .studio-page :is(.studio-collection-hero,.studio-worker-hero){padding-block:96px 64px;gap:64px}
 .studio-page .studio-section{padding-block:88px}
@@ -48,5 +48,5 @@
 .studio-page :is(a,button,summary):focus-visible,.studio-pricing :is(a,button,summary):focus-visible{outline:3px solid #2855e8;outline-offset:5px}
 @media(max-width:760px){.studio-page :is(.studio-collection-hero,.studio-worker-hero){padding-block:48px 32px;gap:32px}.studio-page .studio-section{padding-block:56px}.studio-page .studio-collection-card{padding:22px;gap:28px}.studio-page .studio-final{padding:32px 24px}.studio-pricing .pricing-neon-hero{padding:24px!important;gap:28px!important}}
 /* Legacy neon rules use !important; keep their overrides within pricing. */
-.studio-pricing p,.studio-pricing .small { color:#586477!important; }
+.studio-pricing :is(p,.small):not([data-theme-art] *) { color:#586477!important; }
 .studio-pricing .eyebrow { color:#2855b8!important; }

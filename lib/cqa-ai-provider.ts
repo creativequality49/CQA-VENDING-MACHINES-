@@ -16,6 +16,7 @@ async function deploymentToken(env: Environment) {
 // Gateway tokens are never attached to a user-configurable URL.
 // Read the deployment token for each request, rather than caching it at module load.
 export async function getCqaChatProvider(env: Environment = process.env): Promise<ProviderConfig | null> {
+  if (env.CQA_DISABLE_AI_PROVIDERS === "true") return null;
   const directKey = env.CQA_CHAT_API_KEY || env.OPENAI_API_KEY;
   if (directKey) return { apiKey: directKey, apiUrl: env.CQA_CHAT_API_URL || "https://api.openai.com/v1/chat/completions", model: env.CQA_CHAT_MODEL || "gpt-4.1-mini" };
   const gatewayKey = env.AI_GATEWAY_API_KEY || await deploymentToken(env);
@@ -24,6 +25,7 @@ export async function getCqaChatProvider(env: Environment = process.env): Promis
 }
 
 export async function getCqaEmbeddingProvider(env: Environment = process.env): Promise<ProviderConfig | null> {
+  if (env.CQA_DISABLE_AI_PROVIDERS === "true") return null;
   const directKey = env.CQA_EMBEDDING_API_KEY || env.OPENAI_API_KEY || env.CQA_CHAT_API_KEY;
   if (directKey) return { apiKey: directKey, apiUrl: env.CQA_EMBEDDINGS_API_URL || "https://api.openai.com/v1/embeddings", model: env.CQA_EMBEDDING_MODEL || "text-embedding-3-small" };
   const gatewayKey = env.AI_GATEWAY_API_KEY || await deploymentToken(env);

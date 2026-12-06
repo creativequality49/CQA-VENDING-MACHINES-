@@ -1,0 +1,9 @@
+.store { padding: clamp(18px, 4vw, 60px); max-width: 1200px; margin: auto; }
+.store header { background: #141416; color: white; display: grid; grid-template-columns: 1fr 1fr; align-items: center; overflow: hidden; border-radius: 18px; }
+.store header div { padding: clamp(24px, 5vw, 64px); }
+.store header h1 { font-size: clamp(2.5rem, 5vw, 5rem); line-height: 1; margin: .3em 0; }
+.store header img { width: 100%; height: clamp(260px, 35vw, 500px); object-fit: cover; }
+.store a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }
+.store section { padding: 28px 0; } .store article { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
+.store article img { width: min(200px,100%); } .store nav { display: flex; flex-wrap: wrap; gap: 20px; }
+@media(max-width: 640px) { .store header { grid-template-columns: 1fr; } .store header img { height: 190px; } }

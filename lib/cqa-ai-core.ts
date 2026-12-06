@@ -103,6 +103,7 @@ export async function embedText(text: string) {
 
   const response = await fetch(apiUrl, {
     method: "POST",
+    signal: AbortSignal.timeout(30000),
     headers: {
       Authorization: "Bearer " + apiKey,
       "Content-Type": "application/json"
@@ -251,24 +252,19 @@ export async function runCqaAgent(input: {
   const apiUrl = provider?.apiUrl || "https://api.openai.com/v1/chat/completions";
   const model = provider?.model || "gpt-4.1-mini";
 
-  const { data: run, error: runError } = await admin
-    .from("cqa_ai_runs")
-    .insert({
-      business_id: business.id,
-      user_id: input.userId,
-      agent_key: input.agentKey,
-      model,
-      status: "running",
-      request_excerpt: input.task.slice(0, 1000),
-      metadata: input.metadata || {}
-    })
-    .select("id")
-    .single();
-  if (runError || !run?.id) throw new Error("AI run could not be recorded.");
+  if (!apiKey) throw Object.assign(new Error("CQA AI provider is unavailable."), { status: 503 });
+  const hourlyLimit = Number(process.env.CQA_AI_MAX_RUNS_PER_HOUR || 60);
+  if (!Number.isInteger(hourlyLimit) || hourlyLimit < 1 || hourlyLimit > 10000) {
+    throw Object.assign(new Error("AI usage limits are unavailable."), { status: 503 });
+  }
+  const { data: runId, error: runError } = await admin.rpc("cqa_admit_ai_run", {
+    p_business: business.id, p_user: input.userId, p_agent: input.agentKey, p_model: model,
+    p_excerpt: input.task.slice(0, 1000), p_metadata: input.metadata || {}, p_hourly_limit: hourlyLimit,
+  });
+  if (runError) throw Object.assign(new Error("AI task admission is unavailable."), { status: 503 });
+  if (!runId) throw Object.assign(new Error("Hourly AI task limit reached. Try again later."), { status: 429 });
 
   try {
-    if (!apiKey) throw new Error("CQA AI provider is not configured.");
-
     const [knowledge, memories] = await Promise.all([
       searchBusinessKnowledge(business.id, input.task, 8),
       loadMemories(business.id, input.userId)
@@ -315,6 +311,7 @@ export async function runCqaAgent(input: {
 
     const response = await fetch(apiUrl, {
       method: "POST",
+    signal: AbortSignal.timeout(30000),
       headers: {
         Authorization: "Bearer " + apiKey,
         "Content-Type": "application/json"
@@ -376,12 +373,12 @@ export async function runCqaAgent(input: {
           response_excerpt: parsed.answer.slice(0, 2000),
           completed_at: new Date().toISOString()
         })
-        .eq("id", run.id).select("id").single();
+        .eq("id", runId).select("id").single();
       if (completionError || !completedRun?.id) throw new Error("AI run result could not be recorded.");
     }
 
     return {
-      runId: run.id,
+      runId: runId,
       agentKey: input.agentKey,
       text: parsed.answer,
       approvalRequired: parsed.approvalRequired,
@@ -404,7 +401,7 @@ export async function runCqaAgent(input: {
           latency_ms: Date.now() - startedAt,
           completed_at: new Date().toISOString()
         })
-        .eq("id", run.id).select("id").single();
+        .eq("id", runId).select("id").single();
       if (failureError || !failedRun?.id) throw new Error("AI execution failed and its failure could not be recorded.");
     }
     throw error;

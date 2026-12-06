@@ -16,7 +16,7 @@ const nextConfig = {
       {
         source: "/",
         has: [{ type: "host", value: "creativeq.online" }],
-        destination: "/machine/store",
+        destination: "/marketplace",
         permanent: false,
       },
     ];
