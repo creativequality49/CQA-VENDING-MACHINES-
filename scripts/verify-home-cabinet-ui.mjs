@@ -74,7 +74,7 @@ try {
       assert.equal(await page.getByRole('link', { name: /Already use the Customer Vault/ }).getAttribute('href'), '/vault');
       assert.equal(await page.getByRole('heading', { name: /Manage your workspace/ }).count(), 0, 'Public chooser contains no owner data');
       assert.equal(await page.locator('.mobile-dock, .cqa-announcement').count(), 0, 'No duplicate dock or promotional menu strip');
-      const menuButton = page.getByRole('button', { name: 'Open navigation menu' });
+      const menuButton = page.locator('summary[aria-label="Open navigation menu"]');
       if (width <= 980) {
         await menuButton.click();
         assert.equal(await page.locator('.cqa-desktop-links').isVisible(), false);

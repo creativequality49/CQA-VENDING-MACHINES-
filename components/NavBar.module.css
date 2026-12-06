@@ -2,3 +2,16 @@
 @media (min-width: 981px) {
   .mobileMenu { display: none; }
 }
+
+/* Keep the disclosure readable over both light and dark page content. */
+.mobileMenu :global(.cqa-menu-panel) {
+  background: #15121d !important;
+  border-color: #765569 !important;
+}
+.mobileMenu :global(.cqa-menu-panel) > a:not(:global(.button)) {
+  color: #fff3fc !important;
+  -webkit-text-fill-color: currentColor;
+}
+.mobileMenu :global(.cqa-menu-panel) > a:not(:global(.button)):is(:hover, :focus-visible) {
+  background: #43273c !important;
+}
