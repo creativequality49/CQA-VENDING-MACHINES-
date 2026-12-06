@@ -63,9 +63,8 @@ try {
         assert.equal(await panel.getByRole('link').getAttribute('href'), href);
         await panel.getByRole('button', { name: 'Close compartment' }).click();
       }
-      await cabinet.getByText('Browse destination links', { exact: true }).click();
-      assert.equal(await cabinet.getByRole('link', { name: 'Support' }).getAttribute('href'), '/contact?service=support');
-      await cabinet.getByText('Browse destination links', { exact: true }).click();
+      assert.equal(await cabinet.getByText('Browse destination links', { exact: true }).count(), 0);
+      assert.equal(await page.locator('footer').getByRole('link', { name: 'Contact & support' }).getAttribute('href'), '/contact?service=support');
       await keys.getByRole('button', { name: 'My Dashboard', exact: true }).click();
       await cabinet.getByRole('link', { name: 'Choose your dashboard' }).click();
       await page.waitForURL('**/workspace');
@@ -74,13 +73,19 @@ try {
       assert.equal(await page.getByRole('link', { name: 'Open My Orders & Downloads' }).getAttribute('href'), '/account');
       assert.equal(await page.getByRole('link', { name: /Already use the Customer Vault/ }).getAttribute('href'), '/vault');
       assert.equal(await page.getByRole('heading', { name: /Manage your workspace/ }).count(), 0, 'Public chooser contains no owner data');
-      for (const selector of ['.cqa-desktop-links', '.cqa-menu-panel', '.mobile-dock']) {
-        const hrefs = await page.locator(selector + ' a').evaluateAll(links => links.map(link => link.getAttribute('href')));
-        assert.deepEqual(hrefs, ['/', '/marketplace', '/pricing', '/workspace'], selector + ' has Home and three public tabs');
+      assert.equal(await page.locator('.mobile-dock, .cqa-announcement').count(), 0, 'No duplicate dock or promotional menu strip');
+      const menuButton = page.getByRole('button', { name: 'Open navigation menu' });
+      if (width <= 980) {
+        await menuButton.click();
+        assert.equal(await page.locator('.cqa-desktop-links').isVisible(), false);
+      } else {
+        assert.equal(await menuButton.isVisible(), false, 'No duplicate desktop menu');
       }
+      const nav = page.getByRole('navigation', { name: 'Primary navigation' });
+      assert.equal(await nav.count(), 1);
+      assert.deepEqual(await nav.locator('a').evaluateAll(links => links.map(link => link.getAttribute('href'))), ['/', '/marketplace', '/pricing', '/workspace']);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
-      const navSelector = width <= 760 ? '.mobile-dock' : '.cqa-desktop-links';
-      await page.locator(navSelector).getByRole('link', { name: 'Home', exact: true }).click();
+      await nav.getByRole('link', { name: 'Home', exact: true }).click();
       await page.waitForURL(base.href);
       await cabinet.getByRole('button', { name: 'Build My Machine', exact: true }).waitFor();
       await cabinet.getByRole('link', { name: 'Explore the CQA Activewear preview' }).click();

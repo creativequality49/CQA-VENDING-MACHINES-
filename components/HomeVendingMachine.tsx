@@ -99,16 +99,12 @@ export default function HomeVendingMachine() {
         </div>
         <div className={styles.lower}>
           <a className={styles.dispenser} href="#machine-build-demo">Try the machine demo <span aria-hidden="true">↓</span></a>
-          <details>
-            <summary>Browse destination links</summary>
-            <nav aria-label="CQA destinations">
-              <ul>
-                {CQA_PRIMARY_NAV.map((item) => <li key={item.href}><Link href={item.href}>{item.label}</Link></li>)}
-                <li><Link href={destinations[0].href}>Build My Machine</Link></li>
-                <li><Link href="/contact?service=support">Support</Link></li>
-              </ul>
+          <noscript>
+            <nav aria-label="CQA destinations" className={styles.fallbackNav}>
+              {CQA_PRIMARY_NAV.map((item) => <Link key={item.href} href={item.href}>{item.label}</Link>)}
+              <Link href={destinations[0].href}>Build My Machine</Link>
             </nav>
-          </details>
+          </noscript>
         </div>
       </div>
     </section>

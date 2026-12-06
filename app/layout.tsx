@@ -15,6 +15,8 @@ import "./public-catalog-theme.css";
 import "./color-theme.css";
 import "./titanium-surfaces.css";
 import { NavBar } from "@/components/NavBar";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { isNewCqaCheckoutAllowed } from "@/lib/cqa-launch-gate";
 
 // Keep the public fallback aligned with the domain attached to the production
 // Vercel project. Vercel still overrides this with NEXT_PUBLIC_SITE_URL when set.
@@ -64,7 +66,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <NavBar />
         {children}
-        <footer className="studio-footer"><div><Link href="/" className="studio-footer-brand">CQA<span style={{color:"#ff58a7"}}> / </span>AUSTRALIA</Link><p>Branded digital storefronts and AI draft workers for your next stage of business.</p><p>Creative Quality Australia<br/>ABN 50 752 160 542</p></div><div><strong>EXPLORE</strong><Link href="/">Home</Link><Link href="/marketplace">Marketplace</Link><Link href="/pricing">Pricing</Link><Link href="/workspace">My Dashboard</Link></div><div><strong>HERE TO HELP</strong><Link href="/contact?service=support">Contact & support</Link><Link href="/terms">Terms of service</Link><Link href="/privacy">Privacy policy</Link><Link href="/refund-policy">Refund policy</Link></div></footer>
+        <footer className="studio-footer"><div><Link href="/" className="studio-footer-brand">CQA<span style={{color:"#ff58a7"}}> / </span>AUSTRALIA</Link><p>Branded digital storefronts and AI draft workers for your next stage of business.</p><p>Creative Quality Australia<br/>ABN 50 752 160 542</p></div><div><strong>EXPLORE</strong><Link href="/">Home</Link><Link href="/marketplace">Marketplace</Link><Link href="/pricing">Pricing</Link><Link href="/workspace">My Dashboard</Link></div><div><strong>HERE TO HELP</strong><Link href="/contact?service=support">Contact & support</Link><Link href="/terms">Terms of service</Link><Link href="/privacy">Privacy policy</Link><Link href="/refund-policy">Refund policy</Link>{!isNewCqaCheckoutAllowed() && <Link href="/founding-customers">Register founding-customer interest</Link>}<ThemeToggle /></div></footer>
         <Analytics />
       </body>
     </html>
