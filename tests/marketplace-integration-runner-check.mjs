@@ -22,6 +22,11 @@ const config = configuration(env).config;
 const url = `https://${config.account}.r2.cloudflarestorage.com/${config.bucket}/marketplace/${config.business}/${config.offer}/00000000-0000-4000-8000-000000000004.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261102T000000Z&X-Amz-Expires=600&X-Amz-Signature=${"c".repeat(64)}`;
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "private, no-store" } });
 
+const healthyPreview = { environment: "preview", previewIsolation: {
+  serverDatabaseMatches: true, browserDatabaseMatches: true, acknowledgementMatches: true,
+  stripeKeyMode: "test", stripeAccountCheck: "matched", stripeTestAccountMatches: true,
+  r2Configured: true, r2PublicUrlAbsent: true,
+} };
 function fixtureFetch(variant = {}) {
   const calls = [];
   const fn = async (input, options = {}) => {
@@ -36,6 +41,11 @@ function fixtureFetch(variant = {}) {
       return json({ id: ids[index], email: "controlled@example.invalid", email_confirmed_at: "2026-11-01T00:00:00Z" });
     }
     if (target.hostname.endsWith(".vercel.app")) {
+      if (target.pathname === "/api/health") {
+        assert.equal(headers.has("authorization"), false, "No fixture credentials before isolation");
+        return variant.healthInvalidJson ? new Response("secret health response") :
+          json(variant.health || healthyPreview, variant.healthStatus || 200);
+      }
       const index = config.tokens.indexOf(headers.get("authorization")?.replace(/^Bearer /, ""));
       if (target.pathname === "/api/owner/marketplace-asset") return json({ offers: [{ id: config.offer, hasFile: true }] });
       if (target.pathname === "/api/marketplace/library") {
@@ -99,17 +109,51 @@ if (process.platform === "win32") {
   console.log("NOT TESTED POSIX provider-driver, file-permission and same-URL expiry cases on Windows: secure runner is explicitly unsupported; run these retained tests in Ubuntu CI.");
 }
 if (process.platform !== "win32") {
+await test("hosted environment and sandbox bindings must be confirmed before any fixture credential is sent", async () => {
+  const withIsolation = changes => ({ ...healthyPreview, previewIsolation: { ...healthyPreview.previewIsolation, ...changes } });
+  const samples = [
+    [{ healthInvalidJson: true }, "preview-health-unavailable"],
+    [{ healthStatus: 401 }, "preview-health-unavailable"],
+    [{ health: { ...healthyPreview, environment: "production" } }, "preview-environment-unconfirmed"],
+    [{ health: { environment: "preview" } }, "preview-test-database-unconfirmed"],
+    [{ health: withIsolation({ acknowledgementMatches: false }), healthStatus: 503 }, "preview-test-database-unconfirmed"],
+    [{ health: withIsolation({ browserDatabaseMatches: false }) }, "preview-test-database-unconfirmed"],
+    [{ health: withIsolation({ stripeKeyMode: "live" }) }, "preview-stripe-sandbox-unconfirmed"],
+    [{ health: withIsolation({ stripeAccountCheck: "error" }) }, "preview-stripe-sandbox-unconfirmed"],
+    [{ health: withIsolation({ r2Configured: false }) }, "preview-private-storage-binding-unconfirmed"],
+    [{ health: withIsolation({ r2PublicUrlAbsent: false }) }, "preview-private-storage-binding-unconfirmed"],
+  ];
+  for (const [variant, code] of samples) {
+    const fake = fixtureFetch(variant);
+    const report = await verifyReadOnly(config, { fetchImpl: fake.fn, now: () => now });
+    assert.equal(report.status, "blocked");
+    assert.equal(report.checks.at(-1).code, code);
+    assert(!JSON.stringify(report).includes("secret health response"));
+    assert.deepEqual(fake.calls, [{ pathname: "/api/health", authorised: false, redirect: "error" }]);
+  }
+});
+await test("an unrelated 503 need not block a read-only fixture probe if isolation is confirmed", async () => {
+  const fake = fixtureFetch({ healthStatus: 503, authError: true });
+  const report = await verifyReadOnly(config, { fetchImpl: fake.fn, now: () => now });
+  assert.equal(report.checks[0].id, "confirm-hosted-preview-isolation");
+  assert.equal(report.checks[0].result, "passed");
+  assert.equal(report.status, "blocked");
+  assert.equal(report.releaseStatus, "NOT_READY");
+  assert(fake.calls.some(call => call.pathname === "/auth/v1/user"));
+});
 await test("live fixture identity rather than token-string inequality enforces separate accounts", async () => {
   const fake = fixtureFetch({ sameIdentity: true });
   const report = await verifyReadOnly(config, { fetchImpl: fake.fn, now: () => now });
   assert.equal(report.status, "blocked"); assert.equal(report.checks.at(-1).code, "fixture-identities-must-be-distinct");
-  assert(fake.calls.every(call => call.pathname === "/auth/v1/user"));
+  assert.equal(fake.calls[0].pathname, "/api/health");
+  assert(fake.calls.slice(1).every(call => call.pathname === "/auth/v1/user"));
 });
 await test("provider auth failure does not leak error payloads or continue application probes", async () => {
   const fake = fixtureFetch({ authError: true });
   const report = await verifyReadOnly(config, { fetchImpl: fake.fn, now: () => now });
   assert.equal(report.status, "blocked"); assert(!JSON.stringify(report).includes("token-secret"));
-  assert(fake.calls.every(call => call.pathname === "/auth/v1/user"));
+  assert.equal(fake.calls[0].pathname, "/api/health");
+  assert(fake.calls.slice(1).every(call => call.pathname === "/auth/v1/user"));
 });
 await test("genuine-probe driver checks fixture digest, distinct-account denial and keeps expiry pending", async () => {
   const fake = fixtureFetch(); const report = await verifyReadOnly(config, { fetchImpl: fake.fn, now: () => now });
