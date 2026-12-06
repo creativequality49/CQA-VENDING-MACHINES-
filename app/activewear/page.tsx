@@ -38,7 +38,7 @@ export default function Activewear() {
     if (first) selectProduct(first);
   }
 
-  return <main className={styles.kiosk} data-theme-art>
+  return <main><div className={styles.kiosk} data-theme-art>
     <header className={styles.header}>
       <strong>CQA <span>ACTIVEWEAR</span> &amp; LIFESTYLE</strong><small>Collection preview · AUD</small>
     </header>
@@ -87,5 +87,5 @@ export default function Activewear() {
       </section>
     </div>
     <footer className={styles.footer}>Planned fulfilment: Printful · Order → Print → Dispatch → Track. Supplier connection pending.</footer>
-  </main>;
+  </div></main>;
 }
