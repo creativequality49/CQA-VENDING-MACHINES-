@@ -35,6 +35,9 @@ export default function HomePage() {
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d={path}/></svg>
             <strong>{title}</strong><span>{description}</span><span className={styles.arrow} aria-hidden="true">↗</span>
           </Link>)}
+          <Link className={styles.collectionLink} href="/activewear">
+            <strong>CQA Activewear</strong><span>Preview the collection <span aria-hidden="true">↗</span></span>
+          </Link>
         </nav>
         <footer className={styles.terminal}><span>FREE DESIGN PREVIEW · NO PAYMENT TO EXPLORE</span><Link href="/pricing">Compare plans ↗</Link></footer>
       </div>
