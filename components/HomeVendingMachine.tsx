@@ -74,11 +74,11 @@ export default function HomeVendingMachine() {
               <div className={styles.intro}>
                 <span className={styles.eyebrow}>CQA DIGITAL VENDING</span>
                 <h1 id="home-machine-title">On <em>demand.</em></h1>
-                <p>Creator tools, branded storefronts and digital products. Pick a shelf or build a machine of your own.</p>
+                <p>Explore digital products and creator tools, or build your own branded storefront.</p>
                 <button className={styles.buildButton} type="button" aria-controls={compartmentId}
                   aria-expanded={active === destinations[0]} onClick={event => open(destinations[0],event.currentTarget)}>Build My Machine</button>
               </div>
-              <div className={styles.readout}><span>CQA / 01</span><strong>Pick a shelf.</strong><p>Explore the machine and try the builder before you buy.</p><a href="#machine-build-demo">How it works <span aria-hidden="true">→</span></a></div>
+              <div className={styles.readout}><span>CQA / 01</span><strong>Machine preview</strong><a href="#machine-build-demo">How it works <span aria-hidden="true">→</span></a></div>
             </div>
 
             <div className={styles.glass}>
@@ -89,9 +89,8 @@ export default function HomeVendingMachine() {
                   <div className={styles.tray}>
                     {shelf.items.map(({ name, href, icon }) => (
                       <Link className={styles.tile} href={href} key={name}>
-                        <span>{name}</span>
                         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d={icon}/></svg>
-                        <i aria-hidden="true"/>
+                        <span>{name}</span>
                       </Link>
                     ))}
                   </div>
