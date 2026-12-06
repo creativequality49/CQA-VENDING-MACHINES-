@@ -1,5 +1,5 @@
 import { Stripe } from 'stripe';
-import { supabase } from '../supabase/client';
+import { getWebhookDatabase } from '../supabase/client';
 import { executePurchaseAutomations, AutomationContext } from '../automation-engine';
 
 /**
@@ -32,12 +32,12 @@ export async function handleCheckoutSessionCompleted(
   }
 
   // Get or create user from email
-  const { data: users } = await supabase.auth.admin.listUsers();
+  const { data: users } = await getWebhookDatabase().auth.admin.listUsers();
   let userId = users?.users.find((u) => u.email === customerEmail)?.id;
 
   if (!userId) {
     // Create new user from checkout
-    const { data: newUser } = await supabase.auth.admin.createUser({
+    const { data: newUser } = await getWebhookDatabase().auth.admin.createUser({
       email: customerEmail,
       email_confirm: true,
       user_metadata: {
@@ -96,7 +96,7 @@ export async function handleSubscriptionCreated(
 ): Promise<void> {
   console.log('Processing customer.subscription.created:', subscription.id);
 
-  const { data: profile } = await supabase
+  const { data: profile } = await getWebhookDatabase()
     .from('user_profiles')
     .select('user_id')
     .eq('stripe_customer_id', subscription.customer)
@@ -154,7 +154,7 @@ export async function handleSubscriptionUpdated(
     return;
   }
 
-  const { data: profile } = await supabase
+  const { data: profile } = await getWebhookDatabase()
     .from('user_profiles')
     .select('user_id')
     .eq('stripe_customer_id', subscription.customer)
@@ -201,7 +201,7 @@ export async function handleSubscriptionDeleted(
 ): Promise<void> {
   console.log('Processing customer.subscription.deleted:', subscription.id);
 
-  const { data: profile } = await supabase
+  const { data: profile } = await getWebhookDatabase()
     .from('user_profiles')
     .select('user_id')
     .eq('stripe_customer_id', subscription.customer)
@@ -210,14 +210,14 @@ export async function handleSubscriptionDeleted(
   if (!profile) return;
 
   // Revoke entitlements
-  await supabase
+  await getWebhookDatabase()
     .from('user_entitlements')
     .update({ revoked_at: new Date().toISOString() })
     .eq('user_id', profile.user_id)
     .is('revoked_at', null);
 
   // Update vault access
-  await supabase
+  await getWebhookDatabase()
     .from('user_profiles')
     .update({ vault_access_level: 'none' })
     .eq('user_id', profile.user_id);
@@ -239,7 +239,7 @@ export async function handleSubscriptionDeleted(
  * Record webhook event processing for audit/deduplication
  */
 async function recordWebhookEvent(event: WebhookEventRecord): Promise<void> {
-  const { error } = await supabase.from('webhook_events').insert([event]);
+  const { error } = await getWebhookDatabase().from('webhook_events').insert([event]);
 
   if (error) {
     console.error('Failed to record webhook event:', error);

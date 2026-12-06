@@ -1,4 +1,4 @@
-import { supabase } from './supabase/client';
+import { getWebhookDatabase } from './supabase/client';
 import { stripe } from './stripe/server';
 
 /**
@@ -92,10 +92,10 @@ export async function executePurchaseAutomations(
  * Grant vault product entitlement to user
  */
 async function grantProductEntitlement(context: AutomationContext): Promise<void> {
-  const { data: user } = await supabase.auth.admin.getUserById(context.userId);
+  const { data: user } = await getWebhookDatabase().auth.admin.getUserById(context.userId);
   if (!user) throw new Error(`User ${context.userId} not found`);
 
-  const { error } = await supabase.from('user_entitlements').insert([
+  const { error } = await getWebhookDatabase().from('user_entitlements').insert([
     {
       user_id: context.userId,
       product_id: context.productId,
@@ -115,7 +115,7 @@ async function grantProductEntitlement(context: AutomationContext): Promise<void
  * Unlock vault access for the user
  */
 async function unlockVaultAccess(context: AutomationContext): Promise<void> {
-  const { error } = await supabase
+  const { error } = await getWebhookDatabase()
     .from('user_profiles')
     .update({
       vault_unlocked_at: new Date().toISOString(),
@@ -141,7 +141,7 @@ async function sendPurchaseConfirmation(context: AutomationContext): Promise<voi
 async function updateCustomerMetadata(context: AutomationContext): Promise<void> {
   if (!context.stripeCustomerId) return;
 
-  const { data: userData } = await supabase
+  const { data: userData } = await getWebhookDatabase()
     .from('user_profiles')
     .select('*')
     .eq('user_id', context.userId)
@@ -165,7 +165,7 @@ async function logAutomationEvent(
   context: AutomationContext,
   automations: string[]
 ): Promise<void> {
-  const { error } = await supabase.from('automation_logs').insert([
+  const { error } = await getWebhookDatabase().from('automation_logs').insert([
     {
       user_id: context.userId,
       event_type: context.eventType,

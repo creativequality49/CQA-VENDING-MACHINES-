@@ -7,7 +7,7 @@ import {
   handleSubscriptionUpdated,
   handleSubscriptionDeleted,
 } from '@/lib/stripe/webhook-handlers';
-import { supabase } from '@/lib/supabase/client';
+import { getWebhookDatabase } from '@/lib/supabase/client';
 
 /**
  * POST /api/stripe/webhook-handlers
@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Check if we've already processed this event (deduplication)
-  const { data: existingEvent } = await supabase
+  const { data: existingEvent } = await getWebhookDatabase()
     .from('webhook_events')
     .select('id')
     .eq('event_id', event.id)
@@ -93,7 +93,7 @@ export async function POST(request: NextRequest) {
     console.error(`Error processing ${event.type} webhook:`, err);
 
     // Log failed event for retry
-    await supabase.from('webhook_events').insert([
+    await getWebhookDatabase().from('webhook_events').insert([
       {
         event_id: event.id,
         event_type: event.type,
