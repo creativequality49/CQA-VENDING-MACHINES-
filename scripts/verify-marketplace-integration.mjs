@@ -146,6 +146,22 @@ export async function verifyReadOnly(config, { fetchImpl = fetch, now = () => Da
   try {
     phase = "secure-expiry-state-platform";
     assertSecureExpiryStatePlatform();
+    phase = "confirm-hosted-preview-isolation";
+    const healthResponse = await request(`${config.base}/api/health`, { method: "GET", cache: "no-store" });
+    assert([200, 503].includes(healthResponse.status), "preview-health-unavailable", "blocked");
+    let health;
+    try { health = await json(healthResponse); }
+    catch { throw new ProbeError("preview-health-unavailable", "blocked"); }
+    assert(health?.environment === "preview", "preview-environment-unconfirmed", "blocked");
+    const isolation = health.previewIsolation;
+    assert(isolation?.serverDatabaseMatches === true && isolation?.browserDatabaseMatches === true &&
+      isolation?.acknowledgementMatches === true, "preview-test-database-unconfirmed", "blocked");
+    assert(isolation.stripeKeyMode === "test" && isolation.stripeAccountCheck === "matched" &&
+      isolation.stripeTestAccountMatches === true, "preview-stripe-sandbox-unconfirmed", "blocked");
+    assert(isolation.r2Configured === true && isolation.r2PublicUrlAbsent === true,
+      "preview-private-storage-binding-unconfirmed", "blocked");
+    report.checks.push({ id: phase, result: "passed", scope: "Unauthenticated configuration diagnostics only; independent deployment and bucket verification are still required" });
+
     phase = "authenticate-fixtures";
     const client = createClient(config.supabase, config.publicKey, {
       auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },

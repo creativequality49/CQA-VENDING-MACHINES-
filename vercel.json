@@ -1,4 +1,5 @@
 {
+  "git": { "deploymentEnabled": { "qa/preview-isolation-preflight": false } },
   "crons": [
     {
       "path": "/api/cron/automations",
