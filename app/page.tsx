@@ -35,6 +35,9 @@ export default function HomePage() {
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d={path}/></svg>
             <strong>{title}</strong><span>{description}</span><span className={styles.arrow} aria-hidden="true">↗</span>
           </Link>)}
+          <Link className={styles.collectionLink} href="/activewear">
+            <strong>CQA Activewear</strong><span>Preview the collection <span aria-hidden="true">↗</span></span>
+          </Link>
         </nav>
         <footer className={styles.terminal}><span>FREE DESIGN PREVIEW · NO PAYMENT TO EXPLORE</span><Link href="/pricing">Compare plans ↗</Link></footer>
       </div>
@@ -50,7 +53,7 @@ export default function HomePage() {
       <p className="studio-micro">Sample businesses and layouts shown. Digital checkout and customer launch remain subject to verification.</p>
     </section>
 
-    <section className="studio-dark-band"><div className="studio-wrap studio-section"><div className="studio-section-head"><div><span className="studio-kicker">FROM FIRST IDEA TO YOUR FIRST PREVIEW</span><h2>Build with intention.<br/><em>See it take shape.</em></h2></div><Link href="/onboarding" className="studio-text-link">Start your free preview →</Link></div><div className="studio-steps">{steps.map(([number,title,description])=><article key={number}><span>{number}</span><h3>{title}</h3><p>{description}</p></article>)}</div><MachineBuildDemo/></div></section>
+    <section className="studio-dark-band"><div className="studio-wrap studio-section"><div className="studio-section-head"><div><span className="studio-kicker">FROM FIRST IDEA TO YOUR FIRST PREVIEW</span><h2>Build with intention.<br/><em>See it take shape.</em></h2></div><div className="studio-actions"><Link href="#machine-build-demo" className="studio-text-link">Watch the machine walkthrough →</Link><Link href="/onboarding" className="studio-text-link">Start your free preview →</Link></div></div><div className="studio-steps">{steps.map(([number,title,description])=><article key={number}><span>{number}</span><h3>{title}</h3><p>{description}</p></article>)}</div><MachineBuildDemo/></div></section>
 
     <section className="studio-section studio-wrap"><div className="studio-section-head"><div><span className="studio-kicker">A LITTLE MORE HEADSPACE</span><h2>Your business knowledge.<br/><em>Three focused workers.</em></h2></div><p>Prepare replies, follow-ups and marketing copy. You review the drafts and decide what happens next.</p></div><WorkerShowcase compact/><div className="studio-actions"><Link href="/workers" className="studio-button-secondary">Meet your draft workers →</Link></div></section>
 

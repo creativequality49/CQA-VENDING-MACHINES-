@@ -3,12 +3,15 @@
 import { FormEvent, Suspense, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { previewEnquiryMessage } from "@/lib/cqa-activewear-preview";
 
 function ContactForm() {
   const search = useSearchParams();
   const service = search.get("service") || "general";
-  const price = search.get("price") || "";
-  const product = search.get("product") || "";
+  const activewear = service === "activewear";
+  const previewMessage = previewEnquiryMessage(search);
+  const price = activewear ? "" : search.get("price") || "";
+  const product = activewear ? "" : search.get("product") || "";
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
 
@@ -50,28 +53,28 @@ function ContactForm() {
       <section className="glass-card" style={{ padding: "1.5rem", maxWidth: 760, margin: "0 auto" }}>
         <span className="eyebrow">ENQUIRY RECEIVED</span>
         <h1>Your CQA request is saved.</h1>
-        <p className="small">Your request has been recorded for CQA to review. You can continue exploring machine options in the meantime.</p>
+        <p className="small">Your request has been recorded for CQA to review.</p>
         <div style={{ display: "flex", gap: ".75rem", flexWrap: "wrap" }}>
-          <Link href="/machines" className="button primary">View CQA Solutions</Link>
-          <Link href="/pricing" className="button ghost">Compare Plans</Link>
+          {activewear ? <Link href="/activewear" className="button primary">Return to the collection</Link> : <Link href="/machines" className="button primary">View CQA Solutions</Link>}
+          {!activewear && <Link href="/pricing" className="button ghost">Compare Plans</Link>}
         </div>
       </section>
     );
   }
 
   const isSupport = service === "support";
-  const label = isSupport ? "Customer Support" : service === "premium-setup" ? "Premium Setup & Automations" : service === "ai-readiness-audit" ? "AI Readiness Audit" : service.replaceAll("-", " ");
+  const label = activewear ? "CQA Activewear" : isSupport ? "Customer Support" : service === "premium-setup" ? "Premium Setup & Automations" : service === "ai-readiness-audit" ? "AI Readiness Audit" : service.replaceAll("-", " ");
   return (
     <div className="grid grid-2" style={{ alignItems: "start" }}>
       <section>
-        <span className="eyebrow">CQA SALES & IMPLEMENTATION</span>
-        <h1>{isSupport ? "How can CQA help you?" : implementation ? "Send your automation implementation brief." : "Get expert help building your automation."}</h1>
+        <span className="eyebrow">{activewear ? "COLLECTION PREVIEW" : "CQA SALES & IMPLEMENTATION"}</span>
+        <h1>{activewear ? "Enquire about CQA Activewear" : isSupport ? "How can CQA help you?" : implementation ? "Send your automation implementation brief." : "Get expert help building your automation."}</h1>
         <p className="small" style={{ maxWidth: 650 }}>
-          {isSupport ? "Send a support request about your account, machine or subscription. Include your machine name if applicable. Your request is recorded for follow-up." : "Request done-for-you machine setup, custom automations, AI workers or an AI-readiness audit. Your enquiry is stored in the CQA sales pipeline. Want to build your own machine? Use the free preview instead."}
+          {activewear ? "Ask about your preferred item, fit, delivery or launch availability. Sending an enquiry places no order." : isSupport ? "Send a support request about your account, machine or subscription. Include your machine name if applicable. Your request is recorded for follow-up." : "Request done-for-you machine setup, custom automations, AI workers or an AI-readiness audit. Your enquiry is stored in the CQA sales pipeline. Want to build your own machine? Use the free preview instead."}
         </p>
         {implementation ? <p className="small">Include the package or worker name, receipt reference, workflow and tools you use. Do not send passwords, API keys or payment-card details.</p> : null}
-        <div style={{ display: "flex", flexWrap: "wrap", gap: ".75rem", marginTop: "1rem" }}><Link href="/pricing" className="button primary">Build My Machine</Link><Link href="/onboarding" className="button ghost">Try Free Preview</Link></div>
-        {!isSupport ? <div className="revenue-stack" style={{ marginTop: "1.25rem" }}>
+        {activewear ? <Link href="/activewear" className="button ghost">Return to the collection</Link> : <div style={{ display: "flex", flexWrap: "wrap", gap: ".75rem", marginTop: "1rem" }}><Link href="/pricing" className="button primary">Build My Machine</Link><Link href="/onboarding" className="button ghost">Try Free Preview</Link></div>}
+        {!isSupport && !activewear ? <div className="revenue-stack" style={{ marginTop: "1.25rem" }}>
           <div><span>01</span><strong>Describe the bottleneck</strong><small>What is manual, slow or costing revenue?</small></div>
           <div><span>02</span><strong>CQA maps the system</strong><small>Machine, automation, worker or custom implementation.</small></div>
           <div><span>03</span><strong>Build and launch</strong><small>Connect payments, customer flow and operational automation.</small></div>
@@ -87,7 +90,7 @@ function ContactForm() {
           <input name="phone" placeholder="Phone (optional)" aria-label="Phone (optional)" autoComplete="tel" />
           <input name="businessName" placeholder="Business name (optional)" aria-label="Business name (optional)" autoComplete="organization" />
         </div>
-        <textarea name="message" required rows={7} aria-label={implementation ? "Implementation brief" : isSupport ? "Support request" : "Project requirements"} placeholder={implementation ? "Package or worker purchased:\nReceipt reference:\nDesired business outcome:\nCurrent workflow:\nTools to connect:" : isSupport ? "Describe your issue and the machine or account affected. Do not include passwords or payment card details." : "What would you like CQA to build or automate?"} />
+        <textarea key={previewMessage} name="message" defaultValue={previewMessage} required rows={7} maxLength={3000} aria-label={activewear ? "Product enquiry" : implementation ? "Implementation brief" : isSupport ? "Support request" : "Project requirements"} placeholder={activewear ? "Which item would you like to ask about?" : implementation ? "Package or worker purchased:\nReceipt reference:\nDesired business outcome:\nCurrent workflow:\nTools to connect:" : isSupport ? "Describe your issue and the machine or account affected. Do not include passwords or payment card details." : "What would you like CQA to build or automate?"} />
         {error ? <div role="alert" style={{ padding: ".75rem", border: "1px solid rgba(255,70,100,.4)", borderRadius: 10 }}>{error}</div> : null}
         <button type="submit" className="button primary" disabled={status === "sending"} style={{ justifyContent: "center" }}>
           {status === "sending" ? "Saving request…" : "Send to CQA"}
