@@ -223,7 +223,7 @@ try {
   await guest.route('**/*', route => new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort());
   await guest.goto(new URL('/workspace', base).href);
   await guest.getByRole('link', { name: 'Open Business Dashboard' }).click();
-  await guest.getByRole('link', { name: 'Log in to Owner Dashboard' }).waitFor();
+  await guest.waitForURL(url => url.pathname === '/login' && url.searchParams.get('next') === '/owner/dashboard');
   await guest.goto(new URL('/workspace', base).href);
   await guest.getByRole('link', { name: 'Open My Orders & Downloads' }).click();
   await guest.waitForURL(url => url.pathname === '/login' && url.searchParams.get('next') === '/account');
