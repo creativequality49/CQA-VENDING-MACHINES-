@@ -3,13 +3,13 @@ import { useEffect, useState } from "react";
 import styles from "./ThemeToggle.module.css";
 type Theme = "light" | "dark";
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>("light");
+  const [theme, setTheme] = useState<Theme>("dark");
   useEffect(() => {
     const sync = () => setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
     sync();
     const storage = (event: StorageEvent) => {
       if (event.key !== "cqa-theme" && event.key !== null) return;
-      const next = event.newValue === "dark" ? "dark" : "light";
+      const next = event.newValue === "light" ? "light" : "dark";
       document.documentElement.dataset.theme = next;
       document.documentElement.style.colorScheme = next;
       setTheme(next);

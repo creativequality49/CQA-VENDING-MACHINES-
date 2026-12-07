@@ -17,12 +17,13 @@ export default function HomePage() {
   return <main className="studio-page">
     <section data-theme-art className={styles.stage} aria-label="CQA digital vending machine">
       <div className={styles.cabinet}>
+        <aside className={styles.rail}><strong>CQA</strong><small>DIGITAL VENDING MACHINE</small><div className={styles.railScreen}><span>01 / EXPLORE</span><span>02 / CHOOSE</span><span>03 / PREVIEW</span></div><a href="#kiosk-menu" className={styles.tap}>◎<small>TAP TO START</small></a><div className={styles.collect} aria-hidden="true"/><small>YOUR DIGITAL STOREFRONT</small></aside><div className={styles.display}>
         <header className={styles.heading}>
           <span>CREATIVE QUALITY AUSTRALIA</span>
           <h1>CQA <em>Vending Machines</em></h1>
           <p>Your business. Inside a machine.</p>
         </header>
-        <nav className={styles.bays} aria-label="Explore CQA">
+        <nav id="kiosk-menu" className={styles.bays} aria-label="Explore CQA">
           {[
             ["01", "Build a machine", "Create your free branded preview", "/onboarding?plan=pro", "M4 4h16v16H4z M8 8h8v8H8z"],
             ["02", "Marketplace", "Explore digital offers", "/marketplace", "M3 4h2l3 12h10l3-9H6 M9 20h.01 M18 20h.01"],
@@ -37,7 +38,7 @@ export default function HomePage() {
           </Link>)}
         </nav>
         <footer className={styles.terminal}><span>FREE DESIGN PREVIEW · NO PAYMENT TO EXPLORE</span><Link href="/pricing">Compare plans ↗</Link></footer>
-      </div>
+      </div></div>
     </section>
     <div className="studio-feature-strip"><div className="studio-wrap"><span>01 <b>Branded storefront</b></span><span>02 <b>Owner workspace</b></span><span>03 <b>AI draft workers</b></span><span>04 <b>Guided setup</b></span></div></div>
 
