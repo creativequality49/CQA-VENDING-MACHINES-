@@ -8,3 +8,6 @@
 .tile[data-cqa-offer-card][aria-pressed="true"] { transform: none; border-color: var(--edge); box-shadow: 0 0 13px var(--halo),inset 0 0 0 2px var(--edge); }
 .tile[data-cqa-offer-card] b { font-size: clamp(14px,3.4vw,36px); color: var(--edge); }
 .tile[data-cqa-offer-card] svg { color: var(--edge); }
+
+.cardArt { display:block; width:min(100%,130px); height:clamp(45px,10vw,84px); object-fit:cover; border-radius:6px; border:1px solid #92899c60; }
+.cabinet { scroll-margin-top:100px; }

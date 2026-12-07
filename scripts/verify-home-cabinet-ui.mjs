@@ -39,8 +39,8 @@ try {
     const glass = await cabinet.locator('[data-cqa-glass]').boundingBox();
     assert.ok(glass.height > bounds.height * .47, 'The glass cabinet takes up most of the machine');
     assert.ok(glass.y < height * .43, 'The product shelves are visible on entry');
-    const keys = cabinet.getByRole('group', { name: 'Choose a destination' });
-    const buttons = await keys.getByRole('button').all();
+    const keys = cabinet.getByRole('navigation', { name: 'Choose a destination' });
+    const buttons = await keys.getByRole('link').all();
     assert.equal(buttons.length, destinationLinks.length);
     for (const button of buttons) {
       const box = await button.boundingBox();
@@ -48,8 +48,8 @@ try {
     }
     assert.equal(await cabinet.getByRole('link', { name: /Try the machine demo/ }).getAttribute('href'), '#machine-build-demo');
     assert.equal(await page.locator('#machine-build-demo').count(), 1);
-    const build = cabinet.getByRole('button', { name: 'Build My Machine', exact: true });
-    assert.equal(await keys.getByRole('button', { name: 'Home', exact: true }).getAttribute('aria-current'), 'page');
+    const build = cabinet.getByRole('link', { name: 'Build My Machine', exact: true });
+    assert.equal(await keys.getByRole('link', { name: 'Home', exact: true }).getAttribute('aria-current'), 'page');
     assert.equal(await cabinet.getByRole('link', { name: 'Explore the CQA Activewear preview' }).getAttribute('href'), '/marketplace#cqa-activewear');
     const wearShelf = cabinet.getByRole('group', { name: 'Featured Activewear shelf' });
     const productImages = wearShelf.locator('img');
@@ -72,6 +72,10 @@ try {
       assert.equal(await control.getAttribute('aria-pressed'), 'true');
       const cards = cabinet.getByRole('group', { name: name + ' offers' }).locator('[data-cqa-offer-card]');
       assert.deepEqual(await cards.locator('b').allTextContents(), prices);
+      assert.equal(await cards.locator('img').count(), 3);
+      await cards.locator('img').evaluateAll(images => Promise.all(images.map(img => img.decode().then(() => {
+        if (img.naturalWidth < 32) throw Error("Missing offer artwork");
+      }))));
       const rows = await cards.evaluateAll(elements => elements.map(element => Math.round(element.getBoundingClientRect().top)));
       assert.equal(new Set(rows).size, 1, 'All three cards stay in one vending row');
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
@@ -84,25 +88,45 @@ try {
     await cabinet.getByRole('button', { name: 'Push to browse Marketplace' }).click();
     assert.equal(await cabinet.getByRole('region', { name: 'Marketplace' }).getByRole('link').getAttribute('href'), '/marketplace');
     await page.keyboard.press('Escape');
-    await build.click();
-    const details = cabinet.getByRole('region', { name: 'Build My Machine' });
-    assert.equal(await details.evaluate((element) => element === document.activeElement), true);
-    assert.equal(await details.getByRole('link').getAttribute('href'), '/onboarding?plan=pro');
-    await page.keyboard.press('Escape');
-    assert.equal(await build.evaluate((element) => element === document.activeElement), true);
+    const pushButton = cabinet.getByRole('button', { name: 'Push to browse Marketplace' });
+    assert.equal(await pushButton.evaluate((element) => element === document.activeElement), true);
+    assert.equal(await build.getAttribute('href'), '/onboarding?plan=pro');
+    assert.deepEqual(await keys.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('href'))), destinationLinks.map(([, path]) => path));
     if (width === 393 || width === 1440) {
-      for (const [label, href] of destinationLinks.slice(1)) {
-        await keys.getByRole('button', { name: label, exact: true }).click();
-        const panel = cabinet.getByRole('region', { name: label, exact: true });
-        assert.equal(await panel.getByRole('link').getAttribute('href'), href);
-        await panel.getByRole('button', { name: 'Close compartment' }).click();
-      }
-      assert.equal(await cabinet.getByText('Browse destination links', { exact: true }).count(), 0);
+      await build.click();
+      await page.waitForURL('**/onboarding?plan=pro');
+      await page.getByRole('heading', { name: 'Build Your Digital Machine' }).waitFor();
+      await page.getByRole('button', { name: 'Use example' }).click();
+      await page.getByRole('heading', { name: 'A first look at your machine' }).waitFor();
+      await page.getByText('Example Studio', { exact: true }).first().waitFor();
+      await page.getByRole('button', { name: /Continue to/ }).click();
+      await page.getByRole('heading', { name: 'Choose a plan and launch' }).waitFor();
+      await page.getByText(/Customer payments are paused/).waitFor();
+      await page.goto(base.href);
+      await cabinet.getByRole('button', { name: 'Machine plans', exact: true }).click();
+      await cabinet.getByRole('link', { name: /Enterprise/ }).click();
+      await page.waitForURL('**/pricing?plan=elite#plan-selection');
+      await page.getByRole('heading', { name: /Enterprise · Done-For-You/ }).waitFor();
+      await page.locator('#plan-selection img').first().evaluate(img => img.decode());
+      await page.goto(base.href);
+      await cabinet.getByRole('button', { name: 'AI workers', exact: true }).click();
+      await cabinet.getByRole('link', { name: /AI Marketing Worker/ }).click();
+      await page.waitForURL('**/workers?role=marketing#workers');
+      await page.getByRole('heading', { name: 'AI Marketing Worker', exact: true }).waitFor();
+      await page.goto(base.href);
+      await keys.getByRole('link', { name: 'Marketplace', exact: true }).click();
+      await page.waitForURL('**/marketplace');
+      await page.getByRole('navigation', { name: 'Shop categories' }).locator('img').first().evaluate(img => img.decode());
+      await page.goto(base.href);
+      await keys.getByRole('link', { name: 'Pricing', exact: true }).click();
+      await page.waitForURL('**/pricing');
+      await page.getByRole('heading', {name: 'Choose your digital vending machine.'}).waitFor();
+      await page.goto(base.href);
       assert.equal(await page.locator('footer').getByRole('link', { name: 'Contact & support' }).getAttribute('href'), '/contact?service=support');
-      await keys.getByRole('button', { name: 'My Dashboard', exact: true }).click();
-      await cabinet.getByRole('link', { name: 'Choose your dashboard' }).click();
+      await keys.getByRole('link', { name: 'My Dashboard', exact: true }).click();
       await page.waitForURL('**/workspace');
       await page.getByRole('heading', { name: 'My Dashboard', exact: true }).waitFor();
+      await page.getByRole('region', { name: 'Choose your dashboard' }).locator('img').last().evaluate(img => img.decode());
       assert.equal(await page.getByRole('link', { name: 'Open Business Dashboard' }).getAttribute('href'), '/owner/dashboard');
       assert.equal(await page.getByRole('link', { name: 'Open My Orders & Downloads' }).getAttribute('href'), '/account');
       assert.equal(await page.getByRole('link', { name: /Already use the Customer Vault/ }).getAttribute('href'), '/vault');
@@ -121,7 +145,7 @@ try {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
       await nav.getByRole('link', { name: 'Home', exact: true }).click();
       await page.waitForURL(base.href);
-      await cabinet.getByRole('button', { name: 'Build My Machine', exact: true }).waitFor();
+      await cabinet.getByRole('link', { name: 'Build My Machine', exact: true }).waitFor();
       await cabinet.getByRole('link', { name: 'Explore the CQA Activewear preview' }).click();
       await page.waitForURL('**/marketplace#cqa-activewear');
       const activewear = page.getByRole('region', { name: 'CQA Activewear' });
@@ -192,7 +216,19 @@ try {
   const noJS = await browser.newPage({ javaScriptEnabled: false, colorScheme: 'light' });
   await noJS.goto(base.href);
   assert.equal(await noJS.locator('html').getAttribute('data-theme'), 'dark');
+  await noJS.getByRole('navigation', { name: 'Choose a destination' }).getByRole('link', { name: 'Pricing', exact: true }).click();
+  await noJS.waitForURL('**/pricing');
   await noJS.close();
+  const guest = await browser.newPage({ viewport: { width: 393, height: 851 } });
+  await guest.route('**/*', route => new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort());
+  await guest.goto(new URL('/workspace', base).href);
+  await guest.getByRole('link', { name: 'Open Business Dashboard' }).click();
+  await guest.getByRole('link', { name: 'Log in to Owner Dashboard' }).waitFor();
+  await guest.goto(new URL('/workspace', base).href);
+  await guest.getByRole('link', { name: 'Open My Orders & Downloads' }).click();
+  await guest.waitForURL(url => url.pathname === '/login' && url.searchParams.get('next') === '/account');
+  await guest.close();
+  console.log('PASS guest dashboard routes reach their intended sign-in paths');
   const owner = await browser.newPage({ viewport: { width: 393, height: 851 } });
   await owner.addInitScript(({ ownerId, fixtureHost }) => {
     const expire = Math.floor(Date.now() / 1000) + 3600;

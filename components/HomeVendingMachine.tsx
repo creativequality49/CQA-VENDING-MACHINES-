@@ -47,14 +47,9 @@ export default function HomeVendingMachine({ shelves }: { shelves: CabinetShelf[
       <div className={styles.machine} data-cqa-cabinet>
         <header className={styles.marquee}>
           <div className={styles.brand}><strong>CQA</strong><span>Creative Quality Australia</span></div>
-          <div className={styles.keys} role="group" aria-label="Choose a destination">
-            {CQA_PRIMARY_NAV.map(entry => {
-              const item = destinations.find(candidate => candidate.href === entry.href);
-              return <button key={entry.href} type="button" aria-controls={item ? compartmentId : undefined}
-                aria-expanded={item ? item === active : undefined} aria-current={!item && !active ? "page" : undefined}
-                onClick={event => { if (item) open(item, event.currentTarget); else setActive(null); }}>{entry.label}</button>;
-            })}
-          </div>
+          <nav className={styles.keys} aria-label="Choose a destination">
+            {CQA_PRIMARY_NAV.map(entry => <Link key={entry.href} href={entry.href} aria-current={entry.href === "/" ? "page" : undefined}>{entry.label}</Link>)}
+          </nav>
         </header>
         <div className={styles.cabinet}>
           <aside className={styles.rail} aria-label="Machine controls">
@@ -71,8 +66,7 @@ export default function HomeVendingMachine({ shelves }: { shelves: CabinetShelf[
           <div className={styles.display}>
             <div className={styles.facade}>
               <h1 id="home-machine-title">Digital vending machine</h1>
-              <button className={styles.buildButton} type="button" aria-controls={compartmentId}
-                aria-expanded={active === destinations[0]} onClick={event => open(destinations[0],event.currentTarget)}>Build My Machine</button>
+              <Link className={styles.buildButton} href={destinations[0].href}>Build My Machine</Link>
             </div>
 
             <div className={styles.glass} data-cqa-glass>
@@ -92,6 +86,7 @@ export default function HomeVendingMachine({ shelves }: { shelves: CabinetShelf[
                     {shelf.offers.map((offer, column) => (
                       <Link className={styles.offer + " " + neon.card} href={offer.href} key={offer.id} data-cqa-offer-card>
                         <span className={styles.offerNumber} aria-hidden="true">0{column + 1}</span>
+                        <span className={styles.offerArt}><Image src={offer.image} alt="" fill sizes="(max-width: 610px) 22vw, 24vw" unoptimized/></span>
                         <strong>{offer.name}</strong>
                         <b>{offer.price}</b>
                         <span>{offer.terms}</span>
@@ -132,8 +127,6 @@ export default function HomeVendingMachine({ shelves }: { shelves: CabinetShelf[
         <footer className={styles.lower}>
           <a className={styles.dispenser} href="#machine-build-demo"><span aria-hidden="true" className={styles.hatchLabel}>Collect</span><span>Try the machine demo <span aria-hidden="true">↓</span></span></a>
           <noscript><nav aria-label="CQA destinations" className={styles.fallbackNav}>
-            {CQA_PRIMARY_NAV.map(item => <Link key={item.href} href={item.href}>{item.label}</Link>)}
-            <Link href={destinations[0].href}>Build My Machine</Link>
             <Link href="/workers">AI workers</Link><Link href="/automations">Automations</Link>
           </nav></noscript>
         </footer>

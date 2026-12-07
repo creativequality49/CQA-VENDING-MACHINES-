@@ -11,3 +11,5 @@
 .cqa-digital-shelf .cqa-digital-link{min-height:44px;align-items:center;padding:4px;line-height:1.15;font-size:clamp(.7rem,1.3vw,.95rem);color:#fff4fa;border-color:var(--edge)}
 .cqa-digital-shelf .cqa-digital-category,.cqa-digital-shelf .cqa-digital-status{font-size:clamp(.5rem,1.1vw,.75rem);line-height:1.15}
 @media(max-width:480px){.cqa-digital-card-head{gap:5px}.cqa-digital-status{padding:3px}.cqa-digital-card ul{padding-left:12px;font-size:.68rem}}
+
+.cqa-digital-art { width:100%; height:clamp(45px,13vw,150px); object-fit:cover; border:1px solid #98739366; border-radius:6px; margin-top:8px; }

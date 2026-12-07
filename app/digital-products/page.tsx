@@ -1,3 +1,5 @@
+import Image from "next/image";
+import { digitalKitArt } from "@/lib/cqa-offer-art";
 import Link from "next/link";
 import { getProductById } from "@/lib/catalog";
 import { DIGITAL_KIT_SHELVES } from "@/lib/cqa-cabinet-offers";
@@ -13,7 +15,7 @@ export default function DigitalProductsPage() {
       <h3 id={`kit-shelf-${index}`}>{label}</h3><div className="cqa-digital-grid">{ids.map((id) => {
       const product = getProductById(id);
       if (!product) throw new Error("Missing catalog kit: " + id);
-      return <article className={`cqa-digital-card ${neon.card}`} key={product.id} id={product.id} data-cqa-offer-card><div className="cqa-digital-card-head"><span className="cqa-digital-category">DIGITAL KIT</span><span className="cqa-digital-status">Preparing for launch</span></div><h4>{product.title}</h4><b className="cqa-digital-price">{product.priceLabel}</b><p>{product.description}</p><details><summary>Intended contents</summary><ul>{product.deliverables.map((item) => <li key={item}>{item}</li>)}</ul></details><div className="cqa-digital-bottom"><span>One-time listed price · confirm availability and scope before paying</span></div><Link className="cqa-digital-link" href={`/contact?service=digital-kit&product=${encodeURIComponent(product.id)}`}>Enquire about this kit</Link></article>;
+      return <article className={`cqa-digital-card ${neon.card}`} key={product.id} id={product.id} data-cqa-offer-card><div className="cqa-digital-card-head"><span className="cqa-digital-category">DIGITAL KIT</span><span className="cqa-digital-status">Preparing for launch</span></div><Image src={digitalKitArt(product.id)} alt="" width={180} height={108} className="cqa-digital-art" unoptimized/><h4>{product.title}</h4><b className="cqa-digital-price">{product.priceLabel}</b><p>{product.description}</p><details><summary>Intended contents</summary><ul>{product.deliverables.map((item) => <li key={item}>{item}</li>)}</ul></details><div className="cqa-digital-bottom"><span>One-time listed price · confirm availability and scope before paying</span></div><Link className="cqa-digital-link" href={`/contact?service=digital-kit&product=${encodeURIComponent(product.id)}`}>Enquire about this kit</Link></article>;
     })}</div></section>)}</section>
     <section className="cqa-digital-owner"><h2>Want to sell your own digital products?</h2><p>Preview a branded storefront for your business. Paid digital delivery remains subject to launch verification.</p><Link className="button primary" href="/onboarding">Build My Machine</Link></section>
   </main>;

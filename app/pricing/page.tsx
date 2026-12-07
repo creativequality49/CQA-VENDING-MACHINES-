@@ -4,7 +4,8 @@ import MachineArtwork from "@/components/MachineArtwork";
 import { CQA_PLANS } from "@/lib/cqa-marketplace";
 import { isNewCqaCheckoutAllowed } from "@/lib/cqa-launch-gate";
 
-export default function PricingPage() {
+export default async function PricingPage({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
+  const { plan } = await searchParams;
   const launchApproved = isNewCqaCheckoutAllowed();
   return (
     <main className="container neon-pricing-page cqa-offer-page cqa-mobile-pricing studio-pricing cqa-titanium" style={{ paddingTop: "2.5rem", paddingBottom: "4rem" }}>
@@ -18,7 +19,7 @@ export default function PricingPage() {
         </div>
         <div className="marketplace-live-panel"><MachineArtwork variant="scene" priority /></div>
       </section>
-      <PlanTerminal plans={CQA_PLANS}/>
+      <PlanTerminal key={plan ?? "default"} initialPlan={plan} plans={CQA_PLANS}/>
       <section className="glass-card" style={{ padding: "1.25rem", marginTop: "1.5rem" }}><span className="eyebrow">OPTIONAL EXPERT HELP</span><h2>Prefer CQA to build it with you?</h2><p>Keep the self-service machine builder free to preview, or request premium setup, custom automation and AI worker implementation. An enquiry does not charge you.</p><div style={{ display: "flex", flexWrap: "wrap", gap: ".75rem" }}><Link href="/contact?service=premium-setup" className="button primary">Request Premium Setup</Link><Link href="/workers" className="button ghost">Explore AI Workers</Link><Link href="/automations" className="button ghost">Compare Automation Packages</Link></div></section>
       <section className="cqa-launch-package glass-card" aria-labelledby="launch-package-title">
         <div><span className="eyebrow">PRO LAUNCH PACKAGE</span><h2 id="launch-package-title">Get your machine ready with CQA.</h2><p>For owners who want help implementing their storefront: business setup, offer structure, branding, receptionist and sales follow-up drafts, and a launch review.</p><p className="cqa-package-price"><strong>$997</strong> AUD one-off setup <span>+ $297 AUD / month for Pro</span></p><p className="small">The setup fee applies when you select this package. Standard Pro is available as a monthly plan above.</p></div>

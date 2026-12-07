@@ -31,3 +31,8 @@
 @media (max-width: 640px) {
   .activewearGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.exampleLinks a img { display:block; width:100%; height:clamp(65px,14vw,148px); object-fit:cover; border-radius:8px; margin-bottom:9px; border:1px solid #695466; }
+.hero .exampleLinks a { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:end; }
+.hero .exampleLinks a img { grid-column:1/-1; margin-bottom:1px; }
+.placeholder { text-align:center; font-size:.72rem; padding:6px; color:var(--theme-muted, #53637c); background:var(--theme-soft, #f2f4f8); }

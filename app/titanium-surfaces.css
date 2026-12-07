@@ -35,3 +35,4 @@ html[data-theme] main.cqa-titanium :is(.studio-text-link,.studio-button-secondar
 html[data-theme] main .cqa-worker-bays button[data-cqa-offer-card]{border-color:var(--edge)!important;background:linear-gradient(150deg,var(--tone),#14131d 75%)!important;box-shadow:0 0 9px var(--halo),inset 0 0 0 2px #13121b}
 html[data-theme] main .cqa-worker-bays button[data-cqa-offer-card][aria-pressed=true]{box-shadow:0 0 12px var(--halo),inset 0 0 0 2px var(--edge)}
 .cqa-worker-bays button[data-cqa-offer-card] svg{color:var(--edge)}
+.cqa-worker-bays button[data-cqa-offer-card] img{display:block;width:min(100%,110px);height:clamp(40px,10vw,80px);object-fit:cover;border-radius:6px;border:1px solid #92899c60}
