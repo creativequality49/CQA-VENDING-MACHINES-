@@ -9,6 +9,13 @@ import styles from "./HomeVendingMachine.module.css";
 import neon from "./NeonOffer.module.css";
 import type { CabinetShelf } from "@/lib/cqa-cabinet-offers";
 
+const nicheSymbols = [
+  "M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h6",
+  "M5 3h14v18H5z M8 6h8v9H8z M9 18h6",
+  "M6 8h12l2 3v7H4v-7z M12 3v5 M9 13h.01 M15 13h.01 M9 16h6",
+  "M3 4h6v6H3z M15 14h6v6h-6z M9 7h9v7 M6 10v7h9",
+] as const;
+
 export default function HomeVendingMachine({ shelves }: { shelves: CabinetShelf[] }) {
   const [shelfIndex, setShelfIndex] = useState(0);
   const shelf = shelves[shelfIndex];
@@ -52,10 +59,11 @@ export default function HomeVendingMachine({ shelves }: { shelves: CabinetShelf[
         <div className={styles.cabinet}>
           <aside className={styles.rail} aria-label="Machine controls">
             <div className={styles.railTop} aria-hidden="true"><span/><span/></div>
-            <div className={styles.mechanism} aria-hidden="true"><span data-selected={Boolean(active)}>{active ? "· ·" : "01"}</span><div className={styles.lights}><i/><i/><i/><i/></div></div>
+            <div className={styles.railPlate} aria-hidden="true">CQA<strong>DIGITAL<br/>VENDING</strong></div>
+            <div className={styles.mechanism} aria-hidden="true"><span data-selected={Boolean(active)}>{active ? "· ·" : "01"}</span><small>SELECT</small><div className={styles.lights}><i/><i/><i/><i/></div></div>
             <div className={styles.slot} aria-hidden="true"><i/></div>
             <button type="button" className={styles.push} aria-label="Push to browse Marketplace" aria-controls={compartmentId}
-              aria-expanded={active === destinations[1]} onClick={event => open(destinations[1],event.currentTarget)}>PUSH</button>
+              aria-expanded={active === destinations[1]} onClick={event => open(destinations[1],event.currentTarget)}><span aria-hidden="true">◎</span>PUSH</button>
 
             <span className={styles.status} aria-hidden="true">PREVIEW</span>
           </aside>
@@ -75,6 +83,10 @@ export default function HomeVendingMachine({ shelves }: { shelves: CabinetShelf[
                     aria-pressed={shelfIndex === index} onClick={() => setShelfIndex(index)}>{label}</button>)}
                 </div>
                 <div id={shelfId} className={styles.offers} role="group" aria-label={shelf.label + " offers"}>
+                  <div className={styles.nicheTitle}>
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d={nicheSymbols[shelfIndex]}/></svg>
+                    <div><span>SELECT YOUR OFFER</span><h2>{shelf.label}</h2></div>
+                  </div>
                   <p className={styles.shelfNote} aria-live="polite">{shelf.note}</p>
                   <div className={styles.tray}>
                     {shelf.offers.map((offer, column) => (
@@ -84,7 +96,7 @@ export default function HomeVendingMachine({ shelves }: { shelves: CabinetShelf[
                         <b>{offer.price}</b>
                         <span>{offer.terms}</span>
                         <small>{offer.contents}</small>
-                        <span className={styles.detailsLabel} aria-hidden="true">Details</span>
+                        <span className={styles.detailsLabel} aria-hidden="true">View details</span>
                       </Link>
                     ))}
                   </div>

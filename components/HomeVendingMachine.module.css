@@ -150,3 +150,70 @@
 }
 
 .stage .shelfMore { display: inline-flex; align-items: center; min-height: 44px; color: #ffd0e6; font: 670 clamp(.66rem,1.15vw,.85rem)/1.2 system-ui,sans-serif; }
+
+/* Black-glass kiosk: the case frames the offers rather than competing with them. */
+.stage {
+  --ink: #fff6fd;
+  --muted: #d9ccdb;
+  --pink: #ff83cf;
+  background: #08070a;
+}
+.machine {
+  background: linear-gradient(140deg,#66616c 0%,#24212a 7%,#101015 41%,#19151d 78%,#312c37);
+  border-color: #827782;
+  box-shadow: inset 0 0 0 3px #15121b,inset 0 0 0 5px #342b3b,0 14px 27px #000;
+}
+.marquee { background: linear-gradient(115deg,#18121c,#09080d); border-color: #665366; }
+.keys button { background: #14111a; }
+.keys button:is([aria-current],[aria-expanded="true"],:hover) { background:#2b172b;border-color:#d774b1; }
+.cabinet { grid-template-columns: clamp(65px,15%,155px) minmax(0,1fr); }
+.rail {
+  border-color: #68425e;
+  border-right-color: #f078c3;
+  background: linear-gradient(145deg,#1d1420,#08070c 72%);
+  box-shadow: inset 0 0 0 2px #211824, 3px 0 11px #fa398846;
+}
+.railPlate { min-width:0; text-align:center; color:#ff93d8; font:780 clamp(.91rem,2.7vw,2.15rem)/1 system-ui,sans-serif; letter-spacing:-.04em; text-shadow:0 1px 10px #ff53b78c; }
+.railPlate strong,.mechanism > small { display:block; margin-top:5px; color:#d9cbda; font:690 clamp(.45rem,.72vw,.7rem)/1.15 system-ui,sans-serif; letter-spacing:.065em; }
+.mechanism { background:#08090e; border-color:#4e4356; }
+.push { width:100%; min-height:56px; display:grid;place-content:center;gap:3px;background:linear-gradient(145deg,#31172e,#120d17);border-color:#ff8dd5;color:#fff0fa;box-shadow:0 0 11px #ff59be65,inset 0 0 9px #ff59be48; }
+.push span { color:#ffa6e1; font-size:clamp(13px,2vw,24px); line-height:1; }
+.push:hover { background:#3a1d38; }
+.facade { border-bottom-color:#5e4a61; }
+.stage .facade h1 { margin-block:0; font-size:clamp(1.2rem,2.8vw,2.25rem); }
+.glass {
+  border-color:#3f3646;
+  border-top-color:#78617a;
+  background:linear-gradient(148deg,#211525 0%,#0b0910 34%,#09080d 74%,#1a1420);
+  box-shadow:inset 0 0 0 1px #0a080e,inset 0 3px 10px #99719448;
+}
+.handle { background:linear-gradient(90deg,#312a37,#968597,#57485d); border-color:#a288a1a0; }
+.nicheKeys button { background:#141018;border-color:#69556d; }
+.nicheKeys button[aria-pressed=true] { background:#2e1730;border-color:#f28ace; }
+.offers { background:#09080d; border-color:#58435d; box-shadow:inset 0 3px 12px #000,0 2px 0 #654764; }
+.nicheTitle { display:flex;align-items:center;gap:8px;margin:0 0 6px; }
+.nicheTitle svg { flex:0 0 auto;width:clamp(19px,3.3vw,37px);color:#ff9bd9;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round; }
+.nicheTitle span { display:block;color:#ff9bd9;font:730 clamp(.51rem,.95vw,.69rem)/1.2 system-ui,sans-serif;letter-spacing:.09em; }
+.stage .nicheTitle h2 { margin:2px 0 0; color:#fff3fc; font:770 clamp(.97rem,2vw,1.6rem)/1.06 system-ui,sans-serif; letter-spacing:-.025em; }
+.stage .shelfNote { min-height:0; margin:0 0 9px; }
+.stage .offer {
+  --halo:#f33ca64a;
+  --tone:#281225;
+  min-height:clamp(165px,24vh,240px);
+  border-radius:clamp(6px,1.5vw,15px);
+  box-shadow:inset 0 0 0 2px #fdd6f014,inset 0 0 14px var(--halo),0 0 9px var(--halo);
+}
+.stage .offer:nth-child(3n+2) { --halo:#d4cedf39; --tone:#23222e; }
+.stage .offer:nth-child(3n+3) { --halo:#42ceff4f; --tone:#102835; }
+.stage .offer:is(:hover,:focus-visible) { box-shadow:inset 0 0 0 2px var(--edge),0 0 11px var(--halo); }
+.stage .offer .detailsLabel { box-sizing:border-box; width:100%; padding:5px 2px; margin-bottom:1px; border:1px solid color-mix(in srgb,var(--edge),transparent 25%); border-radius:4px; background:color-mix(in srgb,var(--edge) 17%,#160f1c); color:#fff6fd; }
+.shelf { border-bottom-color:#795a78; }
+.activewearBay { background:#16111c; border-color:#654d69; }
+.stage .dispenser { background:linear-gradient(#07060a,#17101b); border-color:#765878; }
+@media(max-width:610px) {
+  .cabinet { grid-template-columns:47px minmax(0,1fr); }
+  .stage .facade h1 { font-size:clamp(.88rem,3.55vw,1.3rem); }
+  .rail { gap:8px; }
+  .railPlate strong,.mechanism > small { letter-spacing:0; }
+  .stage .offer .detailsLabel { font-size:.6rem; }
+}
