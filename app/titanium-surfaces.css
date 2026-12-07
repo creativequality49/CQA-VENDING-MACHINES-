@@ -31,3 +31,7 @@ html[data-theme] main.cqa-titanium :is(.studio-button,.neon-enter-button){backgr
 html[data-theme] main.cqa-titanium :is(.studio-collection-card,.neon-plan,[class*="marketplace_card"]){background:linear-gradient(145deg,#303944,#101720)!important;border:1px solid #526477!important;border-radius:20px}
 html[data-theme] main.cqa-titanium :is(.studio-text-link,.studio-button-secondary){color:#9bcfff!important}
 @media(max-width:600px){.cqa-worker-cabinet{padding:10px}.cqa-worker-bays{gap:5px;padding:5px}.cqa-worker-bays button{min-height:125px}.cqa-worker-cabinet>header,.cqa-worker-cabinet>footer{font-size:9px}}
+
+html[data-theme] main .cqa-worker-bays button[data-cqa-offer-card]{border-color:var(--edge)!important;background:linear-gradient(150deg,var(--tone),#14131d 75%)!important;box-shadow:0 0 9px var(--halo),inset 0 0 0 2px #13121b}
+html[data-theme] main .cqa-worker-bays button[data-cqa-offer-card][aria-pressed=true]{box-shadow:0 0 12px var(--halo),inset 0 0 0 2px var(--edge)}
+.cqa-worker-bays button[data-cqa-offer-card] svg{color:var(--edge)}

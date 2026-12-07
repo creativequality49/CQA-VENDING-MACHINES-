@@ -26,7 +26,7 @@ try {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
     await page.route('**/*', (route) => new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort());
     const errors = [];
-    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('pageerror', (error) => errors.push(error.stack ?? error.message));
     assert.equal((await page.goto(base.href)).status(), 200);
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
     assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#101018');
@@ -51,17 +51,35 @@ try {
     const build = cabinet.getByRole('button', { name: 'Build My Machine', exact: true });
     assert.equal(await keys.getByRole('button', { name: 'Home', exact: true }).getAttribute('aria-current'), 'page');
     assert.equal(await cabinet.getByRole('link', { name: 'Explore the CQA Activewear preview' }).getAttribute('href'), '/marketplace#cqa-activewear');
-    const productImages = cabinet.getByRole('link', { name: 'Explore the CQA Activewear preview' }).locator('img');
-    assert.equal(await productImages.count(), 4);
+    const wearShelf = cabinet.getByRole('group', { name: 'Featured Activewear shelf' });
+    const productImages = wearShelf.locator('img');
+    assert.equal(await productImages.count(), 3);
+    assert.equal(await wearShelf.getByText('Price TBC').count(), 3);
     await productImages.first().scrollIntoViewIfNeeded();
     await productImages.first().evaluate(img => img.decode());
     const photo = await productImages.first().boundingBox();
     assert.ok(photo.width > 0 && photo.height > 0, 'Activewear artwork is visible on the featured shelf');
     await page.evaluate(() => scrollTo(0,0));
-    const creatorShelf = cabinet.getByRole('group', { name: 'Creator shelf' });
-    assert.equal(await creatorShelf.getByRole('link').count(), 3);
-    for (const name of ['Digital products','AI workers','Machine collection']) {
-      assert.equal(await creatorShelf.getByRole('link', { name, exact: true }).count(), 1);
+    const niches = cabinet.getByRole('group', { name: 'Vending niches' });
+    for (const [name, prices] of [
+      ['Digital kits', ['$29 AUD', '$79 AUD', '$129 AUD']],
+      ['Machine plans', ['A$97/mo', 'A$297/mo', 'A$997/mo']],
+      ['AI workers', ['A$49/mo', 'A$69/mo', 'A$69/mo']],
+      ['Automations', ['A$596', 'A$1,146', 'A$2,446']],
+    ]) {
+      const control = niches.getByRole('button', { name, exact: true });
+      await control.click();
+      assert.equal(await control.getAttribute('aria-pressed'), 'true');
+      const cards = cabinet.getByRole('group', { name: name + ' offers' }).locator('[data-cqa-offer-card]');
+      assert.deepEqual(await cards.locator('b').allTextContents(), prices);
+      const rows = await cards.evaluateAll(elements => elements.map(element => Math.round(element.getBoundingClientRect().top)));
+      assert.equal(new Set(rows).size, 1, 'All three cards stay in one vending row');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    }
+    await niches.getByRole('button', { name: 'Digital kits', exact: true }).click();
+    if (process.env.CQA_SCREENSHOT_DIR && [393, 1440].includes(width)) {
+      await page.evaluate(() => scrollTo(0, 0));
+      await page.screenshot({path: process.env.CQA_SCREENSHOT_DIR + '/CQA-neon-' + width + '.png'});
     }
     await cabinet.getByRole('button', { name: 'Push to browse Marketplace' }).click();
     assert.equal(await cabinet.getByRole('region', { name: 'Marketplace' }).getByRole('link').getAttribute('href'), '/marketplace');
@@ -133,6 +151,28 @@ try {
       assert.equal(await packageButtons.first().getAttribute('aria-pressed'), 'false');
       assert.equal(await page.getByRole('link', { name: 'Register early interest' }).first().getAttribute('href'), '/founding-customers');
       assert.equal(await page.locator('main a[href*="buy.stripe.com"], main a[href*="checkout.stripe.com"]').count(), 0);
+      const specialist = page.locator('#specialists');
+      const workerCards = specialist.locator('[data-cqa-offer-card]');
+      assert.deepEqual(await workerCards.locator('b').allTextContents(), ['A$596', 'A$626', 'A$496']);
+      const nextOffers = specialist.getByRole('button', { name: 'Next ›' });
+      for (let step = 0; step < 4; step++) await nextOffers.click();
+      assert.equal(await workerCards.count(), 3);
+      assert.equal(await workerCards.last().locator('b').textContent(), 'A$1,246');
+      assert.equal(await nextOffers.getAttribute('aria-disabled'), 'true');
+      await workerCards.last().click();
+      assert.ok(await specialist.getByRole('heading', { name: 'Real Estate Property Intelligence Worker' }).isVisible());
+      await page.goto(new URL('/automations#real_estate_property_intelligence_worker', base).href);
+      await page.waitForFunction(() => document.querySelector('#specialists button[data-cqa-offer-card][aria-pressed="true"]')?.textContent.includes('Real Estate'));
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+      await page.goto(new URL('/digital-products#business-launch-kit', base).href);
+      const firstKit = page.locator('#business-launch-kit');
+      assert.equal(await firstKit.locator('b').textContent(), '$29 AUD');
+      assert.equal(await page.locator('.cqa-digital-shelf').count(), 2);
+      for (const shelf of await page.locator('.cqa-digital-shelf').all()) assert.equal(await shelf.locator('[data-cqa-offer-card]').count(), 3);
+      await firstKit.getByText('Intended contents', { exact: true }).click();
+      assert.equal(await firstKit.getByText('One-offer workbook', { exact: true }).isVisible(), true);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+
     }
     assert.deepEqual(errors, []);
     console.log(`PASS ${width}×${height}: homepage cabinet${width === 393 || width === 1440 ? ', four destinations, shopper and owner entry points, and Automations' : ''}`);

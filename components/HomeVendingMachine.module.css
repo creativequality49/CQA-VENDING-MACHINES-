@@ -92,7 +92,7 @@
   isolation: isolate;
   min-width: 0;
   display: grid;
-  grid-template-rows: minmax(min-content,1fr) minmax(min-content,1fr) auto;
+  grid-template-rows: minmax(min-content,1fr) auto;
   padding: clamp(6px,1.3vw,15px) clamp(16px,2.9vw,30px) clamp(6px,1vw,12px) clamp(5px,1.4vw,16px);
   border: clamp(3px,.45vw,6px) solid #716b7d;
   border-top-color: #c4bacd;
@@ -103,25 +103,27 @@
 .handle { position: absolute; width: clamp(4px,.65vw,8px); height: clamp(40px,12vh,115px); top: 39%; right: clamp(4px,.65vw,9px); background: linear-gradient(90deg,#484452,#beb4ca,#a49bad,#544e60); border: 1px solid #e4dae899; border-radius: 5px; box-shadow: 1px 2px 4px #000a; }
 .shelf { display: grid; min-width: 0; align-items: end; padding: 0 0 clamp(3px,.7vw,9px); margin-bottom: clamp(4px,.9vw,12px); border-bottom: 3px solid #a199ae; box-shadow: 0 2px 2px #0008; }
 .shelf:last-child { margin-bottom: 0; }
-.tray,.packRow { min-width: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(4px,1vw,15px); }
-.stage .tile { position: relative; display: grid; min-width: 0; grid-template-rows: 1fr auto; justify-items: center; align-items: end; gap: 7px; padding: clamp(3px,.65vw,8px) 0 0; min-height: clamp(82px,15vh,150px); color: var(--ink); text-decoration: none; border-radius: 5px; }
-.box { width: min(77%,96px); aspect-ratio: 1/.9; display: grid; place-items: center; border: 1px solid #947083; border-right: 4px solid #4d3449; border-radius: 5px; background: linear-gradient(152deg,#593a53,#292332 82%); box-shadow: inset 0 1px #d8aab68c,3px 5px 5px #0008; }
-.tile:nth-child(2) .box { background: linear-gradient(152deg,#564967,#2a2636 82%); border-color: #9382a6; border-right-color: #4c3c56; }
-.tile:nth-child(3) .box { background: linear-gradient(152deg,#594455,#2e2636 82%); border-color: #b198ad; border-right-color: #574456; }
-.box svg { width: clamp(19px,3vw,36px); stroke: #ffc1dc; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
-.coils { position: absolute; bottom: clamp(29px,4.8vh,40px); width: min(80%,100px); display: flex; justify-content: space-between; pointer-events: none; }
-.coils i { width: 31%; height: clamp(7px,1.1vw,13px); transform: skewX(-15deg); border: 1px solid #c9bfd5; border-top-color: #94869f; border-radius: 100%; box-shadow: 1px 1px #17131a; }
-.shelfLabel { align-self: end; width: 100%; min-height: 32px; display: flex; align-items: center; justify-content: center; gap: 5px; color: var(--ink); padding: 3px 2px; border: 1px solid #6d6578; border-radius: 4px; background: #191921; text-align: center; font: 650 clamp(.64rem,1.15vw,.86rem)/1.13 system-ui,sans-serif; }
-.shelfLabel small { color: #ffc2df; font: 690 clamp(.46rem,.78vw,.63rem)/1 ui-monospace,monospace; }
-.stage .tile:hover .shelfLabel,.stage .activewearBay:hover { border-color: #f7b4d9; background: #3f2940; }
-.stage .activewearBay { display: grid; gap: 5px; min-width: 0; padding: clamp(4px,.65vw,8px); border: 1px solid #8a778c; border-radius: 5px; text-decoration: none; color: var(--ink); background: #292633; }
-.bayCaption { display:flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 6px; font: 670 clamp(.62rem,1.05vw,.86rem)/1.16 system-ui,sans-serif; }
-.bayCaption > span { color: #ffd0e6; }
-.packRow { grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(3px,.65vw,9px); }
-.pack { display: grid; grid-template-rows: auto 1fr; overflow: hidden; border-radius: 4px; background: #403b49; }
-.productWindow { display: block; position: relative; height: clamp(35px,7.6vh,78px); background: #ede9ef; }
+.tray { min-width: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(5px,1.4vw,18px); }
+.offerShelf { min-width: 0; display: grid; align-content: start; gap: clamp(7px,1.2vw,15px); padding-bottom: 12px; }
+.nicheKeys { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; }
+.nicheKeys button { min-height: 44px; padding: 4px 2px; background: #191820; color: var(--ink); border: 1px solid #827588; border-radius: 5px; font: 680 clamp(.66rem,1.25vw,.88rem)/1.13 system-ui,sans-serif; cursor: pointer; }
+.nicheKeys button[aria-pressed=true] { background: #482b41; border-color: #f8add5; color: #fff4fb; }
+.offers { min-width: 0; padding: clamp(5px,1.5vw,18px); border: 1px solid #777084; border-radius: 6px; background: #14131c; box-shadow: inset 0 4px 8px #0009,0 3px 0 #8f8397; }
+.stage .shelfNote { min-height: 2.5em; color: var(--muted); margin: 0 0 7px; font: 630 clamp(.65rem,1.05vw,.85rem)/1.28 system-ui,sans-serif; }
+.stage .offer { display: flex; min-height: clamp(158px,24vh,225px); flex-direction: column; gap: clamp(4px,.75vw,9px); align-items: center; text-align: center; padding: clamp(5px,1.5vw,17px) clamp(3px,1.2vw,14px); color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+.offerNumber { color: #d7cbda; font: 680 .63rem/1 ui-monospace,monospace; }
+.offer strong { font: 760 clamp(.7rem,1.55vw,1.25rem)/1.18 system-ui,sans-serif; }
+.offer b { font: 780 clamp(.9rem,2.8vw,2.05rem)/1.04 system-ui,sans-serif; }
+.offer > span:not(.offerNumber),.offer small { font: 590 clamp(.61rem,1.15vw,.84rem)/1.2 system-ui,sans-serif; color: #e6dce7; }
+.offer small { color: #d0c3d3; }
+.offer .detailsLabel { margin-top: auto; padding-top: 3px; }
+.activewearBay { display: grid; min-width: 0; gap: 6px; padding: clamp(4px,.85vw,11px); border: 1px solid #8a778c; border-radius: 5px; background: #211d2a; }
+.bayCaption { display:flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 3px 7px; color: var(--ink); font: 670 clamp(.67rem,1.2vw,.94rem)/1.16 system-ui,sans-serif; }
+.stage .bayCaption a { color: #ffd0e6; min-height: 44px; display: inline-flex; align-items: center; }
+.stage .pack { display: grid; gap: 4px; align-content: start; border-radius: 6px; padding: 4px; text-decoration: none; color: var(--ink); overflow-wrap: anywhere; font: 660 clamp(.6rem,1.04vw,.85rem)/1.16 system-ui,sans-serif; }
+.pack > span:last-child { color: var(--muted); }
+.productWindow { display: block; position: relative; height: clamp(35px,7.6vh,78px); border-radius: 3px; background: #ede9ef; }
 .productWindow img { object-fit: contain; padding: 3px; mix-blend-mode: multiply; }
-.pack > span:last-child { padding: 3px; overflow-wrap: anywhere; font: 650 clamp(.53rem,.85vw,.74rem)/1.16 system-ui,sans-serif; }
 .lower { display: grid; justify-items: center; gap: 5px; }
 .stage .dispenser { width: min(70%,440px); min-height: 48px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; padding: 4px; border: 1px solid #8a8296; border-radius: 6px; background: linear-gradient(#0d0d14,#191923); box-shadow: inset 0 4px 7px #000,0 1px #b9b0c79e; color: var(--ink); text-decoration: none; text-align: center; font: 680 .75rem/1.15 system-ui,sans-serif; }
 .stage .dispenser:hover { border-color: #ffd5e6; }
@@ -144,6 +146,7 @@
   .rail { padding: 4px; }
   .stage .facade h1 { font-size: clamp(.88rem,3.6vw,1.3rem); letter-spacing: -.02em; }
   .buildButton { max-width: 43%; }
-  .shelfLabel small { display: none; }
-  .shelfLabel { min-height: 32px; }
+  .nicheKeys { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
+
+.stage .shelfMore { display: inline-flex; align-items: center; min-height: 44px; color: #ffd0e6; font: 670 clamp(.66rem,1.15vw,.85rem)/1.2 system-ui,sans-serif; }

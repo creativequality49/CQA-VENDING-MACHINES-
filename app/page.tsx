@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PlanTerminal from "@/components/PlanTerminal";
+import { getCabinetShelves } from "@/lib/cqa-cabinet-offers";
 import HomeVendingMachine from "@/components/HomeVendingMachine";
 import { isNewCqaCheckoutAllowed } from "@/lib/cqa-launch-gate";
 import StorefrontExample from "@/components/StorefrontExample";
@@ -16,7 +17,7 @@ const steps = [
 
 export default function HomePage() {
   return <main className="studio-page">
-    <HomeVendingMachine />
+    <HomeVendingMachine shelves={getCabinetShelves()} />
     {!isNewCqaCheckoutAllowed() && (
       <div className="studio-feature-strip">
         <div className="studio-wrap"><Link href="/founding-customers">Customer launch checks are in progress · Register founding-customer interest →</Link></div>

@@ -6,21 +6,13 @@ import { useEffect, useId, useRef, useState } from "react";
 import { CQA_ACTIVEWEAR_PREVIEW } from "@/lib/cqa-activewear-preview";
 import { CQA_CABINET_DESTINATIONS as destinations, CQA_PRIMARY_NAV } from "@/lib/cqa-navigation";
 import styles from "./HomeVendingMachine.module.css";
+import neon from "./NeonOffer.module.css";
+import type { CabinetShelf } from "@/lib/cqa-cabinet-offers";
 
-const shelves = [
-  { title: "Creator shelf", items: [
-    { name: "Digital products", href: "/digital-products", icon: "M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h8" },
-    { name: "AI workers", href: "/workers", icon: "M12 2l2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5z M19 3v4 M17 5h4" },
-    { name: "Machine collection", href: "/machines", icon: "M4 3h16v18H4z M7 6h7v10H7z M16 7h2 M16 10h2 M7 18h11" },
-  ] },
-  { title: "Business shelf", items: [
-    { name: "Automations", href: "/automations", icon: "M4 7h5v5H4z M15 3h5v5h-5z M15 16h5v5h-5z M9 9h3v10h3 M12 9V5h3" },
-    { name: "Plans & pricing", href: "/pricing", icon: "M3 5h18v14H3z M3 9h18 M7 15h4 M15 15h2" },
-    { name: "Customer vault", href: "/vault", icon: "M5 10h14v11H5z M8 10V7a4 4 0 018 0v3 M12 14v3" },
-  ] },
-] as const;
-
-export default function HomeVendingMachine() {
+export default function HomeVendingMachine({ shelves }: { shelves: CabinetShelf[] }) {
+  const [shelfIndex, setShelfIndex] = useState(0);
+  const shelf = shelves[shelfIndex];
+  const shelfId = useId();
   const compartmentId = useId();
   const [active, setActive] = useState<(typeof destinations)[number] | null>(null);
   const compartment = useRef<HTMLDivElement>(null);
@@ -77,31 +69,40 @@ export default function HomeVendingMachine() {
 
             <div className={styles.glass} data-cqa-glass>
               <div className={styles.handle} aria-hidden="true"/>
-              {shelves.map((shelf, row) => (
-                <div className={styles.shelf} role="group" aria-label={shelf.title} key={shelf.title}>
+              <div className={styles.offerShelf}>
+                <div className={styles.nicheKeys} role="group" aria-label="Vending niches">
+                  {shelves.map(({ label }, index) => <button type="button" key={label} aria-controls={shelfId}
+                    aria-pressed={shelfIndex === index} onClick={() => setShelfIndex(index)}>{label}</button>)}
+                </div>
+                <div id={shelfId} className={styles.offers} role="group" aria-label={shelf.label + " offers"}>
+                  <p className={styles.shelfNote} aria-live="polite">{shelf.note}</p>
                   <div className={styles.tray}>
-                    {shelf.items.map(({ name, href, icon }, column) => (
-                      <Link className={styles.tile} href={href} key={name}>
-                        <span className={styles.box} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d={icon}/></svg></span>
-                        <span className={styles.coils} aria-hidden="true"><i/><i/><i/></span>
-                        <span className={styles.shelfLabel}><small aria-hidden="true">{String.fromCharCode(65 + row)}{column + 1}</small><b>{name}</b></span>
+                    {shelf.offers.map((offer, column) => (
+                      <Link className={styles.offer + " " + neon.card} href={offer.href} key={offer.id} data-cqa-offer-card>
+                        <span className={styles.offerNumber} aria-hidden="true">0{column + 1}</span>
+                        <strong>{offer.name}</strong>
+                        <b>{offer.price}</b>
+                        <span>{offer.terms}</span>
+                        <small>{offer.contents}</small>
+                        <span className={styles.detailsLabel} aria-hidden="true">Details</span>
+                      </Link>
+                    ))}
+                  </div>
+                  <Link className={styles.shelfMore} href={shelf.more.href}>{shelf.more.label} →</Link>
+                </div>
+              </div>
+              <div className={styles.shelf} role="group" aria-label="Featured Activewear shelf">
+                <div className={styles.activewearBay}>
+                  <div className={styles.bayCaption}><strong>CQA Activewear</strong><Link href="/marketplace#cqa-activewear" aria-label="Explore the CQA Activewear preview">Range preview →</Link></div>
+                  <div className={styles.tray}>
+                    {CQA_ACTIVEWEAR_PREVIEW.slice(0, 3).map(({ name, image }) => (
+                      <Link className={styles.pack + " " + neon.card} href="/marketplace#cqa-activewear" key={image} data-cqa-offer-card>
+                        <span className={styles.productWindow}><Image src={image} alt="" fill sizes="(max-width: 620px) 22vw, 15vw" unoptimized/></span>
+                        <strong>{name}</strong><span>Price TBC</span>
                       </Link>
                     ))}
                   </div>
                 </div>
-              ))}
-              <div className={styles.shelf} role="group" aria-label="Featured Activewear shelf">
-                <Link className={styles.activewearBay} href="/marketplace#cqa-activewear" aria-label="Explore the CQA Activewear preview">
-                  <span className={styles.bayCaption}><strong>CQA Activewear</strong><span>Range preview <span aria-hidden="true">→</span></span></span>
-                  <span className={styles.packRow} aria-hidden="true">
-                    {CQA_ACTIVEWEAR_PREVIEW.map(({ name, image }) => (
-                      <span className={styles.pack} key={image}>
-                        <span className={styles.productWindow}><Image src={image} alt="" fill sizes="(max-width: 620px) 21vw, 14vw" unoptimized/></span>
-                        <span>{name}</span>
-                      </span>
-                    ))}
-                  </span>
-                </Link>
               </div>
             </div>
           </div>
@@ -121,6 +122,7 @@ export default function HomeVendingMachine() {
           <noscript><nav aria-label="CQA destinations" className={styles.fallbackNav}>
             {CQA_PRIMARY_NAV.map(item => <Link key={item.href} href={item.href}>{item.label}</Link>)}
             <Link href={destinations[0].href}>Build My Machine</Link>
+            <Link href="/workers">AI workers</Link><Link href="/automations">Automations</Link>
           </nav></noscript>
         </footer>
       </div>
