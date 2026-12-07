@@ -4,7 +4,7 @@ import styles from "./titanium-machine.module.css";
 import StorefrontExample from "@/components/StorefrontExample";
 import WorkerShowcase from "@/components/WorkerShowcase";
 import MachineBuildDemo from "@/components/MachineBuildDemo";
-import { CQA_PLANS } from "@/lib/cqa-marketplace";
+import { CQA_PLANS, DEMO_MACHINES, formatAud } from "@/lib/cqa-marketplace";
 
 const steps = [
   ["01", "Choose your direction", "A creator brand, a local service or a business with more to offer. Start with the machine that fits."],
@@ -39,6 +39,15 @@ export default function HomePage() {
         </nav>
         <footer className={styles.terminal}><span>FREE DESIGN PREVIEW · NO PAYMENT TO EXPLORE</span><Link href="/pricing">Compare plans ↗</Link></footer>
       </div></div>
+    </section>
+    <section className="studio-section studio-wrap" aria-labelledby="activewear-heading" style={{paddingTop:"2rem"}}>
+      <div className="studio-section-head"><div><span className="studio-kicker">CQA ORIGINALS / COLLECTION PREVIEW</span><h2 id="activewear-heading">CQA <em>Activewear</em></h2></div><p>Performance wear, branded essentials and member collections. Explore our own retail vending machine.</p></div>
+      <div data-theme-art style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,280px),1fr))",gap:"1rem",alignItems:"center",padding:"1rem",border:"1px solid #706675",borderRadius:"24px",background:"linear-gradient(145deg,#25212a,#08080b 55%)",color:"#fff"}}>
+        <Link href="/machine/demo-cqa-activewear" aria-label="Explore CQA Activewear catalogue"><img src="/images/activewear-vending-hero.png" alt="CQA Activewear branded vending machine concept" width={800} height={600} style={{display:"block",width:"100%",height:"auto",borderRadius:"14px"}} /></Link>
+        <div><span style={{color:"#ff95d3",fontSize:"12px",letterSpacing:".1em"}}>EXPLORE THE COLLECTION</span><h3 style={{fontSize:"clamp(23px,3vw,36px)",margin:"10px 0"}}>Made for movement.</h3>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:"8px"}}>{DEMO_MACHINES.find(machine=>machine.slug==="demo-cqa-activewear")?.offers.filter(offer=>offer.offer_type==="physical_product").map((offer,index)=><Link key={offer.id} href="/machine/demo-cqa-activewear" style={{display:"flex",flexDirection:"column",justifyContent:"space-between",gap:"8px",padding:"12px 8px",border:`1px solid ${["#ff79ca","#b4b2be","#5ec8ff"][index%3]}`,borderRadius:"12px",background:"#111016",overflowWrap:"anywhere"}}><strong style={{fontSize:"13px"}}>{offer.name}</strong><span style={{fontSize:"18px",color:["#ff79ca","#e3dfe8","#5ec8ff"][index%3]}}>{offer.price_cents===null?"Enquire":formatAud(offer.price_cents)}</span><small style={{fontSize:"10px",color:"#d5cdd9"}}>Indicative AUD price</small></Link>)}</div>
+        <p style={{color:"#c9c1cd",fontSize:"13px",lineHeight:1.6}}>Collection preview only. Stock, supplier fulfilment and shipping are not yet verified. No payments accepted.</p><Link href="/machine/demo-cqa-activewear" className="studio-button" style={{background:"#ff91cf",color:"#140b12"}}>Explore Activewear machine →</Link></div>
+      </div>
     </section>
     <div className="studio-feature-strip"><div className="studio-wrap"><span>01 <b>Branded storefront</b></span><span>02 <b>Owner workspace</b></span><span>03 <b>AI draft workers</b></span><span>04 <b>Guided setup</b></span></div></div>
 
