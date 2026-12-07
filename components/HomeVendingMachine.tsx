@@ -59,9 +59,8 @@ export default function HomeVendingMachine() {
         </header>
         <div className={styles.cabinet}>
           <aside className={styles.rail} aria-label="Machine controls">
-            <div className={styles.railBrand} aria-hidden="true"><i>Creative<br/>Quality</i><b>AUSTRALIA</b></div>
-            <div className={styles.mechanism} aria-hidden="true"><span>01</span><div className={styles.lights}><i/><i/><i/><i/></div></div>
-            <div className={styles.slot} aria-hidden="true"><span>SELECT</span><i/></div>
+            <div className={styles.mechanism} aria-hidden="true"><span data-selected={Boolean(active)}>{active ? "· ·" : "01"}</span><div className={styles.lights}><i/><i/><i/><i/></div></div>
+            <div className={styles.slot} aria-hidden="true"><i/></div>
             <button type="button" className={styles.push} aria-label="Push to browse Marketplace" aria-controls={compartmentId}
               aria-expanded={active === destinations[1]} onClick={event => open(destinations[1],event.currentTarget)}>PUSH</button>
             <div className={styles.collect} aria-hidden="true"><span>COLLECT</span><i/></div>
@@ -72,20 +71,18 @@ export default function HomeVendingMachine() {
             <div className={styles.hero}>
               <div className={styles.art} aria-hidden="true"/>
               <div className={styles.intro}>
-                <span className={styles.eyebrow}>CQA DIGITAL VENDING</span>
-                <h1 id="home-machine-title">On <em>demand.</em></h1>
+                <h1 id="home-machine-title">On demand</h1>
                 <p>Explore digital products and creator tools, or build your own branded storefront.</p>
                 <button className={styles.buildButton} type="button" aria-controls={compartmentId}
                   aria-expanded={active === destinations[0]} onClick={event => open(destinations[0],event.currentTarget)}>Build My Machine</button>
               </div>
-              <div className={styles.readout}><span>CQA / 01</span><strong>Machine preview</strong><a href="#machine-build-demo">How it works <span aria-hidden="true">→</span></a></div>
+              
             </div>
 
             <div className={styles.glass}>
-              <div className={styles.glassHeader}><strong>Digital Vending Machines</strong><span>SELECT / EXPLORE</span></div>
-              {shelves.map((shelf, i) => (
+              <div className={styles.glassHeader}><strong>Browse the machine</strong></div>
+              {shelves.map(shelf => (
                 <div className={styles.shelf} role="group" aria-label={shelf.title} key={shelf.title}>
-                  <span className={styles.shelfId} aria-hidden="true">0{i + 1}</span>
                   <div className={styles.tray}>
                     {shelf.items.map(({ name, href, icon }) => (
                       <Link className={styles.tile} href={href} key={name}>
@@ -97,7 +94,6 @@ export default function HomeVendingMachine() {
                 </div>
               ))}
               <div className={styles.shelf} role="group" aria-label="Featured Activewear shelf">
-                <span className={styles.shelfId} aria-hidden="true">03</span>
                 <Link className={styles.activewearBay} href="/marketplace#cqa-activewear" aria-label="Explore the CQA Activewear preview">
                   <span className={styles.bayCaption}><strong>CQA Activewear</strong><span>Range preview <span aria-hidden="true">→</span></span></span>
                   <span className={styles.packRow} aria-hidden="true">
@@ -125,7 +121,6 @@ export default function HomeVendingMachine() {
         </div>
         <footer className={styles.lower}>
           <a className={styles.dispenser} href="#machine-build-demo">Try the machine demo <span aria-hidden="true">↓</span></a>
-          <span>CQA / DIGITAL VENDING</span>
           <noscript><nav aria-label="CQA destinations" className={styles.fallbackNav}>
             {CQA_PRIMARY_NAV.map(item => <Link key={item.href} href={item.href}>{item.label}</Link>)}
             <Link href={destinations[0].href}>Build My Machine</Link>

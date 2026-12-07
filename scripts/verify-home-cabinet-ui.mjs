@@ -28,7 +28,9 @@ try {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     assert.equal((await page.goto(base.href)).status(), 200);
-    const cabinet = page.getByRole('region', { name: 'On demand.' });
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+    assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#101018');
+    const cabinet = page.getByRole('region', { name: 'On demand' });
     const bounds = await cabinet.boundingBox();
     assert.deepEqual([bounds.y, bounds.width].map(Math.round), [0, width]);
     assert.ok(bounds.height >= height, "Cabinet fills the first screen");
@@ -130,6 +132,21 @@ try {
     console.log(`PASS ${width}×${height}: homepage cabinet${width === 393 || width === 1440 ? ', four destinations, shopper and owner entry points, and Automations' : ''}`);
     await page.close();
   }
+  const theme = await browser.newPage({ colorScheme: 'light' });
+  await theme.goto(base.href);
+  assert.equal(await theme.locator('html').getAttribute('data-theme'), 'dark', 'Light OS does not change the CQA default');
+  await theme.getByRole('button', { name: 'Switch to light mode' }).click();
+  await theme.reload();
+  await theme.getByRole('button', { name: 'Switch to dark mode' }).waitFor();
+  assert.equal(await theme.locator('html').getAttribute('data-theme'), 'light', 'Explicit light choice survives reload');
+  await theme.evaluate(() => localStorage.removeItem('cqa-theme'));
+  await theme.reload();
+  assert.equal(await theme.locator('html').getAttribute('data-theme'), 'dark', 'Unknown or deleted choice falls back to dark');
+  await theme.close();
+  const noJS = await browser.newPage({ javaScriptEnabled: false, colorScheme: 'light' });
+  await noJS.goto(base.href);
+  assert.equal(await noJS.locator('html').getAttribute('data-theme'), 'dark');
+  await noJS.close();
   const owner = await browser.newPage({ viewport: { width: 393, height: 851 } });
   await owner.addInitScript(({ ownerId, fixtureHost }) => {
     const expire = Math.floor(Date.now() / 1000) + 3600;

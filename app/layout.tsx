@@ -1,6 +1,6 @@
 import { Analytics } from "@vercel/analytics/next";
 import Link from "next/link";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./ux-release.css";
 import "./cqa-reference.css";
@@ -16,11 +16,14 @@ import "./color-theme.css";
 import "./titanium-surfaces.css";
 import { NavBar } from "@/components/NavBar";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { CQA_DEFAULT_THEME, CQA_THEME_BOOT_SCRIPT, CQA_THEME_COLOURS } from "@/lib/cqa-theme";
 import { isNewCqaCheckoutAllowed } from "@/lib/cqa-launch-gate";
 
 // Keep the public fallback aligned with the domain attached to the production
 // Vercel project. Vercel still overrides this with NEXT_PUBLIC_SITE_URL when set.
 const siteUrl = "https://www.creativequalityaustralia.tech";
+
+export const viewport: Viewport = { themeColor: CQA_THEME_COLOURS[CQA_DEFAULT_THEME] };
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -61,8 +64,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-AU" data-theme="light" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: `(function(){var t="light";try{if(localStorage.getItem("cqa-theme")==="dark")t="dark"}catch(e){}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t})()` }} /></head>
+    <html lang="en-AU" data-theme={CQA_DEFAULT_THEME} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: CQA_THEME_BOOT_SCRIPT }} /></head>
       <body>
         <NavBar />
         {children}

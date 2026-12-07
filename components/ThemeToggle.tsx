@@ -1,17 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
 import styles from "./ThemeToggle.module.css";
-type Theme = "light" | "dark";
+import { applyCqaTheme, CQA_DEFAULT_THEME, CQA_THEME_KEY, resolveCqaTheme, type CqaTheme } from "@/lib/cqa-theme";
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>("light");
+  const [theme, setTheme] = useState<CqaTheme>(CQA_DEFAULT_THEME);
   useEffect(() => {
-    const sync = () => setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
-    sync();
+    const current = resolveCqaTheme(document.documentElement.dataset.theme ?? null);
+    applyCqaTheme(current);
+    setTheme(current);
     const storage = (event: StorageEvent) => {
-      if (event.key !== "cqa-theme" && event.key !== null) return;
-      const next = event.newValue === "dark" ? "dark" : "light";
-      document.documentElement.dataset.theme = next;
-      document.documentElement.style.colorScheme = next;
+      if (event.key !== CQA_THEME_KEY && event.key !== null) return;
+      const next = resolveCqaTheme(event.newValue);
+      applyCqaTheme(next);
       setTheme(next);
     };
     window.addEventListener("storage", storage);
@@ -19,9 +19,8 @@ export function ThemeToggle() {
   }, []);
   function toggle() {
     const next = theme === "light" ? "dark" : "light";
-    document.documentElement.dataset.theme = next;
-    document.documentElement.style.colorScheme = next;
-    try { localStorage.setItem("cqa-theme", next); } catch { /* The choice still works when storage is blocked. */ }
+    applyCqaTheme(next);
+    try { localStorage.setItem(CQA_THEME_KEY, next); } catch { /* The choice still works when storage is blocked. */ }
     setTheme(next);
   }
   return <button type="button" className={styles.toggle} onClick={toggle} aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`} aria-pressed={theme === "dark"} title={`Current theme: ${theme}`}>
