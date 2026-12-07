@@ -14,6 +14,7 @@ import "./creative-theme.css";
 import "./public-catalog-theme.css";
 import "./color-theme.css";
 import "./titanium-surfaces.css";
+import "./cqa-kiosk-unified.css";
 import { NavBar } from "@/components/NavBar";
 
 // Keep the public fallback aligned with the domain attached to the production
@@ -59,8 +60,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-AU" data-theme="light" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: `(function(){var t="light";try{if(localStorage.getItem("cqa-theme")==="dark")t="dark"}catch(e){}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t})()` }} /></head>
+    <html lang="en-AU" data-theme="dark" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: `(function(){var t="dark";try{if(localStorage.getItem("cqa-theme")==="light")t="light"}catch(e){}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t})()` }} /></head>
       <body>
         <NavBar />
         {children}
