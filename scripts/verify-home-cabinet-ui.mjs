@@ -30,12 +30,15 @@ try {
     assert.equal((await page.goto(base.href)).status(), 200);
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
     assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#101018');
-    const cabinet = page.getByRole('region', { name: 'On demand' });
+    const cabinet = page.getByRole('region', { name: 'Digital vending machine' });
     const bounds = await cabinet.boundingBox();
     assert.deepEqual([bounds.y, bounds.width].map(Math.round), [0, width]);
     assert.ok(bounds.height >= height, "Cabinet fills the first screen");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     assert.equal(await page.locator('.cqa-topbar').isVisible(), false);
+    const glass = await cabinet.locator('[data-cqa-glass]').boundingBox();
+    assert.ok(glass.height > bounds.height * .47, 'The glass cabinet takes up most of the machine');
+    assert.ok(glass.y < height * .43, 'The product shelves are visible on entry');
     const keys = cabinet.getByRole('group', { name: 'Choose a destination' });
     const buttons = await keys.getByRole('button').all();
     assert.equal(buttons.length, destinationLinks.length);
@@ -56,7 +59,10 @@ try {
     assert.ok(photo.width > 0 && photo.height > 0, 'Activewear artwork is visible on the featured shelf');
     await page.evaluate(() => scrollTo(0,0));
     const creatorShelf = cabinet.getByRole('group', { name: 'Creator shelf' });
-    assert.deepEqual(await creatorShelf.getByRole('link').allTextContents(), ['Digital products','AI workers','Machine collection']);
+    assert.equal(await creatorShelf.getByRole('link').count(), 3);
+    for (const name of ['Digital products','AI workers','Machine collection']) {
+      assert.equal(await creatorShelf.getByRole('link', { name, exact: true }).count(), 1);
+    }
     await cabinet.getByRole('button', { name: 'Push to browse Marketplace' }).click();
     assert.equal(await cabinet.getByRole('region', { name: 'Marketplace' }).getByRole('link').getAttribute('href'), '/marketplace');
     await page.keyboard.press('Escape');

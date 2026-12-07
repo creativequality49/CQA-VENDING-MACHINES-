@@ -45,9 +45,9 @@ export default function HomeVendingMachine() {
     <section className={styles.stage} data-theme-art aria-labelledby="home-machine-title" onKeyDown={(event) => {
       if (event.key === "Escape" && active) close();
     }}>
-      <div className={styles.machine}>
+      <div className={styles.machine} data-cqa-cabinet>
         <header className={styles.marquee}>
-          <div className={styles.brand}><strong>CQA</strong><span>CREATIVE QUALITY<br/>AUSTRALIA</span></div>
+          <div className={styles.brand}><strong>CQA</strong><span>Creative Quality Australia</span></div>
           <div className={styles.keys} role="group" aria-label="Choose a destination">
             {CQA_PRIMARY_NAV.map(entry => {
               const item = destinations.find(candidate => candidate.href === entry.href);
@@ -59,35 +59,32 @@ export default function HomeVendingMachine() {
         </header>
         <div className={styles.cabinet}>
           <aside className={styles.rail} aria-label="Machine controls">
+            <div className={styles.railTop} aria-hidden="true"><span/><span/></div>
             <div className={styles.mechanism} aria-hidden="true"><span data-selected={Boolean(active)}>{active ? "· ·" : "01"}</span><div className={styles.lights}><i/><i/><i/><i/></div></div>
             <div className={styles.slot} aria-hidden="true"><i/></div>
             <button type="button" className={styles.push} aria-label="Push to browse Marketplace" aria-controls={compartmentId}
               aria-expanded={active === destinations[1]} onClick={event => open(destinations[1],event.currentTarget)}>PUSH</button>
-            <div className={styles.collect} aria-hidden="true"><span>COLLECT</span><i/></div>
+
             <span className={styles.status} aria-hidden="true">PREVIEW</span>
           </aside>
 
           <div className={styles.display}>
-            <div className={styles.hero}>
-              <div className={styles.art} aria-hidden="true"/>
-              <div className={styles.intro}>
-                <h1 id="home-machine-title">On demand</h1>
-                <p>Explore digital products and creator tools, or build your own branded storefront.</p>
-                <button className={styles.buildButton} type="button" aria-controls={compartmentId}
-                  aria-expanded={active === destinations[0]} onClick={event => open(destinations[0],event.currentTarget)}>Build My Machine</button>
-              </div>
-              
+            <div className={styles.facade}>
+              <h1 id="home-machine-title">Digital vending machine</h1>
+              <button className={styles.buildButton} type="button" aria-controls={compartmentId}
+                aria-expanded={active === destinations[0]} onClick={event => open(destinations[0],event.currentTarget)}>Build My Machine</button>
             </div>
 
-            <div className={styles.glass}>
-              <div className={styles.glassHeader}><strong>Browse the machine</strong></div>
-              {shelves.map(shelf => (
+            <div className={styles.glass} data-cqa-glass>
+              <div className={styles.handle} aria-hidden="true"/>
+              {shelves.map((shelf, row) => (
                 <div className={styles.shelf} role="group" aria-label={shelf.title} key={shelf.title}>
                   <div className={styles.tray}>
-                    {shelf.items.map(({ name, href, icon }) => (
+                    {shelf.items.map(({ name, href, icon }, column) => (
                       <Link className={styles.tile} href={href} key={name}>
-                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d={icon}/></svg>
-                        <span>{name}</span>
+                        <span className={styles.box} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d={icon}/></svg></span>
+                        <span className={styles.coils} aria-hidden="true"><i/><i/><i/></span>
+                        <span className={styles.shelfLabel}><small aria-hidden="true">{String.fromCharCode(65 + row)}{column + 1}</small><b>{name}</b></span>
                       </Link>
                     ))}
                   </div>
@@ -120,7 +117,7 @@ export default function HomeVendingMachine() {
           </div>}
         </div>
         <footer className={styles.lower}>
-          <a className={styles.dispenser} href="#machine-build-demo">Try the machine demo <span aria-hidden="true">↓</span></a>
+          <a className={styles.dispenser} href="#machine-build-demo"><span aria-hidden="true" className={styles.hatchLabel}>Collect</span><span>Try the machine demo <span aria-hidden="true">↓</span></span></a>
           <noscript><nav aria-label="CQA destinations" className={styles.fallbackNav}>
             {CQA_PRIMARY_NAV.map(item => <Link key={item.href} href={item.href}>{item.label}</Link>)}
             <Link href={destinations[0].href}>Build My Machine</Link>
