@@ -1,5 +1,6 @@
 "use client";
 
+import { PrivateJarvisCard } from "@/components/PrivateJarvisCard";
 import dashboardStyles from "./dashboard.module.css";
 import { WorkspaceConstellation } from "@/components/WorkspaceConstellation";
 
@@ -218,6 +219,8 @@ export default function OwnerDashboardPage() {
         { id: "settings", label: "Machine setup", href: "/owner/setup", description: "Edit your business machine" },
       ]} />
       </div>
+
+      <PrivateJarvisCard userId={userId} />
 
       <section className="grid grid-3" style={{ marginBottom: "1rem" }}>
         <article className="glass-card" style={{ padding: "1rem" }}><span className="eyebrow">OFFERS</span><h2>{offers.length}</h2><p className="small">Products, services and bookings configured.</p></article>

@@ -1,0 +1,3 @@
+# Private Jarvis Workspace 002
+
+Set server-only CQA_JARVIS_FOUNDER_USER_ID to the verified founder Supabase auth user UUID in Preview. Unset denies everyone. Never use NEXT_PUBLIC or a role/email wildcard. The dashboard card is returned only after server-side bearer verification. Jarvis opens separately and must enforce its own independent access; this does not implement SSO or protect the external origin. Do not enable production until founder, other owner, customer, anonymous, invalid token, unset config and direct Jarvis origin access are tested. Workspace 001 and shared Jarvis infrastructure must remain untouched.
