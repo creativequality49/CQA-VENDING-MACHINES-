@@ -1,0 +1,24 @@
+/* CQA shared dark surfaces and reference kiosk finishes. Loaded last. */
+html[data-theme=dark],html[data-theme=dark] main.cqa-titanium{--theme-page:#09090c;--theme-surface:#151419;--theme-soft:#211e26;--theme-text:#f5f2f6;--theme-muted:#c1bac7;--theme-border:#3c3642;--theme-accent:#ff86cd;--theme-accent-soft:#382035;--theme-positive:#8de2ad;--pink:#ff2d8d;color-scheme:dark}
+html[data-theme=dark] .site-header{background:#0c0b10!important;border-color:#38313d!important;color:#f5f2f6!important}
+html[data-theme=dark] :is(.cqa-desktop-links,.cqa-menu-panel,.mobile-dock,.cqa-dashboard-link){color:#f5f2f6!important;background-color:#151419!important}
+html[data-theme=dark] main :is(.button.primary,.studio-button,.neon-enter-button,[class*="_primary"]):not([data-theme-art] *){background:#f58acb!important;color:#150a13!important;border-color:#f58acb!important}
+html[data-theme=dark] main :is(.studio-kicker,.eyebrow,[class*="_kicker"],.studio-text-link,.studio-button-secondary){color:#ff9bd9!important}
+html[data-theme=dark] main.cqa-titanium :is(.automation-hero,.cqa-launch-form,.automation-offer,.automation-process article,.cqa-wizard-panel,.cqa-launch-stepper,.studio-collection-card,.neon-plan,[class*="marketplace_card"]){background:#151419!important;border-color:#493d4b!important}
+html[data-theme=dark] main :is(.cqa-worker-cabinet,.cqvm-cabinet){background:linear-gradient(145deg,#3b333f,#09090c 35%,#211b24)!important;border-color:#8e7189!important}
+html[data-theme] main :is(.machine-detail-shell,.neon-machine){background:linear-gradient(145deg,#5a535e,#111017 10%,#030305 65%,#34313b)!important;border:2px solid #77717e!important;border-radius:26px!important;box-shadow:inset 0 0 0 5px #1b1820,0 20px 45px #0009!important}
+html[data-theme] main :is(.machine-detail-rail,.neon-machine-rail){background:#09080b!important;color:#f8d9ee!important;border-color:#ff6fc6!important;box-shadow:4px 0 16px #ff2d8d55!important}
+html[data-theme] main :is(.machine-detail-main,.neon-machine-main){background:#09090d!important;color:#fff!important}
+html[data-theme] main :is(.machine-detail-header h1,.neon-machine-header h2,.machine-detail-screen strong,.screen-title){color:#fff!important}
+html[data-theme] main :is(.machine-detail-screen,.neon-machine-screen):not(.has-media){background:linear-gradient(135deg,#30192d,#08080d)!important;color:#fff!important}
+html[data-theme] main :is(.machine-offer-bay,.neon-product-bay){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px!important;background:#050507!important;border:1px solid #4b414e!important;box-shadow:none!important}
+html[data-theme] main :is(.machine-offer-slot,.neon-product-slot){--edge:#ff79ca;min-width:0;background:linear-gradient(155deg,#2b1728,#08080c 65%)!important;border:1px solid var(--edge)!important;border-radius:14px!important;color:#fff!important;box-shadow:inset 0 0 0 3px #ffffff0b,0 0 12px color-mix(in srgb,var(--edge) 30%,transparent)!important;padding:clamp(10px,2vw,20px)!important;overflow-wrap:anywhere}
+html[data-theme] main :is(.machine-offer-slot,.neon-product-slot):nth-child(3n+2){--edge:#b4b2be;background:linear-gradient(155deg,#28272e,#08080c 65%)!important}
+html[data-theme] main :is(.machine-offer-slot,.neon-product-slot):nth-child(3n){--edge:#5ec8ff;background:linear-gradient(155deg,#142a3d,#08080c 65%)!important}
+html[data-theme] main :is(.machine-offer-slot,.neon-product-slot) :is(h2,strong,p,small,.slot-type){color:#f1edf4!important}
+html[data-theme] main :is(.machine-offer-slot,.neon-product-slot) :is(.slot-price,.slot-number,.slot-icon){color:var(--edge)!important}
+html[data-theme] main .machine-offer-slot .neon-enter-button{background:var(--edge)!important;color:#101016!important;border-color:var(--edge)!important}
+html[data-theme] main .machine-offer-slot button:disabled{opacity:.55;cursor:not-allowed}
+html[data-theme=dark] main :is(.studio-example,.studio-example-offers>div){border-color:#79536f;background-color:#100d14}
+@media(max-width:760px){html[data-theme] main :is(.machine-offer-bay,.neon-product-bay){grid-template-columns:1fr;gap:12px!important}html[data-theme] main .machine-detail-shell{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html[data-theme]{scroll-behavior:auto}}

@@ -7,7 +7,8 @@
   ],
   "git": {
     "deploymentEnabled": {
-      "design/fullscreen-home-cabinet": false
+      "design/fullscreen-home-cabinet": false,
+      "qa/preview-isolation-preflight": false
     }
   }
 }

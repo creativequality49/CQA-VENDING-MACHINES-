@@ -52,3 +52,25 @@ Primary references: [Auth.js advisory](https://github.com/advisories/GHSA-7rqj-j
 The existing `scripts/verify-marketplace-integration.mjs` was run and returned `blocked / missing-configuration`. Its read-only and expiry probes cannot, by themselves, prove checkout, webhook or refund success. No synthetic webhook, redirect, mock, build result or empty health advisory was counted as genuine payment-to-delivery proof.
 
 No live billing change, checkout approval, Production deployment, Production migration, credential deletion, or customer-data copying was performed in this run. This draft PR is not release-ready.
+
+## Read-only runner: hosted safety preflight
+
+Before sending any fixture credentials, `--verify-read-only` checks the deployment's
+unauthenticated `/api/health` diagnostics without following redirects. Continue only
+when the deployment identifies itself as Preview, both database bindings and the
+isolation acknowledgement match the designated test project, Stripe confirms the
+designated sandbox account, and private-storage bindings are present with no public
+URL configured. A missing/protected health response fails closed. The runner does
+not change Preview protection.
+
+These diagnostics do not verify the deployed commit, the actual bucket visibility,
+or any payment, webhook, delivery or refund event. Verify the exact deployment
+and bucket independently. A failed unrelated health component may leave HTTP 503
+even when isolation is confirmed; the read-only runner is not the checkout gate.
+
+On 6 December 2026, the [homepage design Preview](https://cqa-vending-machines-jobq8vinm-creativequality.vercel.app/)
+reported HTTP 503 with correct server/browser database mappings but no isolation
+acknowledgement, invalid Stripe configuration, an unsuccessful webhook route
+check, missing Connect signing secret, missing private storage bindings and a
+configured public storage URL, and missing email configuration. Treat that
+deployment as a design Preview only. No authenticated fixture tests were attempted.
