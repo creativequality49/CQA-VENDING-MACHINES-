@@ -14,7 +14,7 @@ const activewearPreview=loadTypedModule('lib/cqa-activewear-preview.ts');
 function pageFor(data, error = null) {
  const queries=[];
  const q={select(){return q},eq(key,value){queries.push([key,value]);return q},order(){return q},async limit(){return {data,error}}};
- const mocks={'next/link':{default:'Link'},'next/image':{default:'Image'},'@/lib/cqa-activewear-preview':activewearPreview,'./marketplace.module.css':{default:{}},'react/jsx-runtime':{jsx,jsxs:jsx},'@/lib/cqa-marketplace':{getPublicSupabaseClient:()=>({from:()=>q}),DEMO_MACHINES:[{id:'demo',slug:'demo-store',business:{name:'Example only'}}]}};
+ const mocks={'next/link':{default:'Link'},'next/image':{default:'Image'},'@/lib/cqa-activewear-preview':activewearPreview,'./marketplace.module.css':{default:{}},'@/components/MachineHousing':{MachineHousing:({children})=>jsx('div',{children})},'react/jsx-runtime':{jsx,jsxs:jsx},'@/lib/cqa-marketplace':{getPublicSupabaseClient:()=>({from:()=>q}),DEMO_MACHINES:[{id:'demo',slug:'demo-store',business:{name:'Example only'}}]}};
  return {page:loadTypedModule('app/marketplace/page.tsx',mocks).default,queries};
 }
 const machine={id:'store',slug:'haircare',title:'Hair care',subtitle:'Products from a real merchant',business:{name:'Test Hair',category:'Beauty',location_text:'Australia'},offers:[{id:'active',name:'Shampoo',price_cents:2900,currency:'aud',active:true},{id:'inactive',name:'Archived secret listing',price_cents:9900,currency:'aud',active:false}]};

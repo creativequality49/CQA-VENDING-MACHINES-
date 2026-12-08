@@ -27,6 +27,7 @@ for(const configured of [false,true]){
   '@/lib/cqa-offer-art':artwork,
   '@/lib/cqa-cabinet-offers':shelves,
   '@/components/NeonOffer.module.css':{__esModule:true,default:{card:'neon-card'}},
+  '@/components/MachineHousing':{MachineHousing:({children})=>React.createElement('div',null,children)},
   './digital-products.css':{},
  });
  const html=renderToStaticMarkup(React.createElement(page.default));
