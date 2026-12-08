@@ -9,3 +9,11 @@
 .page :global(.eyebrow) { color: #b8e1e9; }
 @media(max-width:760px) { .page { padding-inline: 16px; } }
 @media(prefers-reduced-motion:reduce) { .page * { transition:none!important; } }
+
+.management { margin-bottom: 1rem; }
+.managementGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.managementGrid > article { display: flex; flex-direction: column; align-items: flex-start; padding: 1rem; }
+.managementGrid h3 { margin: 0; }
+.managementGrid a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: .2em; }
+.page :is([id="workspace-billing"],[id="ai-workforce"]) { scroll-margin-top: 7rem; }
+@media(max-width:640px) { .managementGrid { grid-template-columns: 1fr; } }

@@ -16,6 +16,9 @@ export default function AutomationsPage() {
   const launchApproved = isCqaLiveCatalogCheckoutAllowed();
   const packages = CQA_AUTOMATION_OFFERS.filter((item) => item.category === "package");
   const specialist = CQA_AUTOMATION_OFFERS.filter((item) => item.category === "worker" || item.category === "industry");
+  const toCard = (offer: (typeof CQA_AUTOMATION_OFFERS)[number]) => ({
+    id: offer.id, name: offer.name, first: firstPaymentAud(offer)!, monthly: offer.monthlyAud!, summary: offer.features[0],
+  });
   const custom = CQA_AUTOMATION_OFFERS.find((item) => item.category === "custom");
 
   const renderOffer = (offer: (typeof CQA_AUTOMATION_OFFERS)[number], featured = false) => {
@@ -26,9 +29,9 @@ export default function AutomationsPage() {
         <h3>{offer.name}</h3>
         <p className="automation-description">{offer.description}</p>
         <div className="automation-price">
-          <strong><Money value={offer.setupAud!} /> setup</strong>
-          <div className="small">+ <Money value={offer.monthlyAud!} /> / month</div>
-          <div className="automation-first-payment">{launchApproved ? "First checkout:" : "Proposed first payment:"} <strong><Money value={first!} /></strong> AUD, then <Money value={offer.monthlyAud!} /> monthly{launchApproved ? "." : " after launch approval."}</div>
+          <div className="automation-first-payment">{launchApproved ? "First checkout:" : "Proposed first payment:"} <strong><Money value={first!} /></strong> AUD</div>
+          <div className="small"><Money value={offer.setupAud!} /> setup + <Money value={offer.monthlyAud!} /> for month one</div>
+          <div className="small">Then <Money value={offer.monthlyAud!} /> AUD per month</div>
         </div>
         <ul className="automation-features">
           {offer.features.map((feature) => <li key={feature}><span aria-hidden="true">✓</span>{feature}</li>)}
@@ -41,10 +44,13 @@ export default function AutomationsPage() {
   return (
     <main className="container cqa-automation-page cqa-titanium">
       <section id="packages" className="automation-section" style={{marginTop:0}}>
-        <span className="eyebrow">CQA AUTOMATION MARKETPLACE</span>
-        <h1 style={{fontSize:"clamp(1.65rem,4vw,3rem)",margin:".5rem 0"}}>Choose your automation.</h1>
-        <p className="small" style={{color:"#d0dce8"}}>{launchApproved ? "Confirm scope, compatibility and delivery timing before checkout." : "Prelaunch · Purchases paused. Register interest without payment or subscription commitment while delivery and access are verified."}</p>
-        <AutomationTerminal label="CORE PACKAGES" items={packages.map(offer=>({id:offer.id,name:offer.name,setup:offer.setupAud!,monthly:offer.monthlyAud!}))}>{packages.map(offer=>renderOffer(offer))}</AutomationTerminal>
+        <header className="cqa-page-intro">
+          <span className="eyebrow">CQA BUSINESS TOOLS</span>
+          <h1>Automations</h1>
+          <p>Choose a package for the work you want to automate. Review what’s included, the first payment and the ongoing monthly cost.</p>
+        </header>
+        {!launchApproved && <div className="cqa-status-strip"><strong>Preview only. Live purchases are paused.</strong><p>You can register interest without paying or starting a subscription.</p></div>}
+        <AutomationTerminal label="CORE PACKAGES" items={packages.map(toCard)}>{packages.map(offer=>renderOffer(offer))}</AutomationTerminal>
         <div className="automation-actions"><a href="#specialists" className="button ghost">Explore specialist workers</a><Link href="/contact" className="button ghost">Request a Custom Build</Link></div>
         <p className="small">Confirm scope, tool compatibility and delivery timing with CQA before purchase.</p>
       </section>
@@ -58,7 +64,7 @@ export default function AutomationsPage() {
       <section id="specialists" className="automation-section">
         <span className="eyebrow">SPECIALIST AUTOMATIONS</span>
         <h2>Add only the operational capacity your business needs.</h2>
-        <AutomationTerminal label="SPECIALIST AUTOMATIONS" items={specialist.map(offer=>({id:offer.id,name:offer.name,setup:offer.setupAud!,monthly:offer.monthlyAud!}))}>{specialist.map(offer=>renderOffer(offer))}</AutomationTerminal>
+        <AutomationTerminal label="SPECIALIST AUTOMATIONS" items={specialist.map(toCard)}>{specialist.map(offer=>renderOffer(offer))}</AutomationTerminal>
       </section>
 
       {custom ? (

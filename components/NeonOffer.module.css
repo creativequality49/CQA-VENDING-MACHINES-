@@ -1,0 +1,16 @@
+.card {
+  --edge: #f48bc6;
+  --halo: #ef5ba438;
+  --tone: #37213a;
+  min-width: 0;
+  color: #fff4fa;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  background: linear-gradient(153deg, var(--tone), #14131d 72%);
+  box-shadow: 0 0 8px var(--halo), inset 0 0 0 2px #0d0c16, inset 0 0 12px var(--halo);
+}
+.card:nth-child(3n+2) { --edge: #d4cedf; --halo: #ccbfe225; --tone: #302d3b; }
+.card:nth-child(3n+3) { --edge: #8ee4fa; --halo: #45cdeb32; --tone: #193541; }
+.card:hover,.card[aria-pressed="true"] { box-shadow: 0 0 12px var(--halo), inset 0 0 0 2px var(--edge); }
+.card:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.card b { color: var(--edge); font-variant-numeric: tabular-nums; }

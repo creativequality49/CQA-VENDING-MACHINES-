@@ -1,7 +1,6 @@
 "use client";
 
 import dashboardStyles from "./dashboard.module.css";
-import { WorkspaceConstellation } from "@/components/WorkspaceConstellation";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { hasIncludedCqaWorker } from "@/lib/cqa-worker-access";
@@ -207,17 +206,33 @@ export default function OwnerDashboardPage() {
         {error ? <div role="alert" style={{ marginTop: "1rem", padding: ".75rem", border: "1px solid rgba(255,70,100,.4)", borderRadius: 10 }}>{error}</div> : null}
       </section>
 
-      <div style={{ marginBottom: "1rem" }}>
-      <Link className="button primary" href="/owner/operations">Open sales, stock & delivery overview →</Link>
-      <WorkspaceConstellation nodes={[
-        { id: "store", label: "Storefront", href: machine ? `/machine/${machine.slug}` : "/owner/setup", description: "Open your business storefront" },
-        { id: "orders", label: "Orders", href: "/owner/orders", description: "Customer briefs and fulfilment" },
-        { id: "files", label: "Private files", href: "/owner/marketplace-upload", description: "Manage protected product files" },
-        { id: "connections", label: "Connections", href: "/owner/integrations", description: "Manage your service integrations" },
-        { id: "workers", label: "AI workers", href: "/workers", description: "Explore available AI workers" },
-        { id: "settings", label: "Machine setup", href: "/owner/setup", description: "Edit your business machine" },
-      ]} />
-      </div>
+      <section aria-labelledby="manage-workspace-title" className={dashboardStyles.management}>
+        <h2 id="manage-workspace-title">Manage your workspace</h2>
+        <div className={dashboardStyles.managementGrid}>
+          <article className="glass-card">
+            <h3>My machine</h3><p className="small">Edit your storefront, offers and private files.</p>
+            <Link href="/owner/setup">Machine builder</Link>
+            <Link href="/owner/products">Products &amp; delivery</Link>
+            <Link href="/owner/marketplace-upload">Private product files</Link>
+            {machine?.status === "live" ? <Link href={`/machine/${machine.slug}`}>View live storefront</Link> : null}
+          </article>
+          <article className="glass-card">
+            <h3>Sales &amp; fulfilment</h3><p className="small">See orders, stock and what needs attention.</p>
+            <Link href="/owner/orders">Orders &amp; dispatch</Link>
+            <Link href="/owner/operations">Sales &amp; stock overview</Link>
+          </article>
+          <article className="glass-card">
+            <h3>AI &amp; automations</h3><p className="small">Manage draft workers and business workflows.</p>
+            <a href="#ai-workforce">AI workforce &amp; access</a>
+            <Link href="/owner/automations">Manage automations</Link>
+          </article>
+          <article className="glass-card">
+            <h3>Billing &amp; connections</h3><p className="small">Manage your plan and connected services.</p>
+            <a href="#workspace-billing">Plan &amp; payments</a>
+            <Link href="/owner/integrations">Connected services</Link>
+          </article>
+        </div>
+      </section>
 
       <section className="grid grid-3" style={{ marginBottom: "1rem" }}>
         <article className="glass-card" style={{ padding: "1rem" }}><span className="eyebrow">OFFERS</span><h2>{offers.length}</h2><p className="small">Products, services and bookings configured.</p></article>
@@ -225,7 +240,7 @@ export default function OwnerDashboardPage() {
         <article className="glass-card" style={{ padding: "1rem" }}><span className="eyebrow">AI WORKERS</span><h2>{activePlan && ["pro", "elite"].includes(planSubscription?.plan || "") ? 3 : enabledWorkerIds.size}</h2><p className="small">Operational workers enabled.</p></article>
       </section>
 
-      <section className="grid grid-2" style={{ marginBottom: "1rem" }}>
+      <section id="workspace-billing" className="grid grid-2" style={{ marginBottom: "1rem" }}>
         <article className="glass-card" style={{ padding: "1.25rem" }}>
           <span className="eyebrow">CQA MACHINE BILLING</span>
           <h2>{planDefinition?.name || business.plan.toUpperCase()} plan</h2>

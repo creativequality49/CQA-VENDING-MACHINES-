@@ -110,7 +110,7 @@ function LoginForm() {
 
   return (
     <section className={styles.formCard}>
-      <div style={{ marginBottom: "1.25rem" }}>
+      <div className="cqa-page-intro">
         <span className="eyebrow">{customerAccess ? "CQA CUSTOMER ACCESS" : "CQA BUSINESS OWNER ACCESS"}</span>
         <h1 className={styles.title}>{customerAccess ? mode === "login" ? "Welcome back" : "Create your customer account" : mode === "login" ? "Enter your workspace" : "Create your owner account"}</h1>
         <p className="small" style={{ margin: 0 }}>{customerAccess ? "Your purchases, project briefs and private deliveries, together in one secure workspace." : "Manage your CQA business machine, offers, bookings, AI workers and launch status."}</p>
@@ -139,7 +139,7 @@ function LoginForm() {
 
       <div style={{ display: "flex", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap", marginTop: "1.2rem" }}>
         <Link className="text-link" href="/reset-password">Forgot password?</Link>
-        <Link className="text-link" href="/">← Back to CQA</Link>
+        <Link className="text-link" href="/workspace">← My Dashboard</Link>
         <Link className="text-link" href="/pricing">View plans</Link>
       </div>
     </section>

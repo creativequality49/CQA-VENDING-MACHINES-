@@ -1,6 +1,8 @@
 import Link from "next/link";
 import PlanTerminal from "@/components/PlanTerminal";
-import styles from "./titanium-machine.module.css";
+import { getCabinetShelves } from "@/lib/cqa-cabinet-offers";
+import HomeVendingMachine from "@/components/HomeVendingMachine";
+import { isNewCqaCheckoutAllowed } from "@/lib/cqa-launch-gate";
 import StorefrontExample from "@/components/StorefrontExample";
 import WorkerShowcase from "@/components/WorkerShowcase";
 import MachineBuildDemo from "@/components/MachineBuildDemo";
@@ -15,30 +17,12 @@ const steps = [
 
 export default function HomePage() {
   return <main className="studio-page">
-    <section data-theme-art className={styles.stage} aria-label="CQA digital vending machine">
-      <div className={styles.cabinet}>
-        <header className={styles.heading}>
-          <span>CREATIVE QUALITY AUSTRALIA</span>
-          <h1>CQA <em>Vending Machines</em></h1>
-          <p>Your business. Inside a machine.</p>
-        </header>
-        <nav className={styles.bays} aria-label="Explore CQA">
-          {[
-            ["01", "Build a machine", "Create your free branded preview", "/onboarding?plan=pro", "M4 4h16v16H4z M8 8h8v8H8z"],
-            ["02", "Marketplace", "Explore digital offers", "/marketplace", "M3 4h2l3 12h10l3-9H6 M9 20h.01 M18 20h.01"],
-            ["03", "AI workforce", "Meet your draft workers", "/workers", "M5 7h14v12H5z M12 3v4 M9 12h.01 M15 12h.01 M9 16h6"],
-            ["04", "Automations", "Explore business workflows", "/automations", "M4 4h6v6H4z M14 14h6v6h-6z M10 7h7v7 M7 10v7h7"],
-            ["05", "Digital vault", "Explore your digital library", "/vault", "M3 5h18v14H3z M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8 M12 10v4"],
-            ["06", "Machine collection", "Find your starting point", "/machines", "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z"]
-          ].map(([code,title,description,href,path]) => <Link key={code} href={href} className={styles.bay}>
-            <span className={styles.code}>{code}</span>
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d={path}/></svg>
-            <strong>{title}</strong><span>{description}</span><span className={styles.arrow} aria-hidden="true">↗</span>
-          </Link>)}
-        </nav>
-        <footer className={styles.terminal}><span>FREE DESIGN PREVIEW · NO PAYMENT TO EXPLORE</span><Link href="/pricing">Compare plans ↗</Link></footer>
+    <HomeVendingMachine shelves={getCabinetShelves()} />
+    {!isNewCqaCheckoutAllowed() && (
+      <div className="studio-feature-strip">
+        <div className="studio-wrap"><Link href="/founding-customers">Customer launch checks are in progress · Register founding-customer interest →</Link></div>
       </div>
-    </section>
+    )}
     <div className="studio-feature-strip"><div className="studio-wrap"><span>01 <b>Branded storefront</b></span><span>02 <b>Owner workspace</b></span><span>03 <b>AI draft workers</b></span><span>04 <b>Guided setup</b></span></div></div>
 
     <section className="studio-section studio-wrap">
