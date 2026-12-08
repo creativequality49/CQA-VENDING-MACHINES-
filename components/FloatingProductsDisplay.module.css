@@ -1,0 +1,149 @@
+.stage {
+  position: relative;
+  min-height: 100vh;
+  background: #0f1216;
+  color: #f5f0e6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4rem 1.5rem 6rem;
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 3rem;
+  text-align: left;
+  z-index: 2;
+}
+
+.monogram {
+  color: #5eead4;
+  flex-shrink: 0;
+}
+
+.brand {
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.header h1 {
+  font-size: 2.4rem;
+  font-weight: 500;
+  margin: 0.25rem 0;
+  line-height: 1.1;
+}
+
+.header h1 em {
+  font-style: italic;
+  color: #5eead4;
+}
+
+.header p {
+  margin: 0;
+  opacity: 0.8;
+}
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 900px;
+  margin: 2rem 0 4rem;
+  z-index: 1;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(94, 234, 212, 0.25);
+  border-radius: 12px;
+  padding: 1.25rem 1rem;
+  backdrop-filter: blur(8px);
+  transform: translateY(0);
+  animation: float 6s ease-in-out infinite;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-8px);
+  border-color: #5eead4;
+}
+
+.cardInner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.category {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5eead4;
+  opacity: 0.8;
+}
+
+.price {
+  font-size: 1.1rem;
+  font-weight: 500;
+  margin-top: 0.5rem;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 480px;
+  z-index: 2;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.tabs button {
+  background: transparent;
+  border: 1px solid rgba(245, 240, 230, 0.3);
+  color: #f5f0e6;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.tabActive {
+  background: rgba(94, 234, 212, 0.15) !important;
+  border-color: #5eead4 !important;
+}
+
+.select {
+  background: #5eead4;
+  color: #0f1216;
+  padding: 0.85rem 2rem;
+  border-radius: 999px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: transform 0.2s ease;
+}
+
+.select:hover {
+  transform: translateY(-2px);
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@media (max-width: 640px) {
+  .header h1 { font-size: 1.8rem; }
+  .products { grid-template-columns: repeat(2, 1fr); }
+}
