@@ -10,15 +10,20 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
   return (
     <main className="container neon-pricing-page cqa-offer-page cqa-mobile-pricing studio-pricing cqa-titanium" style={{ paddingTop: "2.5rem", paddingBottom: "4rem" }}>
       <style>{`@media(max-width:700px){.cqa-mobile-pricing{padding-top:1rem!important}.cqa-mobile-pricing .pricing-neon-hero{padding:1.1rem!important}.cqa-mobile-pricing .pricing-neon-hero h1{font-size:2rem}.cqa-mobile-pricing .pricing-plan-grid{display:grid;grid-template-columns:1fr;gap:1rem}.cqa-mobile-pricing .neon-plan{min-width:0;width:100%;padding:1.2rem!important}.cqa-mobile-pricing .neon-enter-button{display:flex;justify-content:center;text-align:center;width:100%}.cqa-mobile-pricing .plan-display strong{font-size:2.3rem}}`}</style>
-      {!launchApproved ? <aside className="glass-card" style={{ padding: "1.25rem", marginBottom: "1.5rem" }}><strong>Customer launch is not yet approved.</strong><p>Explore the plans and free preview while we finish verification. New live checkouts are paused.</p><Link href="/founding-customers" className="button primary">Register early interest →</Link></aside> : null}
-      <section className="marketplace-neon-hero pricing-neon-hero">
+      <section className="marketplace-neon-hero pricing-neon-hero cqa-page-intro cqa-page-intro-split">
         <div>
-          <span className="eyebrow">YOUR BUSINESS. OPEN 24/7.</span>
-          <h1>Choose your digital vending machine.</h1>
-          <p>Give customers one place to browse your offers, buy, request a booking and get in touch. Start with a monthly plan, or choose the Pro Launch Package for help putting your machine together.</p>
+          <span className="eyebrow">MACHINE PLANS · AUD</span>
+          <h1>Choose your machine plan.</h1>
+          <p>Compare monthly plans for your branded storefront. Preview a machine for free, or ask CQA to help with setup.</p>
         </div>
         <div className="marketplace-live-panel"><MachineArtwork variant="scene" priority /></div>
       </section>
+      {!launchApproved ? (
+        <aside className="cqa-status-strip" aria-label="Launch status">
+          <div><strong>Preview is free. Live checkout is paused.</strong><p>Browse plans and build a sample machine while we finish testing.</p></div>
+          <Link href="/founding-customers" className="button ghost">Register early interest</Link>
+        </aside>
+      ) : null}
       <PlanTerminal key={plan ?? "default"} initialPlan={plan} plans={CQA_PLANS}/>
       <section className="glass-card" style={{ padding: "1.25rem", marginTop: "1.5rem" }}><span className="eyebrow">OPTIONAL EXPERT HELP</span><h2>Prefer CQA to build it with you?</h2><p>Keep the self-service machine builder free to preview, or request premium setup, custom automation and AI worker implementation. An enquiry does not charge you.</p><div style={{ display: "flex", flexWrap: "wrap", gap: ".75rem" }}><Link href="/contact?service=premium-setup" className="button primary">Request Premium Setup</Link><Link href="/workers" className="button ghost">Explore AI Workers</Link><Link href="/automations" className="button ghost">Compare Automation Packages</Link></div></section>
       <section className="cqa-launch-package glass-card" aria-labelledby="launch-package-title">

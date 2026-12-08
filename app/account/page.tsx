@@ -126,7 +126,7 @@ export default function AccountPage() {
       logout={() => void session.logout()}
       loggingOut={session.loggingOut}
     >
-      <header className={styles.pageHeading}>
+      <header className={`${styles.pageHeading} cqa-page-intro`}>
         <div>
           <span className={styles.eyebrow}>MY ACCOUNT</span>
           <h1>Your purchases</h1>

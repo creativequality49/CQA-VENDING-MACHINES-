@@ -10,7 +10,7 @@ export function PolicyPage({ title, introduction, sections }: {
 }) {
   return (
     <main className="container" style={{ paddingTop: "3rem", paddingBottom: "7rem", maxWidth: 900 }}>
-      <header>
+      <header className="cqa-page-intro">
         <span className="eyebrow">CREATIVE QUALITY AUSTRALIA · ABN 50 752 160 542</span>
         <h1>{title}</h1>
         <p className="small" style={{ lineHeight: 1.8 }}>{introduction}</p>

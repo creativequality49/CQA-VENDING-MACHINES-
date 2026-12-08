@@ -64,14 +64,14 @@ function ContactForm() {
   const label = isActivewear ? "CQA Activewear" : isSupport ? "Customer Support" : service === "premium-setup" ? "Premium Setup & Automations" : service === "ai-readiness-audit" ? "AI Readiness Audit" : service.replaceAll("-", " ");
   return (
     <div className="grid grid-2" style={{ alignItems: "start" }}>
-      <section>
-        <span className="eyebrow">{isActivewear ? "CQA ACTIVEWEAR PREVIEW" : "CQA SALES & IMPLEMENTATION"}</span>
+      <section className="cqa-page-intro cqa-intro-flat">
+        <span className="eyebrow">{isActivewear ? "CQA ACTIVEWEAR PREVIEW" : isSupport ? "CQA CUSTOMER SUPPORT" : "CQA SALES & IMPLEMENTATION"}</span>
         <h1>{isActivewear ? "Ask about CQA Activewear." : isSupport ? "How can CQA help you?" : implementation ? "Send your automation implementation brief." : "Get expert help building your automation."}</h1>
         <p className="small" style={{ maxWidth: 650 }}>
           {isActivewear ? "Ask about the planned range, sizes or accessories. This is an enquiry, not an order or a payment." : isSupport ? "Send a support request about your account, machine or subscription. Include your machine name if applicable. Your request is recorded for follow-up." : "Request done-for-you machine setup, custom automations, AI workers or an AI-readiness audit. Your enquiry is stored in the CQA sales pipeline. Want to build your own machine? Use the free preview instead."}
         </p>
         {implementation ? <p className="small">Include the package or worker name, receipt reference, workflow and tools you use. Do not send passwords, API keys or payment-card details.</p> : null}
-        {!isActivewear && <div style={{ display: "flex", flexWrap: "wrap", gap: ".75rem", marginTop: "1rem" }}><Link href="/pricing" className="button primary">Build My Machine</Link><Link href="/onboarding" className="button ghost">Try Free Preview</Link></div>}
+        {!isActivewear && !isSupport && <div style={{ display: "flex", flexWrap: "wrap", gap: ".75rem", marginTop: "1rem" }}><Link href="/onboarding" className="button primary">Build My Machine</Link><Link href="/pricing" className="button ghost">Compare Plans</Link></div>}
         {!isSupport && !isActivewear ? <div className="revenue-stack" style={{ marginTop: "1.25rem" }}>
           <div><span>01</span><strong>Describe the bottleneck</strong><small>What is manual, slow or costing revenue?</small></div>
           <div><span>02</span><strong>CQA maps the system</strong><small>Machine, automation, worker or custom implementation.</small></div>

@@ -44,9 +44,12 @@ export default function AutomationsPage() {
   return (
     <main className="container cqa-automation-page cqa-titanium">
       <section id="packages" className="automation-section" style={{marginTop:0}}>
-        <span className="eyebrow">CQA AUTOMATION MARKETPLACE</span>
-        <h1 style={{fontSize:"clamp(1.65rem,4vw,3rem)",margin:".5rem 0"}}>Choose your automation.</h1>
-        <p className="small" style={{color:"#d0dce8"}}>{launchApproved ? "Confirm scope, compatibility and delivery timing before checkout." : "Prelaunch · Purchases paused. Register interest without payment or subscription commitment while delivery and access are verified."}</p>
+        <header className="cqa-page-intro">
+          <span className="eyebrow">CQA BUSINESS TOOLS</span>
+          <h1>Automations</h1>
+          <p>Choose a package for the work you want to automate. Review what’s included, the first payment and the ongoing monthly cost.</p>
+        </header>
+        {!launchApproved && <div className="cqa-status-strip"><strong>Preview only. Live purchases are paused.</strong><p>You can register interest without paying or starting a subscription.</p></div>}
         <AutomationTerminal label="CORE PACKAGES" items={packages.map(toCard)}>{packages.map(offer=>renderOffer(offer))}</AutomationTerminal>
         <div className="automation-actions"><a href="#specialists" className="button ghost">Explore specialist workers</a><Link href="/contact" className="button ghost">Request a Custom Build</Link></div>
         <p className="small">Confirm scope, tool compatibility and delivery timing with CQA before purchase.</p>

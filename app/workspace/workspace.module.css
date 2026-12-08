@@ -13,3 +13,11 @@
 
 .art { position:relative; height:clamp(95px,18vw,170px); min-width:0; border:1px solid #695466; border-radius:9px; overflow:hidden; background:#100d16; }
 .art img { object-fit:cover; }
+
+.workspace { width: var(--cqa-content); }
+.options { gap: var(--cqa-gap); }
+.option { padding: var(--cqa-inset); border: 1px solid var(--theme-border); border-radius: var(--cqa-radius); }
+.option a { margin-top: 8px; padding: 8px 12px; border: 1px solid var(--theme-border); border-radius: 9px; }
+.option a:hover, .vault:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+:global(html[data-theme]) .workspace .options { background: transparent !important; }

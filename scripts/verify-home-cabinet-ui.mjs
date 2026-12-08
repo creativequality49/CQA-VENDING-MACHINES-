@@ -117,10 +117,11 @@ try {
       await keys.getByRole('link', { name: 'Marketplace', exact: true }).click();
       await page.waitForURL('**/marketplace');
       await page.getByRole('navigation', { name: 'Shop categories' }).locator('img').first().evaluate(img => img.decode());
+      assert.ok(await page.locator('#marketplace-search').evaluate(search => Boolean(search.compareDocumentPosition(document.querySelector('#cqa-activewear')) & Node.DOCUMENT_POSITION_FOLLOWING)));
       await page.goto(base.href);
       await keys.getByRole('link', { name: 'Pricing', exact: true }).click();
       await page.waitForURL('**/pricing');
-      await page.getByRole('heading', {name: 'Choose your digital vending machine.'}).waitFor();
+      await page.getByRole('heading', {name: 'Choose your machine plan.'}).waitFor();
       await page.goto(base.href);
       assert.equal(await page.locator('footer').getByRole('link', { name: 'Contact & support' }).getAttribute('href'), '/contact?service=support');
       await keys.getByRole('link', { name: 'My Dashboard', exact: true }).click();
@@ -129,10 +130,10 @@ try {
       await page.getByRole('region', { name: 'Choose your dashboard' }).locator('img').last().evaluate(img => img.decode());
       assert.equal(await page.getByRole('link', { name: 'Open Business Dashboard' }).getAttribute('href'), '/owner/dashboard');
       assert.equal(await page.getByRole('link', { name: 'Open My Orders & Downloads' }).getAttribute('href'), '/account');
-      assert.equal(await page.getByRole('link', { name: /Already use the Customer Vault/ }).getAttribute('href'), '/vault');
+      assert.equal(await page.getByRole('link', { name: /Open the Customer Vault/ }).getAttribute('href'), '/vault');
       assert.equal(await page.getByRole('heading', { name: /Manage your workspace/ }).count(), 0, 'Public chooser contains no owner data');
       assert.equal(await page.locator('.mobile-dock, .cqa-announcement').count(), 0, 'No duplicate dock or promotional menu strip');
-      const menuButton = page.locator('summary[aria-label="Open navigation menu"]');
+      const menuButton = page.locator('summary.cqa-menu-trigger');
       if (width <= 980) {
         await menuButton.click();
         assert.equal(await page.locator('.cqa-desktop-links').isVisible(), false);
@@ -141,6 +142,7 @@ try {
       }
       const nav = page.getByRole('navigation', { name: 'Primary navigation' });
       assert.equal(await nav.count(), 1);
+      assert.equal(await nav.getByRole('link', { name: 'My Dashboard', exact: true }).getAttribute('aria-current'), 'page');
       assert.deepEqual(await nav.locator('a').evaluateAll(links => links.map(link => link.getAttribute('href'))), ['/', '/marketplace', '/pricing', '/workspace']);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
       await nav.getByRole('link', { name: 'Home', exact: true }).click();
@@ -166,7 +168,7 @@ try {
       assert.equal(await page.getByRole('link', { name: 'Explore AI Workers' }).getAttribute('href'), '/workers');
       await automationLink.click();
       await page.waitForURL('**/automations');
-      await page.getByRole('heading', { name: 'Choose your automation.' }).waitFor();
+      await page.getByRole('heading', { name: 'Automations' }).waitFor();
       assert.equal(await page.locator('.cqa-topbar').isVisible(), true);
       const packageButtons = page.locator('#packages button[aria-pressed]');
       assert.ok(await packageButtons.count() >= 2);

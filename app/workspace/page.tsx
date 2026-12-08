@@ -16,9 +16,10 @@ const dashboards = [
 export default function BusinessWorkspacePage() {
   return (
     <main className={styles.workspace}>
-      <header className={styles.intro}>
+      <header className={`${styles.intro} cqa-page-intro`}>
+        <span className="eyebrow">CQA ACCOUNT</span>
         <h1>My Dashboard</h1>
-        <p>Choose a workspace. Sign in to see your own information.</p>
+        <p>Manage your business or find your purchases. Each area has its own sign-in.</p>
       </header>
       <section className={styles.options} aria-label="Choose your dashboard">
         {dashboards.map(({ title, copy, href, label, image }) => (
@@ -30,7 +31,7 @@ export default function BusinessWorkspacePage() {
           </article>
         ))}
       </section>
-      <Link className={styles.vault} href="/vault">Already use the Customer Vault?</Link>
+      <Link className={styles.vault} href="/vault">Open the Customer Vault</Link>
     </main>
   );
 }
