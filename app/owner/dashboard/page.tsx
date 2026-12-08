@@ -1,11 +1,11 @@
 "use client";
 
 import dashboardStyles from "./dashboard.module.css";
-import { WorkspaceConstellation } from "@/components/WorkspaceConstellation";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { hasIncludedCqaWorker } from "@/lib/cqa-worker-access";
 import Link from "next/link";
+import { MachineHousing } from "@/components/MachineHousing";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CQA_PLANS, CQA_WORKERS, formatAud, getBrowserSupabaseClient } from "@/lib/cqa-marketplace";
 
@@ -200,24 +200,41 @@ export default function OwnerDashboardPage() {
   const workerBillingById = new Map(workerSubscriptions.map((item) => [item.worker_id, item]));
   const planDefinition = CQA_PLANS.find((item) => item.key === business.plan);
   return (
-    <main className={`${dashboardStyles.page} container owner-dashboard`} style={{ paddingTop: "2rem", paddingBottom: "4rem" }}>
+    <main className={`${dashboardStyles.page} container owner-dashboard cqa-machine-page`} style={{ paddingTop: "1.25rem", paddingBottom: "3rem" }}>
+      <MachineHousing>
       <section className="glass-card" style={{ padding: "1.5rem", marginBottom: "1rem" }}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap" }}><div><span className="eyebrow">CQA OWNER WORKSPACE</span><h1 style={{ marginBottom: ".4rem" }}>{business.name}</h1><p className="small">{business.category} · {business.plan.toUpperCase()} · Machine status: <strong>{machine?.status || business.status}</strong></p></div><div style={{ display: "flex", gap: ".6rem", flexWrap: "wrap" }}><Link className="button primary" href="/owner/setup">Build / Edit Machine</Link><Link className="button ghost" href="/owner/orders">Order fulfilment</Link><Link className="button ghost" href="/owner/marketplace-upload">Private product files</Link><Link className="button ghost" href="/owner/integrations">Connections</Link><button className="button ghost" type="button" onClick={logout}>Log out</button></div></div>
         {message ? <div role="status" style={{ marginTop: "1rem", padding: ".75rem", border: "1px solid rgba(80,255,180,.35)", borderRadius: 10 }}>{message}</div> : null}
         {error ? <div role="alert" style={{ marginTop: "1rem", padding: ".75rem", border: "1px solid rgba(255,70,100,.4)", borderRadius: 10 }}>{error}</div> : null}
       </section>
 
-      <div style={{ marginBottom: "1rem" }}>
-      <Link className="button primary" href="/owner/operations">Open sales, stock & delivery overview →</Link>
-      <WorkspaceConstellation nodes={[
-        { id: "store", label: "Storefront", href: machine ? `/machine/${machine.slug}` : "/owner/setup", description: "Open your business storefront" },
-        { id: "orders", label: "Orders", href: "/owner/orders", description: "Customer briefs and fulfilment" },
-        { id: "files", label: "Private files", href: "/owner/marketplace-upload", description: "Manage protected product files" },
-        { id: "connections", label: "Connections", href: "/owner/integrations", description: "Manage your service integrations" },
-        { id: "workers", label: "AI workers", href: "/workers", description: "Explore available AI workers" },
-        { id: "settings", label: "Machine setup", href: "/owner/setup", description: "Edit your business machine" },
-      ]} />
-      </div>
+      <section aria-labelledby="manage-workspace-title" className={dashboardStyles.management}>
+        <h2 id="manage-workspace-title">Manage your workspace</h2>
+        <div className={dashboardStyles.managementGrid}>
+          <article className="glass-card">
+            <h3>My machine</h3><p className="small">Edit your storefront, offers and private files.</p>
+            <Link href="/owner/setup">Machine builder</Link>
+            <Link href="/owner/products">Products &amp; delivery</Link>
+            <Link href="/owner/marketplace-upload">Private product files</Link>
+            {machine?.status === "live" ? <Link href={`/machine/${machine.slug}`}>View live storefront</Link> : null}
+          </article>
+          <article className="glass-card">
+            <h3>Sales &amp; fulfilment</h3><p className="small">See orders, stock and what needs attention.</p>
+            <Link href="/owner/orders">Orders &amp; dispatch</Link>
+            <Link href="/owner/operations">Sales &amp; stock overview</Link>
+          </article>
+          <article className="glass-card">
+            <h3>AI &amp; automations</h3><p className="small">Manage draft workers and business workflows.</p>
+            <a href="#ai-workforce">AI workforce &amp; access</a>
+            <Link href="/owner/automations">Manage automations</Link>
+          </article>
+          <article className="glass-card">
+            <h3>Billing &amp; connections</h3><p className="small">Manage your plan and connected services.</p>
+            <a href="#workspace-billing">Plan &amp; payments</a>
+            <Link href="/owner/integrations">Connected services</Link>
+          </article>
+        </div>
+      </section>
 
       <section className="grid grid-3" style={{ marginBottom: "1rem" }}>
         <article className="glass-card" style={{ padding: "1rem" }}><span className="eyebrow">OFFERS</span><h2>{offers.length}</h2><p className="small">Products, services and bookings configured.</p></article>
@@ -225,7 +242,7 @@ export default function OwnerDashboardPage() {
         <article className="glass-card" style={{ padding: "1rem" }}><span className="eyebrow">AI WORKERS</span><h2>{activePlan && ["pro", "elite"].includes(planSubscription?.plan || "") ? 3 : enabledWorkerIds.size}</h2><p className="small">Operational workers enabled.</p></article>
       </section>
 
-      <section className="grid grid-2" style={{ marginBottom: "1rem" }}>
+      <section id="workspace-billing" className="grid grid-2" style={{ marginBottom: "1rem" }}>
         <article className="glass-card" style={{ padding: "1.25rem" }}>
           <span className="eyebrow">CQA MACHINE BILLING</span>
           <h2>{planDefinition?.name || business.plan.toUpperCase()} plan</h2>
@@ -284,6 +301,7 @@ export default function OwnerDashboardPage() {
       <section className="glass-card" style={{ padding: "1.25rem", marginBottom: "1rem" }}><span className="eyebrow">CUSTOMER PAYMENTS</span><h2>Recent orders</h2><p className="small">Payment status is confirmed by Stripe. Pending orders are not paid revenue.</p>{orderError ? <p role="alert">{orderError}</p> : orders.length ? <div className="revenue-stack">{orders.map((order) => <div key={order.id}><span>{order.status.toUpperCase()}</span><strong>{new Intl.NumberFormat("en-AU", { style: "currency", currency: order.currency.toUpperCase() }).format(order.amount_cents / 100)}</strong><small>{order.customer_email || "Customer email unavailable"} · {new Date(order.created_at).toLocaleDateString("en-AU")}</small></div>)}</div> : <p className="small">No customer orders yet.</p>}</section>
 
       <section className="glass-card" style={{ padding: "1.25rem" }}><span className="eyebrow">LATEST CUSTOMER REQUESTS</span><h2>Bookings and enquiries</h2>{bookings.length ? <div className="revenue-stack">{bookings.map((booking) => <div key={booking.id}><span>{booking.status.toUpperCase()}</span><strong>{booking.customer_name}</strong><small>{booking.customer_email} · {new Date(booking.created_at).toLocaleDateString("en-AU")}{booking.notes ? ` · ${booking.notes.slice(0, 90)}` : ""}</small></div>)}</div> : <p className="small">No customer requests yet.</p>}</section>
+      </MachineHousing>
     </main>
   );
 }

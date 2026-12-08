@@ -4,16 +4,25 @@ import ts from 'typescript';
 
 const source=fs.readFileSync('app/page.tsx','utf8');
 const page=ts.createSourceFile('app/page.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
-const hrefs=[];let demoCount=0;
+const homeCabinet=ts.createSourceFile('components/HomeVendingMachine.tsx',fs.readFileSync('components/HomeVendingMachine.tsx','utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
+const hrefs=[];let demoCount=0;let cabinetCount=0;
 function visit(node){
  if(ts.isJsxAttribute(node)&&node.name.getText(page)==='href'&&node.initializer&&ts.isStringLiteral(node.initializer))hrefs.push(node.initializer.text);
  if(ts.isJsxSelfClosingElement(node)&&node.tagName.getText(page)==='MachineBuildDemo')demoCount++;
+ if(ts.isJsxSelfClosingElement(node)&&node.tagName.getText(page)==='HomeVendingMachine')cabinetCount++;
  ts.forEachChild(node,visit);
 }
 visit(page);
 assert.equal(demoCount,1,'Homepage actually mounts the existing walkthrough');
 assert.ok(hrefs.includes('/founding-customers'),'Interest funnel is reachable from homepage');
-assert.ok(hrefs.includes('#machine-build-demo'),'Homepage CTA reaches the video anchor');
+assert.equal(cabinetCount,1,'Homepage mounts the fullscreen cabinet');
+let hasDemoLink=false;
+function visitCabinet(node){
+ if(ts.isJsxAttribute(node)&&node.name.getText(homeCabinet)==='href'&&node.initializer&&ts.isStringLiteral(node.initializer)&&node.initializer.text==='#machine-build-demo')hasDemoLink=true;
+ ts.forEachChild(node,visitCabinet);
+}
+visitCabinet(homeCabinet);
+assert.ok(hasDemoLink,'Cabinet CTA reaches the video anchor');
 assert.ok(fs.existsSync('app/founding-customers/page.tsx'));
 const demo=fs.readFileSync('components/MachineBuildDemo.tsx','utf8');
 assert.match(demo,/id="machine-build-demo"/);

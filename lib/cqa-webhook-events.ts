@@ -28,8 +28,11 @@ export async function claimCqaWebhookEvent(event: Stripe.Event) {
 }
 
 export async function finishCqaWebhookEvent(eventId: string, claimedAt: string, errorMessage?: string) {
-  const { error } = await getCqaSupabaseAdmin().from("cqa_stripe_webhook_events")
-    .update({ status: errorMessage ? "failed" : "processed", last_error: errorMessage?.slice(0, 500) || null })
-    .eq("event_id", eventId).eq("status", "processing").eq("processed_at", claimedAt);
+  const { data: completed, error } = await getCqaSupabaseAdmin().from("cqa_stripe_webhook_events")
+    .update({ status: errorMessage !== undefined ? "failed" : "processed", last_error: errorMessage?.slice(0, 500) ?? null })
+    .eq("event_id", eventId).eq("status", "processing").eq("processed_at", claimedAt)
+    .select("event_id").maybeSingle();
   if (error) throw error;
+  // A stale worker cannot acknowledge a lease that another worker reclaimed.
+  if (!completed) throw new Error("Webhook processing lease was lost before completion.");
 }

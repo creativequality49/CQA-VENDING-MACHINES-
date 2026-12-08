@@ -1,6 +1,6 @@
 import { Analytics } from "@vercel/analytics/next";
 import Link from "next/link";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./ux-release.css";
 import "./cqa-reference.css";
@@ -14,11 +14,19 @@ import "./creative-theme.css";
 import "./public-catalog-theme.css";
 import "./color-theme.css";
 import "./titanium-surfaces.css";
+import "./cqa-experience.css";
+import "./cqa-kiosk-unified.css";
+import "./vending-immersive.css";
 import { NavBar } from "@/components/NavBar";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { CQA_DEFAULT_THEME, CQA_THEME_BOOT_SCRIPT, CQA_THEME_COLOURS } from "@/lib/cqa-theme";
+import { isNewCqaCheckoutAllowed } from "@/lib/cqa-launch-gate";
 
 // Keep the public fallback aligned with the domain attached to the production
 // Vercel project. Vercel still overrides this with NEXT_PUBLIC_SITE_URL when set.
 const siteUrl = "https://www.creativequalityaustralia.tech";
+
+export const viewport: Viewport = { themeColor: CQA_THEME_COLOURS[CQA_DEFAULT_THEME] };
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -59,12 +67,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-AU" data-theme="light" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: `(function(){var t="light";try{if(localStorage.getItem("cqa-theme")==="dark")t="dark"}catch(e){}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t})()` }} /></head>
+    <html lang="en-AU" data-theme={CQA_DEFAULT_THEME} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: CQA_THEME_BOOT_SCRIPT }} /></head>
       <body>
         <NavBar />
         {children}
-        <footer className="studio-footer"><div><Link href="/" className="studio-footer-brand">CQA<span style={{color:"#ff58a7"}}> / </span>AUSTRALIA</Link><p>Branded digital storefronts and AI draft workers for your next stage of business.</p><p>Creative Quality Australia<br/>ABN 50 752 160 542</p></div><div><strong>EXPLORE</strong><Link href="/machines">Machine collection</Link><Link href="/workers">AI draft workers</Link><Link href="/pricing">Plans & inclusions</Link><Link href="/login?next=/owner/dashboard">Owner workspace</Link></div><div><strong>HERE TO HELP</strong><Link href="/contact?service=support">Contact & support</Link><Link href="/terms">Terms of service</Link><Link href="/privacy">Privacy policy</Link><Link href="/refund-policy">Refund policy</Link></div></footer>
+        <footer className="studio-footer"><div><Link href="/" className="studio-footer-brand">CQA<span style={{color:"#ff58a7"}}> / </span>AUSTRALIA</Link><p>Branded digital storefronts and AI draft workers for your next stage of business.</p><p>Creative Quality Australia<br/>ABN 50 752 160 542</p></div><div><strong>EXPLORE</strong><Link href="/">Home</Link><Link href="/marketplace">Marketplace</Link><Link href="/pricing">Pricing</Link><Link href="/workspace">My Dashboard</Link></div><div><strong>HERE TO HELP</strong><Link href="/contact?service=support">Contact & support</Link><Link href="/terms">Terms of service</Link><Link href="/privacy">Privacy policy</Link><Link href="/refund-policy">Refund policy</Link>{!isNewCqaCheckoutAllowed() && <Link href="/founding-customers">Register founding-customer interest</Link>}<ThemeToggle /></div></footer>
         <Analytics />
       </body>
     </html>

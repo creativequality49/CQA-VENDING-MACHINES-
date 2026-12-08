@@ -222,7 +222,10 @@ class Command { constructor(input) { this.input = input; } }
 const storage = evaluate('lib/storage.ts', {
   '@/lib/cqa-marketplace-assets': assets,
   '@aws-sdk/client-s3': { GetObjectCommand: Command, PutObjectCommand: Command,
-    S3Client: class { async send(command) { storageCalls.push(command.input); return {}; } } },
+    S3Client: class {
+      async send(command) { storageCalls.push(command.input); return {}; }
+      destroy() {}
+    } },
   '@aws-sdk/s3-request-presigner': { getSignedUrl: async () => { throw new Error('Upload must not create a public or signed URL'); } },
 }, { process: { env: { R2_ACCOUNT_ID: 'test-account', R2_ACCESS_KEY_ID: 'test-key', R2_SECRET_ACCESS_KEY: 'test-secret', R2_BUCKET: 'private-test-bucket' } } });
 await storage.uploadPrivateMarketplaceAsset(`marketplace/${businessId}/${offerId}/test.pdf`, pdf, 'application/pdf');
@@ -230,6 +233,7 @@ assert.equal(storageCalls.length, 1);
 assert.equal(storageCalls[0].Bucket, 'private-test-bucket');
 assert.equal(storageCalls[0].CacheControl, 'private, no-store');
 assert.equal(storageCalls[0].ContentDisposition, 'attachment');
+assert.equal(storageCalls[0].IfNoneMatch, '*', 'An upload must never overwrite an existing private asset key');
 assert.equal(storageCalls[0].ACL, undefined);
 console.log('PASS actual storage helper writes configured bucket as private attachment without creating a URL');
 

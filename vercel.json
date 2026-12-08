@@ -4,5 +4,11 @@
       "path": "/api/cron/automations",
       "schedule": "*/15 * * * *"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "design/fullscreen-home-cabinet": false,
+      "qa/preview-isolation-preflight": false
+    }
+  }
 }
