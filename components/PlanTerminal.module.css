@@ -11,3 +11,8 @@
 
 .cardArt { display:block; width:min(100%,130px); height:clamp(45px,10vw,84px); object-fit:cover; border-radius:6px; border:1px solid #92899c60; }
 .cabinet { scroll-margin-top:100px; }
+.tile[data-tone="starter"] { --edge:#ff4fa3; --halo:#ff2d8d66; --tone:#2a1020; }
+.tile[data-tone="pro"] { --edge:#5cecff; --halo:#00e5ff66; --tone:#062833; }
+.tile[data-tone="elite"] { --edge:#f0d9ff; --halo:#d7c4ff44; --tone:#24182e; }
+.tile[data-cqa-offer-card] { min-height: 44px; border-width: 1px; border-radius: 16px; }
+.tile[data-cqa-offer-card] b { color: #fff7fb; }

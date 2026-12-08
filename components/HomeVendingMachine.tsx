@@ -54,7 +54,7 @@ export default function HomeVendingMachine({ shelves }: { shelves: CabinetShelf[
         <div className={styles.cabinet}>
           <aside className={styles.rail} aria-label="Machine controls">
             <div className={styles.railTop} aria-hidden="true"><span/><span/></div>
-            <div className={styles.railPlate} aria-hidden="true">CQA<strong>DIGITAL<br/>VENDING</strong></div>
+            <div className={styles.railPlate} aria-hidden="true">CQA<strong>DIGITAL<br/>VENDING</strong><span>TAP TO START</span></div>
             <div className={styles.mechanism} aria-hidden="true"><span data-selected={Boolean(active)}>{active ? "· ·" : "01"}</span><small>SELECT</small><div className={styles.lights}><i/><i/><i/><i/></div></div>
             <div className={styles.slot} aria-hidden="true"><i/></div>
             <button type="button" className={styles.push} aria-label="Push to browse Marketplace" aria-controls={compartmentId}
@@ -125,7 +125,8 @@ export default function HomeVendingMachine({ shelves }: { shelves: CabinetShelf[
           </div>}
         </div>
         <footer className={styles.lower}>
-          <a className={styles.dispenser} href="#machine-build-demo"><span aria-hidden="true" className={styles.hatchLabel}>Collect</span><span>Try the machine demo <span aria-hidden="true">↓</span></span></a>
+          <p className={styles.trayLegend}>PUSH / COLLECT YOUR PRODUCTS</p>
+          <a className={styles.dispenser} href="#machine-build-demo"><span>Try the machine demo <span aria-hidden="true">↓</span></span></a>
           <noscript><nav aria-label="CQA destinations" className={styles.fallbackNav}>
             <Link href="/workers">AI workers</Link><Link href="/automations">Automations</Link>
           </nav></noscript>

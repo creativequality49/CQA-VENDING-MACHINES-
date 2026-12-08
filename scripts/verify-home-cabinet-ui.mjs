@@ -83,7 +83,8 @@ try {
     await niches.getByRole('button', { name: 'Digital kits', exact: true }).click();
     if (process.env.CQA_SCREENSHOT_DIR && [393, 1440].includes(width)) {
       await page.evaluate(() => scrollTo(0, 0));
-      await page.screenshot({path: process.env.CQA_SCREENSHOT_DIR + '/CQA-neon-' + width + '.png'});
+      await page.screenshot({ path: process.env.CQA_SCREENSHOT_DIR + '/home-' + width + '.png' });
+      await page.screenshot({ path: process.env.CQA_SCREENSHOT_DIR + '/CQA-neon-' + width + '.png' });
     }
     await cabinet.getByRole('button', { name: 'Push to browse Marketplace' }).click();
     assert.equal(await cabinet.getByRole('region', { name: 'Marketplace' }).getByRole('link').getAttribute('href'), '/marketplace');
@@ -96,10 +97,11 @@ try {
       await build.click();
       await page.waitForURL('**/onboarding?plan=pro');
       await page.getByRole('heading', { name: 'Build Your Digital Machine' }).waitFor();
+      if (process.env.CQA_SCREENSHOT_DIR) await page.screenshot({ path: process.env.CQA_SCREENSHOT_DIR + '/builder-' + width + '.png', fullPage: false });
       await page.getByRole('button', { name: 'Use example' }).click();
       await page.getByRole('heading', { name: 'A first look at your machine' }).waitFor();
       await page.getByText('Example Studio', { exact: true }).first().waitFor();
-      await page.getByRole('button', { name: /Continue to/ }).click();
+      await page.getByRole('button', { name: /Next step/ }).click();
       await page.getByRole('heading', { name: 'Choose a plan and launch' }).waitFor();
       await page.getByText(/Customer payments are paused/).waitFor();
       await page.goto(base.href);
@@ -119,17 +121,20 @@ try {
       await page.goto(base.href);
       await keys.getByRole('link', { name: 'Marketplace', exact: true }).click();
       await page.waitForURL('**/marketplace');
+      if (process.env.CQA_SCREENSHOT_DIR) await page.screenshot({ path: process.env.CQA_SCREENSHOT_DIR + '/marketplace-' + width + '.png', fullPage: false });
       await page.getByRole('navigation', { name: 'Shop categories' }).locator('img').first().evaluate(img => img.decode());
       assert.ok(await page.locator('#marketplace-search').evaluate(search => Boolean(search.compareDocumentPosition(document.querySelector('#cqa-activewear')) & Node.DOCUMENT_POSITION_FOLLOWING)));
       await page.goto(base.href);
       await keys.getByRole('link', { name: 'Pricing', exact: true }).click();
       await page.waitForURL('**/pricing');
       await page.getByRole('heading', {name: 'Choose your machine plan.'}).waitFor();
+      if (process.env.CQA_SCREENSHOT_DIR) await page.screenshot({ path: process.env.CQA_SCREENSHOT_DIR + '/pricing-' + width + '.png', fullPage: false });
       await page.goto(base.href);
       assert.equal(await page.locator('footer').getByRole('link', { name: 'Contact & support' }).getAttribute('href'), '/contact?service=support');
       await keys.getByRole('link', { name: 'My Dashboard', exact: true }).click();
       await page.waitForURL('**/workspace');
       await page.getByRole('heading', { name: 'My Dashboard', exact: true }).waitFor();
+      if (process.env.CQA_SCREENSHOT_DIR) await page.screenshot({ path: process.env.CQA_SCREENSHOT_DIR + '/dashboard-' + width + '.png', fullPage: false });
       await page.getByRole('region', { name: 'Choose your dashboard' }).locator('img').last().evaluate(img => img.decode());
       assert.equal(await page.getByRole('link', { name: 'Open Business Dashboard' }).getAttribute('href'), '/owner/dashboard');
       assert.equal(await page.getByRole('link', { name: 'Open My Orders & Downloads' }).getAttribute('href'), '/account');
@@ -172,6 +177,7 @@ try {
       await automationLink.click();
       await page.waitForURL('**/automations');
       await page.getByRole('heading', { name: 'Automations' }).waitFor();
+      if (process.env.CQA_SCREENSHOT_DIR) await page.screenshot({ path: process.env.CQA_SCREENSHOT_DIR + '/automations-' + width + '.png', fullPage: false });
       assert.equal(await page.locator('.cqa-topbar').isVisible(), true);
       const packageButtons = page.locator('#packages button[aria-pressed]');
       assert.ok(await packageButtons.count() >= 2);
@@ -257,6 +263,12 @@ try {
   });
   await owner.goto(new URL('/owner/dashboard', base).href);
   await owner.getByRole('heading', { name: 'QA Storefront', exact: true }).waitFor();
+  if (process.env.CQA_SCREENSHOT_DIR) {
+    await owner.screenshot({ path: process.env.CQA_SCREENSHOT_DIR + '/owner-dashboard-393.png', fullPage: false });
+    await owner.setViewportSize({ width: 1440, height: 900 });
+    await owner.screenshot({ path: process.env.CQA_SCREENSHOT_DIR + '/owner-dashboard-1440.png', fullPage: false });
+    await owner.setViewportSize({ width: 393, height: 851 });
+  }
   assert.ok(requestedOwner, 'Business fixture requested with signed-in owner filter');
   const manage = owner.getByRole('region', { name: 'Manage your workspace' });
   assert.equal(await manage.getByRole('heading', { level: 3 }).count(), 4);

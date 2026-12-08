@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MachineHousing } from "@/components/MachineHousing";
 import AutomationTerminal from "@/components/AutomationTerminal";
 import { CQA_AUTOMATION_OFFERS, firstPaymentAud } from "@/lib/cqa-automation-catalog";
 import { isCqaLiveCatalogCheckoutAllowed } from "@/lib/cqa-launch-gate";
@@ -42,7 +43,8 @@ export default function AutomationsPage() {
   };
 
   return (
-    <main className="container cqa-automation-page cqa-titanium">
+    <main className="container cqa-automation-page cqa-titanium cqa-machine-page">
+      <MachineHousing>
       <section id="packages" className="automation-section" style={{marginTop:0}}>
         <header className="cqa-page-intro">
           <span className="eyebrow">CQA BUSINESS TOOLS</span>
@@ -106,6 +108,7 @@ export default function AutomationsPage() {
         <span className="eyebrow">DATA & PLATFORM RESPONSIBILITY</span>
         <p className="small">Automations that collect third-party data are configured only for sources and access methods the customer is permitted to use. CQA does not position bypassing access controls or prohibited scraping as a product feature.</p>
       </section>
+      </MachineHousing>
     </main>
   );
 }

@@ -16,6 +16,7 @@ import "./color-theme.css";
 import "./titanium-surfaces.css";
 import "./cqa-experience.css";
 import "./cqa-kiosk-unified.css";
+import "./vending-immersive.css";
 import { NavBar } from "@/components/NavBar";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CQA_DEFAULT_THEME, CQA_THEME_BOOT_SCRIPT, CQA_THEME_COLOURS } from "@/lib/cqa-theme";

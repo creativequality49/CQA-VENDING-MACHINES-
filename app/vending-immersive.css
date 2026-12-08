@@ -1,0 +1,305 @@
+/* Immersive vending housing. Static glow only; motion is removed below. */
+
+.cqa-housing {
+  --cqa-pink: #ff4fa3;
+  --cqa-cyan: #5cecff;
+  --cqa-ink: #fff7fb;
+  --cqa-muted: #e4d7e4;
+  color: var(--cqa-ink);
+  min-width: 0;
+}
+
+.cqa-housing-case {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 72px;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #9a93a4;
+  border-radius: 28px;
+  background:
+    linear-gradient(145deg, #6d6774 0%, #2a2630 8%, #121016 42%, #1b1720 78%, #3a3440);
+  box-shadow:
+    inset 0 1px 0 #ffffff40,
+    inset 0 0 0 3px #16131b,
+    inset 0 0 0 5px #3a3140,
+    0 0 22px #ff2d8d40,
+    0 18px 40px #000c;
+}
+
+.cqa-housing-screen {
+  min-width: 0;
+  padding: clamp(12px, 2vw, 22px);
+  border: 1px solid #5c4d62;
+  border-radius: 18px;
+  background:
+    linear-gradient(115deg, #ffffff14, transparent 26%),
+    linear-gradient(165deg, #241628 0%, #0c0a10 46%, #101820 100%);
+  box-shadow: inset 0 0 0 1px #ff4fa333, inset 0 0 28px #ff2d8d18;
+}
+
+.cqa-housing-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 6px;
+  border-radius: 16px;
+  border: 1px solid #8d8796;
+  background: linear-gradient(180deg, #4a4552, #1a171f 28%, #242028 80%, #3d3844);
+  box-shadow: inset 0 0 0 2px #211c26, 0 0 14px #ff2d8d33;
+  color: var(--cqa-pink);
+  text-align: center;
+}
+
+.cqa-housing-rail strong {
+  font: 800 0.95rem/1 system-ui, sans-serif;
+  letter-spacing: -0.04em;
+  text-shadow: 0 0 10px #ff4fa3;
+}
+
+.cqa-housing-nfc {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  color: var(--cqa-pink);
+  font: 700 0.58rem/1.15 system-ui, sans-serif;
+  letter-spacing: 0.04em;
+}
+
+.cqa-housing-nfc svg { filter: drop-shadow(0 0 6px #ff4fa3); }
+
+.cqa-housing-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 10px);
+  gap: 4px;
+}
+
+.cqa-housing-pad i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: #0c0a10;
+  box-shadow: inset 0 0 0 1px #ff4fa388, 0 0 6px #ff2d8d55;
+}
+
+.cqa-housing-card {
+  width: 70%;
+  height: 8px;
+  border-radius: 2px;
+  background: #0c0a10;
+  box-shadow: inset 0 2px 3px #000, 0 0 0 1px #5cecff88;
+}
+
+.cqa-housing-tray {
+  margin: 8px 8px 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid #6e6678;
+  background: linear-gradient(#141218, #0a090c);
+  box-shadow: inset 0 3px 8px #000, 0 0 16px #ff2d8d2e;
+  color: var(--cqa-muted);
+  font: 750 clamp(10px, 2.7vw, 13px)/1.2 system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.cqa-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.cqa-chips a,
+.cqa-account-strip a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid #ff4fa3;
+  background: #140910;
+  color: #fff7fb;
+  font: 700 0.86rem/1 system-ui, sans-serif;
+  text-decoration: none;
+  box-shadow: 0 0 10px #ff2d8d33;
+}
+
+.cqa-chips a:nth-child(2n),
+.cqa-account-strip a:nth-child(2) {
+  border-color: #5cecff;
+  box-shadow: 0 0 10px #00e5ff33;
+}
+
+.cqa-account-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.cqa-account-strip a { border-radius: 12px; }
+
+.cqa-trust {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cqa-trust li {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid #5c4a5e;
+  background: #120e16;
+  color: #fff7fb;
+  text-align: center;
+  font: 650 0.78rem/1.25 system-ui, sans-serif;
+}
+
+.cqa-mini-machine {
+  border: 1px solid #ff4fa366 !important;
+  border-radius: 16px !important;
+  background:
+    linear-gradient(160deg, #2a1528, #100c14 70%) !important;
+  box-shadow: inset 0 0 0 1px #ffffff10, 0 0 16px #ff2d8d28 !important;
+}
+
+.cqa-onboarding-page .cqa-launch-stepper > div {
+  display: grid;
+  gap: 8px;
+}
+
+.cqa-onboarding-page .cqa-launch-stepper button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid #ff4fa3;
+  background: #120810;
+  color: #fff7fb;
+  box-shadow: 0 0 12px #ff2d8d44;
+  font: 750 0.95rem/1.2 system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cqa-onboarding-page .cqa-launch-stepper button:nth-child(2n) {
+  border-color: #5cecff;
+  box-shadow: 0 0 12px #00e5ff40;
+}
+
+.cqa-onboarding-page .cqa-launch-stepper button.is-current {
+  background: linear-gradient(90deg, #4a1234, #1a0b14);
+  color: #fff;
+}
+
+.cqa-onboarding-page .cqa-launch-stepper button:disabled {
+  opacity: 1;
+  color: #f3e7ef;
+}
+
+.cqa-onboarding-page .cqa-launch-stepper button i {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #ff4fa3;
+  color: #1a0a12;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.cqa-onboarding-page .cqa-launch-stepper button:nth-child(2n) i {
+  background: #5cecff;
+  color: #041016;
+}
+
+.cqa-onboarding-page .cqa-wizard-panel,
+.cqa-onboarding-page .cqa-launch-fields {
+  border: 1px solid #ff4fa355;
+  border-radius: 16px;
+  background: #0e0b12;
+  box-shadow: inset 0 0 24px #ff2d8d14;
+}
+
+.cqa-onboarding-page .cqa-wizard-controls .button.primary,
+.cqa-automation-page .automation-offer-action,
+.cqa-housing .button.primary {
+  min-height: 48px;
+  background: #ff4fa3;
+  color: #1a0a12;
+  border-color: #ffd0e8;
+}
+
+.cqa-automation-page .cqa-status-strip {
+  border: 1px solid #5cecff;
+  border-radius: 14px;
+  background: #07161c;
+  box-shadow: 0 0 16px #00e5ff33;
+  color: #f3fdff;
+}
+
+.cqa-automation-page .automation-offer,
+.cqa-digital-card {
+  border-radius: 16px;
+  box-shadow: 0 0 16px #ff2d8d2a;
+}
+
+.cqa-machine-page .cqa-page-intro h1,
+.cqa-housing-screen h1 {
+  color: #fff7fb;
+}
+
+.cqa-housing :focus-visible,
+.cqa-chips a:focus-visible,
+.cqa-account-strip a:focus-visible,
+.cqa-onboarding-page .cqa-launch-stepper button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.cqa-premium-builder.cqa-onboarding-page .cqa-launch-stepper > div {
+  display: grid;
+  grid-template-columns: 1fr;
+  width: 100%;
+}
+
+@media (max-width: 720px) {
+  .cqa-housing-case { grid-template-columns: 52px minmax(0, 1fr); }
+  .cqa-housing-rail { grid-column: 1; grid-row: 1; min-height: 0; }
+  .cqa-housing-screen { grid-column: 2; grid-row: 1; }
+  .cqa-housing-nfc { font-size: 0.5rem; }
+  .cqa-housing-pad { grid-template-columns: repeat(3, 8px); }
+  .cqa-trust { grid-template-columns: 1fr 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cqa-housing,
+  .cqa-housing-case,
+  .cqa-housing-nfc svg,
+  .cqa-chips a,
+  .cqa-onboarding-page .cqa-launch-stepper button,
+  .cqa-mini-machine {
+    animation: none !important;
+    transition: none !important;
+  }
+}

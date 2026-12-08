@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CQA_PLANS, getBrowserSupabaseClient, type PlanKey } from "@/lib/cqa-marketplace";
 import CqaMachinePreview, { type PreviewOffer } from "@/components/CqaMachinePreview";
+import { MachineHousing } from "@/components/MachineHousing";
 import "./onboarding-premium.css";
 
 const STORAGE = "cqa-onboarding-preview-v1";
@@ -166,7 +167,7 @@ function OnboardingForm() {
       <button className="button ghost cqa-save-draft" type="submit" name="action" value="draft" disabled={loading || checking || !restored} style={{ justifyContent: "center" }}>{loading && submissionMode === "draft" ? "Saving your draft…" : userId ? "Save a draft without paying" : "Log in to save a free draft"}</button>
       <p className="small">A saved draft does not activate a plan or buy the Launch Package.</p>
     </section> : null}
-    <div className="cqa-wizard-controls">{step > 0 ? <button type="button" className="button ghost" onClick={previousStep}>← Back</button> : <span />}{step < 3 ? <button type="button" className="button primary" onClick={continueStep}>Continue to {stepNames[step + 1]} →</button> : null}</div>
+    <div className="cqa-wizard-controls">{step > 0 ? <button type="button" className="button ghost" onClick={previousStep}>← Back</button> : <span />}{step < 3 ? <button type="button" className="button primary" onClick={continueStep}>Next step</button> : null}</div>
   </form>;
 }
-export default function OnboardingPage() { return <main className="container cqa-onboarding-page cqa-premium-builder cqa-titanium" style={{ paddingTop: "2.5rem", paddingBottom: "4rem" }}><Suspense fallback={<p>Loading onboarding…</p>}><OnboardingForm /></Suspense></main>; }
+export default function OnboardingPage() { return <main className="container cqa-onboarding-page cqa-premium-builder cqa-titanium cqa-machine-page" style={{ paddingTop: "1.25rem", paddingBottom: "3rem" }}><MachineHousing><Suspense fallback={<p>Loading onboarding…</p>}><OnboardingForm /></Suspense></MachineHousing></main>; }
