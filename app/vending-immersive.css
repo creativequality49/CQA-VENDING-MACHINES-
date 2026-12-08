@@ -269,6 +269,21 @@
   color: #fff7fb;
 }
 
+/* The cabinet glass stays dark in light mode, so its copy stays light. */
+html[data-theme] [data-theme-art].cqa-housing-screen :is(h1, h2, h3, h4, h5, h6, legend) {
+  color: #fff7fb !important;
+  -webkit-text-fill-color: #fff7fb;
+}
+html[data-theme] [data-theme-art].cqa-housing-screen :is(p, li, .small, small) {
+  color: #e4d7e4 !important;
+}
+html[data-theme] [data-theme-art].cqa-housing-screen :is(.eyebrow, .studio-kicker) {
+  color: #ff9bd9 !important;
+}
+html[data-theme] [data-theme-art].cqa-housing-screen .cqa-page-intro a {
+  color: #ffd0ea !important;
+}
+
 .cqa-housing :focus-visible,
 .cqa-chips a:focus-visible,
 .cqa-account-strip a:focus-visible,

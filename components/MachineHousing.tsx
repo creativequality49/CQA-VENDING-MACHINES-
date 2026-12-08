@@ -5,7 +5,7 @@ export function MachineHousing({ children }: { children: ReactNode }) {
   return (
     <div className="cqa-housing">
       <div className="cqa-housing-case">
-        <div className="cqa-housing-screen">{children}</div>
+        <div className="cqa-housing-screen" data-theme-art>{children}</div>
         <aside className="cqa-housing-rail" aria-hidden="true">
           <strong>CQA</strong>
           <span className="cqa-housing-nfc">
