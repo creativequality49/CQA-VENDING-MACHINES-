@@ -135,7 +135,7 @@ function OnboardingForm() {
     finally { busy.current = false; setLoading(false); }
   }
   return <form ref={formRef} onSubmit={submit} className="glass-card cqa-launch-form cqa-launch-wizard">
-    <div className="cqa-launch-intro"><span id="machine-preview" className="cqa-anchor" aria-hidden="true" /><span className="eyebrow">DESIGN FIRST · NO PAYMENT REQUIRED</span><h1>Build Your <em>Digital Machine</em></h1><p className="small">Create your own branded digital storefront in four steps. Design and preview for free, then choose whether to activate.</p><Link href="/pricing">Compare plans</Link></div>
+    <div className="cqa-launch-intro cqa-page-intro"><span id="machine-preview" className="cqa-anchor" aria-hidden="true" /><span className="eyebrow">DESIGN FIRST · NO PAYMENT REQUIRED</span><h1>Build Your <em>Digital Machine</em></h1><p className="small">Create your own branded digital storefront in four steps. Design and preview for free, then choose whether to activate.</p><Link href="/pricing">Compare plans</Link></div>
     <nav className="cqa-launch-stepper" aria-label="Launch setup progress" aria-live="polite">
       <span className="cqa-step-count">STEP {step + 1} OF {stepNames.length}</span>
       <div>{stepNames.map((label, index) => <button key={label} type="button" className={index === step ? "is-current" : index < step ? "is-complete" : ""} aria-current={index === step ? "step" : undefined} disabled={index > step} onClick={() => { setStep(index); window.scrollTo({ top: 0, behavior: "smooth" }); }}><i>{index < step ? "✓" : index + 1}</i><span>{label}</span></button>)}</div>

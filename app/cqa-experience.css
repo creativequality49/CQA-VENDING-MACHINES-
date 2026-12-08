@@ -1,0 +1,130 @@
+/* Shared CQA chrome and page rhythm. The homepage cabinet, offer artwork and
+   merchant artwork keep their own visual identity. */
+:root {
+  --cqa-content: min(1180px, 100% - clamp(32px, 8vw, 80px));
+  --cqa-radius: 16px;
+  --cqa-gap: clamp(14px, 2.5vw, 28px);
+  --cqa-inset: clamp(16px, 3vw, 32px);
+  --cqa-heading: clamp(2.15rem, 5vw, 4rem);
+}
+
+html[data-theme] .cqa-topbar {
+  background: var(--theme-page) !important;
+  border-bottom-color: var(--theme-border) !important;
+  box-shadow: none !important;
+}
+html[data-theme] .cqa-topbar .cqa-nav-shell { width: var(--cqa-content); min-height: 64px !important; }
+html[data-theme] .cqa-topbar .cqa-logo-image { width: auto; height: 43px !important; object-fit: contain; }
+
+.cqa-topbar :is(.cqa-desktop-links, .cqa-menu-panel) > a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--theme-text);
+  font-size: .9rem;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+.cqa-topbar .cqa-desktop-links > a:is(:hover, [aria-current]),
+.cqa-topbar .cqa-menu-panel > a:is(:hover, [aria-current]) {
+  background: var(--theme-accent-soft);
+  border-color: var(--theme-border);
+  color: var(--theme-accent);
+}
+html[data-theme] .cqa-topbar :is(.cqa-menu-trigger, .cqa-menu[open] .cqa-menu-trigger) {
+  min-height: 44px;
+  padding-inline: 14px !important;
+  background: var(--theme-soft) !important;
+  border: 1px solid var(--theme-border) !important;
+  border-radius: 10px;
+  color: var(--theme-text) !important;
+  box-shadow: none !important;
+}
+html[data-theme] .cqa-topbar .cqa-menu-panel {
+  background: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+}
+.cqa-topbar .cqa-menu-panel { max-width: calc(100vw - 32px); }
+.cqa-topbar .cqa-menu-panel > a[aria-current] { box-shadow: inset 3px 0 var(--theme-accent); }
+
+.cqa-page-intro {
+  display: block;
+  padding: 0;
+  margin: 0 0 var(--cqa-gap);
+}
+html[data-theme] main .cqa-page-intro :is(.eyebrow,[class*="_kicker"]) {
+  color: var(--theme-accent) !important;
+  font-size: .72rem;
+  letter-spacing: .1em;
+}
+html[data-theme] main .cqa-page-intro h1 {
+  font: 760 var(--cqa-heading)/1.07 Inter, system-ui, sans-serif;
+  margin: .35em 0 .25em;
+  letter-spacing: -.045em;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+.cqa-page-intro p { max-width: 60ch; margin: 0; font-size: 1rem; line-height: 1.65; }
+
+html[data-theme] main .cqa-page-intro-split {
+  border: 1px solid var(--theme-border);
+  border-radius: var(--cqa-radius);
+  padding: var(--cqa-inset);
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--cqa-gap);
+}
+.cqa-page-intro-split > * { min-width: 0; }
+
+.cqa-status-strip {
+  border: 1px solid var(--theme-border);
+  border-inline-start: 3px solid var(--theme-accent);
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 0 0 var(--cqa-gap);
+  color: var(--theme-text);
+  background: var(--theme-surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.cqa-status-strip p { font-size: .9rem; line-height: 1.5; margin: 3px 0 0; }
+.cqa-status-strip .button { min-height: 44px; padding: 8px 14px; }
+
+html[data-theme] .studio-footer.studio-footer {
+  padding: clamp(28px, 4vw, 52px) max(16px, calc((100% - var(--cqa-content)) / 2));
+  gap: var(--cqa-gap);
+}
+html[data-theme] .studio-footer.studio-footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
+html[data-theme] .studio-footer.studio-footer .studio-footer-brand span { color: var(--theme-accent) !important; }
+html[data-theme] .owner-workspace-nav {
+  border-radius: var(--cqa-radius);
+  padding: 12px var(--cqa-inset);
+}
+.owner-workspace-links a { min-height: 44px; display: inline-flex; align-items: center; }
+
+@media (max-width: 700px) {
+  html[data-theme] main .cqa-page-intro-split { grid-template-columns: minmax(0,1fr); }
+  .cqa-page-intro-split .marketplace-live-panel { display: none; }
+}
+
+/* Keep the existing two-column machine/AI hero geometry; share the headings
+   without collapsing the demo art or adding generic hero boxes. */
+.studio-wrap.cqa-page-intro { display: grid; margin-inline: auto; }
+html[data-theme] main :is(.cqa-intro-flat,.cqa-launch-intro) { background: transparent !important; }
+.cqa-message-page { min-height: min(65svh, 38rem); padding-block: clamp(28px, 6vw, 72px); }
+.cqa-message-page .cqa-page-intro { max-width: 760px; margin-inline: auto; padding: var(--cqa-inset); border-radius: var(--cqa-radius); }
+.cqa-message-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.cqa-message-cta { margin-top: 18px; }
+
+.cqa-topbar .cqa-menu-trigger b { display: inline; font-size: .875rem; }
+.cqa-topbar .cqa-hamburger i { background: currentColor; }
+html[data-theme] main:is(.cqa-automation-page,.cqa-onboarding-page,.cqa-offer-page,.cqa-digital-products) { width: var(--cqa-content); }
+html[data-theme] main .cqa-status-strip { border-inline-start-color: var(--theme-accent) !important; }
