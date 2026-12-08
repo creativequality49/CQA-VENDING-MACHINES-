@@ -35,7 +35,7 @@ export function getCabinetShelves(): CabinetShelf[] {
       more: { href: "/machines", label: "Machine collection" },
       note: "Branded storefront subscriptions · free design preview",
       offers: CQA_PLANS.map(plan => ({
-        id: plan.key, name: plan.name, price: aud(plan.price) + "/mo", terms: plan.fee + "% CQA sale fee + Stripe processing",
+        id: plan.key, name: plan.name, price: aud(plan.price) + "/mo", terms: "First month, then " + aud(plan.price) + "/mo. " + plan.fee + "% CQA sale fee + Stripe processing extra",
         contents: plan.slots + " · " + plan.setupMode, image: CQA_ART.machine, href: "/pricing?plan=" + plan.key + "#plan-selection",
       })),
     },

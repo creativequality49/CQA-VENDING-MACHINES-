@@ -107,6 +107,9 @@ try {
       await cabinet.getByRole('link', { name: /Enterprise/ }).click();
       await page.waitForURL('**/pricing?plan=elite#plan-selection');
       await page.getByRole('heading', { name: /Enterprise · Done-For-You/ }).waitFor();
+      await page.getByText('First payment:', { exact: false }).waitFor();
+      await page.getByText('Ongoing:', { exact: false }).waitFor();
+      await page.getByText(/CQA sale fee on your sales/).waitFor();
       await page.locator('#plan-selection img').first().evaluate(img => img.decode());
       await page.goto(base.href);
       await cabinet.getByRole('button', { name: 'AI workers', exact: true }).click();
