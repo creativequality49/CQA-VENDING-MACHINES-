@@ -35,16 +35,17 @@ for(const env of [
  const {html,gates}=page(env);
  assert.equal(gates.isCqaLiveCatalogCheckoutAllowed(),false);
  assert.doesNotMatch(html,/buy\.stripe\.com|checkout\.stripe\.com|LIVE CHECKOUT|Buy securely with Stripe/);
- assert.match(html,/Prelaunch · Purchases paused/);
+ assert.match(html,/Preview only\. Live purchases are paused\./);
  assert.match(html,/href="\/founding-customers"/);
- assert.match(html,/without payment or subscription commitment/);
+ assert.match(html,/register interest without paying or starting a subscription/);
  for(const offer of catalog.CQA_AUTOMATION_OFFERS.filter(offer=>offer.paymentUrl))assert.equal(html.includes(offer.paymentUrl),false);
 }
 console.log('PASS closed live/missing/unknown and sandbox configurations render no external payment URLs across eleven cases');
 for(const prefix of ['sk_live_','rk_live_','rkcs_live_']) {
  const {html,gates}=page({VERCEL_ENV:'production',STRIPE_SECRET_KEY:prefix+'fixture',CQA_CUSTOMER_LAUNCH_APPROVED:'true'});
  assert.equal(gates.isCqaLiveCatalogCheckoutAllowed(),true);
- assert.match(html,/Confirm scope, compatibility and delivery timing before checkout/);
+ assert.doesNotMatch(html,/Live purchases are paused|without paying or starting a subscription/);
+ assert.match(html,/Confirm scope, tool compatibility and delivery timing with CQA before purchase/);
  const offers=catalog.CQA_AUTOMATION_OFFERS.filter(offer=>offer.paymentUrl);
  for(const offer of offers)assert.equal(html.includes(offer.paymentUrl),true);
  assert.equal((html.match(/Buy securely with Stripe/g)||[]).length,offers.length);
