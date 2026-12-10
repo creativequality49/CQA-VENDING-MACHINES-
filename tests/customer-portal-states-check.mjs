@@ -57,6 +57,12 @@ assert.match(paid, /private-delivery\.zip/);
 for (const status of ["pending", "refunded", "cancelled", "disputed", "failed", "expired"]) {
   const html = render(status);
   assert.doesNotMatch(html, /Your delivery is here|Private handover content|private-delivery\.zip|HANDOVER COMPLETE/);
-  assert.match(html, /Payment must be confirmed before fulfilment/);
+  if (status === "refunded") {
+    assert.match(html, /This order was refunded/);
+    assert.match(html, /Fulfilment is closed for this order/);
+    assert.doesNotMatch(html, /If you have already paid/);
+  } else {
+    assert.match(html, /Payment must be confirmed before fulfilment/);
+  }
 }
 console.log("PASS customer portal payment labels and actual rendered delivery gating for unpaid/revoked orders");

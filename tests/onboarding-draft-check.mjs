@@ -42,6 +42,11 @@ for (const t of [{ name: 'existing different business without setup cannot be ch
     const h = harness(t);
     const tree = h.render();
     assert.ok(find(tree, n => n.props?.id === 'machine-preview'));
+    let focusCount = 0;
+    if (t.unreviewed) {
+        h.state.step = 3;
+        h.refs[1].current = { focus: () => { focusCount++; } };
+    }
     await h.submit(t.mode);
     if (t.sample) {
         assert.equal(h.requests.length, 0);
@@ -49,7 +54,18 @@ for (const t of [{ name: 'existing different business without setup cannot be ch
     }
     else if (t.unreviewed) {
         assert.equal(h.requests.length, 0);
-        assert.match(h.state.error, /Review/);
+        assert.deepEqual(h.redirects, []);
+        assert.equal(h.state.step, 3, 'keep the confirmation and its error on the same step');
+        assert.equal(focusCount, 1, 'focus the unchecked confirmation control');
+        const retryTree = h.render();
+        const checkbox = find(retryTree, n => n.props?.className === 'cqa-review-confirmation').props.children[0];
+        const alert = find(retryTree, n => n.props?.role === 'alert');
+        assert.match(h.state.error, /reviewed the template and costs/);
+        assert.equal(checkbox.props['aria-invalid'], true);
+        assert.equal(checkbox.props['aria-describedby'], alert.props.id);
+        checkbox.props.onChange({ target: { checked: true } });
+        assert.equal(h.state.reviewed, true);
+        assert.equal(h.state.error, '');
     }
     else if (t.anonymous) {
         assert.equal(h.requests.length, 0);
