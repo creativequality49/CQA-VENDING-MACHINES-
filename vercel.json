@@ -8,7 +8,8 @@
   "git": {
     "deploymentEnabled": {
       "design/fullscreen-home-cabinet": false,
-      "qa/preview-isolation-preflight": false
+      "qa/preview-isolation-preflight": false,
+      "astra/cqa-customer-ux-followup": false
     }
   }
 }

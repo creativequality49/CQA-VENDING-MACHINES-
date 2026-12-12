@@ -239,12 +239,26 @@ function OrderWorkspace({
             ◇
           </div>
           <div>
-            <strong>Payment must be confirmed before fulfilment.</strong>
-            <p>
-              Your current payment status is{" "}
-              {order.paymentStatus.replaceAll("_", " ")}. If you have already
-              paid, refresh this order in a moment or contact support.
-            </p>
+            {order.paymentStatus === "refunded" ? (
+              <>
+                <strong>This order was refunded.</strong>
+                <p>
+                  {digital
+                    ? "You can no longer request a download for this purchase."
+                    : "Fulfilment is closed for this order."}{" "}
+                  Contact support if you have questions about the refund.
+                </p>
+              </>
+            ) : (
+              <>
+                <strong>Payment must be confirmed before fulfilment.</strong>
+                <p>
+                  Your current payment status is{" "}
+                  {order.paymentStatus.replaceAll("_", " ")}. If you have already
+                  paid, refresh this order in a moment or contact support.
+                </p>
+              </>
+            )}
           </div>
           <button className={styles.secondaryButton} onClick={reload}>
             Refresh order
