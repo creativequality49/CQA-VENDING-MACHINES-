@@ -111,11 +111,32 @@ await test('unmount rejects late purchase responses without state writes', async
 });
 await test('malformed purchase responses show recoverable feedback', async () => {
   const h = harness(); await tick(); await h.reply(0, { products: [{ title: 'Incomplete' }] });
-  assert.match(h.content, /Could not load your purchases/); assert.ok(h.button('Refresh')); h.unmount();
+  assert.match(h.content, /Could not load your purchases/);
+  assert.doesNotMatch(h.content, /No eligible digital purchases/);
+  const retry = h.button('Try again');
+  assert.ok(retry);
+  retry.props.onClick(); await tick();
+  assert.match(h.content, /Loading purchases/);
+  assert.doesNotMatch(h.content, /Could not load your purchases|No eligible digital purchases/);
+  await h.reply(1, { products: [] });
+  assert.match(h.content, /No eligible digital purchases/);
+  assert.doesNotMatch(h.content, /Could not load your purchases/);
+  assert.ok(h.button('Refresh')); h.unmount();
 });
 await test('current account may still load and open a valid secure download', async () => {
   const h = harness(); await tick(); await h.reply(0, purchase('Own product'));
   h.button('Secure download').props.onClick(); await tick();
   await h.reply(1, { url: 'https://private.example.test/fixture-download' });
   assert.deepEqual(h.navigations, ['https://private.example.test/fixture-download']); h.unmount();
+});
+
+await test('failed download keeps loaded purchases visible', async () => {
+  const h = harness(); await tick(); await h.reply(0, purchase('Own product'));
+  h.button('Secure download').props.onClick(); await tick();
+  await h.reply(1, {}, 503);
+  assert.match(h.content, /Secure download unavailable/);
+  assert.match(h.content, /Own product/);
+  assert.ok(h.button('Secure download'));
+  assert.doesNotMatch(h.content, /No eligible digital purchases|Could not load your purchases/);
+  assert.deepEqual(h.navigations, []); h.unmount();
 });
