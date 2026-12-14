@@ -2,6 +2,19 @@
 
 Audit date 4 December 2026 UTC. The release-gates branch starts from `a7a1dd1` on `main`, including the recently merged home, pricing and automation terminal work. Critical hosted commerce, security and customer-delivery gates remain open. Keep live launch approvals off until the exact candidate passes the release checklist.
 
+## Sandbox setup handoff, 14 December 2026 (Adelaide)
+
+Use the [current protected Preview](https://cqa-vending-machines-6w8e3k4zo-creativequality.vercel.app/) for the next hosted check: deployment `dpl_FLGhi8jZ6pUEEsCAieoG6iLYSvMg`, still PR #74 at `250315c2913bd870737225be348b812eccf57087`. The older Preview below used the same code but different runtime settings. The current health check returned `503` (degraded): both test database bindings, the isolation acknowledgement and the expected Stripe sandbox account matched. This is setup evidence only. It does not show that a payment, event delivery, receipt or download worked.
+
+| Remaining gate | Isolated setup and evidence to collect |
+| --- | --- |
+| Stripe event delivery | In the designated sandbox, reconcile the **platform** destination `/api/webhooks/stripe` and the **connected-account** destination `/api/marketplace/stripe-webhook` separately. Their matching Preview-only signing settings are `STRIPE_WEBHOOK_SECRET` and `STRIPE_CONNECT_WEBHOOK_SECRET`. The platform setting is present but delivery is unverified; Connect is missing. Confirm an approved test-only route can actually receive Stripe deliveries without weakening Preview protection. Do not assume an authenticated browser check proves Stripe can deliver. Keep production destinations and the legacy alias unchanged. |
+| Private downloads | Use a dedicated private test bucket with narrowly scoped Preview credentials (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`). Confirm `R2_PUBLIC_URL` is absent in this deployment, not merely empty in a local template. Independently verify the selected bucket has no public endpoint or custom domain; the reported public-URL flag alone does not establish whether a bucket is public. |
+| Receipt email | Configure an isolated test sender and a controlled inbox. The candidate checks `RESEND_API_KEY` and either `CQA_EMAIL_FROM` or `CQA_AUTOMATION_FROM_EMAIL`. Confirm an actual receipt arrives in the controlled inbox without routing anything to real customers. |
+| Legacy edge warning | The health probe expects the test Supabase `cqa-stripe-webhook` function; its read-only GET returned `404`. This is distinct from the Vercel Connect handler. Determine whether the old edge route is required for the approved test topology before changing it. Do not use the older relay as a substitute. |
+
+After an authorised operator sets the test-only bindings, verify the exact replacement deployment again. Stop unless database, sandbox, signing, secure storage and recipient scope are confirmed. Then test one sandbox digital order end to end with disposable accounts, verify the signed delivery and receipt, test a second buyer and merchant, and verify refund revocation and expiry. Do not use production settings, transactions, or customer records. The sections below are historical; no settings were changed by this handoff.
+
 ## Review handoff, 13 December 2026 (Adelaide)
 
 **Do not promote or enable checkout.** These are different builds of the same CQA app:
