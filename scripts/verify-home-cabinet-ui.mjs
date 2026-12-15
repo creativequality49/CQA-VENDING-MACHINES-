@@ -136,9 +136,15 @@ try {
       await page.getByRole('heading', { name: 'My Dashboard', exact: true }).waitFor();
       if (process.env.CQA_SCREENSHOT_DIR) await page.screenshot({ path: process.env.CQA_SCREENSHOT_DIR + '/dashboard-' + width + '.png', fullPage: false });
       await page.getByRole('region', { name: 'Choose your dashboard' }).locator('img').last().evaluate(img => img.decode());
-      assert.equal(await page.getByRole('link', { name: 'Open Business Dashboard' }).getAttribute('href'), '/owner/dashboard');
-      assert.equal(await page.getByRole('link', { name: 'Open My Orders & Downloads' }).getAttribute('href'), '/account');
-      assert.equal(await page.getByRole('link', { name: /Open the Customer Vault/ }).getAttribute('href'), '/vault');
+      const chooser = page.getByRole('region', { name: 'Choose your dashboard' });
+      const business = chooser.getByRole('article', { name: 'My Business' });
+      const purchases = chooser.getByRole('article', { name: 'My Purchases' });
+      assert.deepEqual(await business.locator('a').evaluateAll(links => links.map(link => link.getAttribute('href'))), ['/owner/dashboard']);
+      assert.deepEqual(await purchases.locator('a').evaluateAll(links => links.map(link => link.getAttribute('href'))), ['/account', '/vault']);
+      assert.equal(await page.getByRole('navigation', { name: 'Account shortcuts' }).count(), 0, 'No duplicate dashboard destinations');
+      for (const link of await chooser.getByRole('link').all()) {
+        assert.ok((await link.boundingBox()).height >= 44, 'Dashboard actions have phone-sized targets');
+      }
       assert.equal(await page.getByRole('heading', { name: /Manage your workspace/ }).count(), 0, 'Public chooser contains no owner data');
       assert.equal(await page.locator('.mobile-dock, .cqa-announcement').count(), 0, 'No duplicate dock or promotional menu strip');
       const menuButton = page.locator('summary.cqa-menu-trigger');

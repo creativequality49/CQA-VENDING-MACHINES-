@@ -12,7 +12,9 @@ const browser = await chromium.launch({ executablePath:process.env.CQA_UI_BROWSE
 const id = '10000000-0000-4000-8000-000000000040';
 const now = new Date().toISOString();
 let order = { id,title:'Business Launch System',businessName:'CQA Test Business',businessId:'10000000-0000-4000-8000-000000000010',machineSlug:'qa-test-machine',offerType:'service',fulfillmentType:'service',paymentStatus:'paid',amountCents:12900,currency:'aud',createdAt:now,workspace:{state:'awaiting_intake',intake:null,deliveryMessage:null,hasAsset:false,assetName:null,revision:0,updatedAt:now} };
+const digitalOrder = { ...order, id: '10000000-0000-4000-8000-000000000041', title: 'Fixture Digital Workbook', offerType: 'digital_product', fulfillmentType: 'digital_download', paymentStatus: 'refunded' };
 const events = [];
+let downloadRequests = 0;
 const ownerOrder = () => ({id,status:order.paymentStatus,amountCents:order.amountCents,currency:order.currency,createdAt:now,customerEmail:'qa-customer@example.test',offerName:order.title,digital:false,workspace:{...order.workspace,intake:order.workspace.intake||{}}});
 async function createContext(who, viewport) {
  const context = await browser.newContext({viewport});
@@ -31,9 +33,14 @@ async function createContext(who, viewport) {
   if(url.hostname==='portal-qa-fixture.supabase.co')return route.fulfill({status:path.endsWith('/logout')?204:200,contentType:'application/json',body:path.endsWith('/logout')?'':'{}'});
   if(url.hostname!=='127.0.0.1'&&url.hostname!=='localhost')return route.abort();
   const send=data=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data)});
+  if(path === '/api/marketplace/download'){
+   downloadRequests++;
+   return route.fulfill({status:403,contentType:'application/json',body:'{"error":"Download unavailable."}'});
+  }
   if(path.startsWith('/api/customer/orders')){
    if(path.endsWith('/intake')){const p=route.request().postDataJSON();assert.equal(p.expectedRevision,order.workspace.revision);order.workspace={...order.workspace,intake:{businessName:p.businessName,goals:p.goals,details:p.details},state:'queued',revision:order.workspace.revision+1};events.push({id:'event-1',kind:'intake_submitted',message:'Customer brief received.',createdAt:now});return send({order,events});}
-   if(path==='/api/customer/orders')return send({orders:[order],hasMore:false,nextOffset:null,nextCursor:null});
+   if(path==='/api/customer/orders')return send({orders:[order,digitalOrder],hasMore:false,nextOffset:null,nextCursor:null});
+   if(path===`/api/customer/orders/${digitalOrder.id}`)return send({order:digitalOrder,events:[]});
    return send({order,events});
   }
   if(path.startsWith('/api/owner/orders')){
@@ -89,6 +96,20 @@ try{
  await op.setViewportSize({width:390,height:844});assert.equal(await op.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'owner mobile overflow');
  assert.deepEqual(failures,[]);
  console.log('PASS browser owner start/deliver and customer handover refresh; no page errors (intercepted QA fixtures)');
+ const digital = await customer.newPage();
+ digital.on('pageerror',e=>failures.push(e.message));
+ await digital.setViewportSize({width:390,height:844});
+ await digital.goto(new URL('/account',baseURL).href,{waitUntil:'networkidle',timeout:60000});
+ await digital.getByRole('link',{name:digitalOrder.title,exact:true}).click();
+ await digital.getByText('This order was refunded.',{exact:true}).waitFor();
+ await digital.getByText(/You can no longer request a download/).waitFor();
+ assert.equal(await digital.getByText(/If you have already paid/).count(),0);
+ assert.equal(await digital.getByRole('button',{name:'Download purchase'}).isDisabled(),true);
+ assert.equal(await digital.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'refunded order mobile overflow');
+ assert.equal(downloadRequests,0);
+ assert.deepEqual(failures,[]);
+ await digital.close();
+ console.log('PASS mobile refunded digital order explains the refund and keeps downloads disabled (intercepted QA fixtures)');
  await page.getByRole('button',{name:'Sign out',exact:true}).click();await page.waitForURL('**/login?next=**');assert.equal(await page.getByText('Your delivery is here.',{exact:true}).count(),0);console.log('PASS browser sign-out clears the private view and returns to customer login');
  await customer.close();await owner.close();
 }finally{await browser.close();}

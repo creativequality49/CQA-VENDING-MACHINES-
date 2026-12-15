@@ -10,7 +10,8 @@ async function accessToken() {
 }
 export default function MarketplaceLibraryPage() {
   const [products, setProducts] = useState<Purchase[]>([]);
-  const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState(false);
+  const [downloadError, setDownloadError] = useState("");
   const [loading, setLoading] = useState(true);
   const [signedIn, setSignedIn] = useState(true);
   const mounted = useRef(false);
@@ -33,7 +34,7 @@ export default function MarketplaceLibraryPage() {
     loadAbort.current = controller;
     const current = () => mounted.current && auth === authEpoch.current &&
       request === loadEpoch.current && !controller.signal.aborted;
-    setLoading(true); setError(""); setProducts([]);
+    setLoading(true); setLoadError(false); setDownloadError(""); setProducts([]);
     try {
       const access = await accessToken();
       if (!current()) return;
@@ -51,7 +52,7 @@ export default function MarketplaceLibraryPage() {
         !item || typeof item.orderId !== "string" || typeof item.title !== "string" ||
         typeof item.downloadable !== "boolean")) throw Error("Invalid purchase response.");
       setProducts(result.products);
-    } catch { if (current()) setError("Could not load your purchases. Please retry."); }
+    } catch { if (current()) setLoadError(true); }
     finally { if (current()) setLoading(false); }
   }, []);
   useEffect(() => {
@@ -60,7 +61,7 @@ export default function MarketplaceLibraryPage() {
     let reload: ReturnType<typeof setTimeout> | undefined;
     const { data } = getBrowserSupabaseClient().auth.onAuthStateChange(() => {
       invalidateSession();
-      setProducts([]); setError(""); setSignedIn(false); setLoading(true);
+      setProducts([]); setLoadError(false); setDownloadError(""); setSignedIn(false); setLoading(true);
       if (reload) clearTimeout(reload);
       reload = setTimeout(() => { if (mounted.current) void load(); }, 0);
     });
@@ -76,7 +77,7 @@ export default function MarketplaceLibraryPage() {
     const controller = new AbortController();
     downloads.current.add(controller);
     const current = () => mounted.current && auth === authEpoch.current && !controller.signal.aborted;
-    setError("");
+    setDownloadError("");
     try {
       const access = await accessToken();
       if (!current()) return;
@@ -91,17 +92,21 @@ export default function MarketplaceLibraryPage() {
       const url = new URL(result.url);
       if (url.protocol !== "https:") throw Error("Invalid download link.");
       window.location.assign(url.href);
-    } catch { if (current()) setError("Secure download unavailable. Please retry."); }
+    } catch { if (current()) setDownloadError("Secure download unavailable. Please retry."); }
     finally { downloads.current.delete(controller); }
   }
   return <main className="container" style={{ paddingBottom: "2rem" }}>
     <h1 className="section-title">Marketplace Purchases</h1>
     <p className="small">Sign in with the verified email used at checkout to see eligible digital orders.</p>
-    {error && <p role="alert">{error}</p>}
-    {loading ? <p>Loading purchases…</p> : !signedIn ?
+    {downloadError && <p role="alert">{downloadError}</p>}
+    {loading ? <p role="status">Loading purchases…</p> : loadError ?
+      <section className="glass-card" style={{ padding: "1rem" }}>
+        <p role="alert">Could not load your purchases. This doesn’t mean your purchase is missing.</p>
+        <button className="cta secondary" onClick={() => void load()}>Try again</button>
+      </section> : !signedIn ?
       <Link href="/login?next=/marketplace/library" className="cta">Sign in</Link> :
       <section className="glass-card" style={{ padding: "1rem" }}>
-        {!products.length && <p>No eligible digital purchases found.</p>}
+        {!products.length && <p>No eligible digital purchases yet. If you’ve just checked out, wait a moment and refresh. You can also <Link href="/account">check My Purchases</Link> for your order.</p>}
         {products.map(p => <div key={p.orderId} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.75rem", padding: "0.7rem 0", overflowWrap: "anywhere" }}>
           <span>{p.title}</span>
           {p.downloadable ? <button className="cta secondary" onClick={() => void download(p.orderId)}>Secure download</button> :
