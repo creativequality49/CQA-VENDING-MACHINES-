@@ -45,6 +45,7 @@ function OrderWorkspace({
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const pending = useRef(false);
+  const downloadPending = useRef(false);
   const controllers = useRef(new Set<AbortController>());
   useEffect(
     () => () => {
@@ -108,7 +109,8 @@ function OrderWorkspace({
     }
   }
   async function download() {
-    if (downloading) return;
+    if (!paid || downloadPending.current) return;
+    downloadPending.current = true;
     setDownloading(true);
     setError("");
     const controller = new AbortController();
@@ -137,6 +139,7 @@ function OrderWorkspace({
         );
     } finally {
       controllers.current.delete(controller);
+      downloadPending.current = false;
       if (!controller.signal.aborted) setDownloading(false);
     }
   }
