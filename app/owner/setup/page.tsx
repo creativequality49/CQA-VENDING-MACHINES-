@@ -206,8 +206,8 @@ export default function OwnerSetupPage() {
   useEffect(() => { void load(); }, [supabase]);
 
   useEffect(() => {
-    if (search.get("billing") === "success") setMessage("Checkout returned successfully. Your plan activates after Stripe confirms payment; refresh if it is still pending.");
-    if (search.get("billing") === "cancelled") setMessage("Checkout was cancelled. Your machine shell is saved.");
+    if (search.get("billing") === "success") setMessage("You’re back from checkout. Your plan status updates after Stripe confirms payment. Refresh and check the status before trying again.");
+    if (search.get("billing") === "cancelled") setMessage("You left checkout. Your machine draft is still saved. If you already submitted payment, check your plan status before trying again.");
     if (search.get("billing") === "required") setMessage("Your shell is saved. Activate the plan before AI build or Stripe Connect.");
   }, [search]);
 
@@ -401,7 +401,7 @@ export default function OwnerSetupPage() {
         <div className="setup-template-lock"><span>LOCKED MASTER TEMPLATE</span><strong>ACTIVEWEAR MASTER V1</strong><small>Structure locked · brand content editable</small></div>
       </section>
 
-      {message ? <div className="setup-message">{message}</div> : null}
+      {message ? <div className="setup-message" role="status">{message}</div> : null}
       {error ? <div className="setup-error">{error}</div> : null}
 
       <section className="setup-builder-grid">

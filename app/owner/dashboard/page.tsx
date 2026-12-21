@@ -88,8 +88,8 @@ export default function OwnerDashboardPage() {
   useEffect(() => {
     if (search.get("created") === "1") setMessage("Your business machine has been created. Activate the CQA plan below to continue launch setup.");
     if (search.get("stripe") === "return") setMessage("Stripe Connect onboarding returned successfully. Account status may take a moment to refresh.");
-    if (search.get("billing") === "success") setMessage("CQA billing checkout completed. Stripe is confirming the subscription now.");
-    if (search.get("billing") === "cancelled") setMessage("CQA billing checkout was cancelled. No new subscription was activated.");
+    if (search.get("billing") === "success") setMessage("You’re back from checkout. Check Plan & payments for the current subscription status before trying again.");
+    if (search.get("billing") === "cancelled") setMessage("You left checkout. If you already submitted payment, check Plan & payments before trying again.");
     if (search.get("billing") === "required") setMessage("Your workspace was created, but the CQA plan still needs payment activation.");
     const selectedWorker = search.get("worker") || search.get("addWorker");
     if (selectedWorker) setMessage("AI worker selected. Complete its monthly subscription from the AI Worker Store below.");

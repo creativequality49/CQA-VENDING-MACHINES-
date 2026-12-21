@@ -26,7 +26,11 @@ export default function HomeVendingMachine({ shelves }: { shelves: CabinetShelf[
   const opener = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (active) compartment.current?.focus({ preventScroll: true });
+    const panel = compartment.current;
+    if (!active || !panel) return;
+    panel.focus({ preventScroll: true });
+    // The panel sits above PUSH. On a short viewport it may open off-screen.
+    panel.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
   }, [active]);
 
   function open(item: (typeof destinations)[number], button: HTMLButtonElement) {

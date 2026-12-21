@@ -382,8 +382,16 @@ await test('actual storefront keeps live digital holds closed and marks sandbox 
 await test('public success page points to authenticated purchases without claiming verified payment', async () => {
   const jsx = (type, props) => ({ type, props });
   const page = evaluate('app/checkout/success/page.tsx', { 'next/link': { default: 'Link' }, 'react/jsx-runtime': { jsx, jsxs: jsx } }).default;
-  const tree = await page({ searchParams: Promise.resolve({ marketplace: '1', session_id: 'arbitrary-unverified' }) });
-  assert.ok(find(tree, node => node.type === 'Link' && node.props.href === '/marketplace/library'));
-  assert.doesNotMatch(textOf(tree), /payment (?:has been |is )?verified|payment confirmed|purchase complete|download ready/i);
-  assert.match(textOf(tree), /confirm|pending|processing/i);
+  for (const marketplace of ['1', undefined, 'not-marketplace']) {
+    const tree = await page({ searchParams: Promise.resolve({ marketplace, session_id: 'arbitrary-unverified' }) });
+    const primary = find(tree, node => node.type === 'Link' && node.props.className === 'button primary');
+    assert.equal(primary.props.href, marketplace === '1' ? '/account' : '/vault');
+    assert.equal(Boolean(find(tree, node => node.type === 'Link' && node.props.href === '/marketplace/library')), marketplace === '1');
+    const copy = textOf(tree);
+    assert.match(copy, /doesn’t confirm a payment/);
+    assert.match(copy, /account you used at checkout/);
+    if (marketplace === '1') assert.match(copy, /checked out as a guest, follow the seller’s delivery instructions/);
+    assert.match(copy, /check again before making another payment/);
+    assert.doesNotMatch(copy, /arbitrary-unverified|payment (?:has been |is )?verified|purchase complete|download ready/i);
+  }
 });

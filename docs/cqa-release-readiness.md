@@ -2,6 +2,40 @@
 
 Audit date 4 December 2026 UTC. The release-gates branch starts from `a7a1dd1` on `main`, including the recently merged home, pricing and automation terminal work. Critical hosted commerce, security and customer-delivery gates remain open. Keep live launch approvals off until the exact candidate passes the release checklist.
 
+## Sandbox setup handoff, 14 December 2026 (Adelaide)
+
+Use the [current protected Preview](https://cqa-vending-machines-6w8e3k4zo-creativequality.vercel.app/) for the next hosted check: deployment `dpl_FLGhi8jZ6pUEEsCAieoG6iLYSvMg`, still PR #74 at `250315c2913bd870737225be348b812eccf57087`. The older Preview below used the same code but different runtime settings. The current health check returned `503` (degraded): both test database bindings, the isolation acknowledgement and the expected Stripe sandbox account matched. This is setup evidence only. It does not show that a payment, event delivery, receipt or download worked.
+
+| Remaining gate | Isolated setup and evidence to collect |
+| --- | --- |
+| Stripe event delivery | In the designated sandbox, reconcile the **platform** destination `/api/webhooks/stripe` and the **connected-account** destination `/api/marketplace/stripe-webhook` separately. Their matching Preview-only signing settings are `STRIPE_WEBHOOK_SECRET` and `STRIPE_CONNECT_WEBHOOK_SECRET`. The platform setting is present but delivery is unverified; Connect is missing. Confirm an approved test-only route can actually receive Stripe deliveries without weakening Preview protection. Do not assume an authenticated browser check proves Stripe can deliver. Keep production destinations and the legacy alias unchanged. |
+| Private downloads | Use a dedicated private test bucket with narrowly scoped Preview credentials (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`). Confirm `R2_PUBLIC_URL` is absent in this deployment, not merely empty in a local template. Independently verify the selected bucket has no public endpoint or custom domain; the reported public-URL flag alone does not establish whether a bucket is public. |
+| Receipt email | Configure an isolated test sender and a controlled inbox. The candidate checks `RESEND_API_KEY` and either `CQA_EMAIL_FROM` or `CQA_AUTOMATION_FROM_EMAIL`. Confirm an actual receipt arrives in the controlled inbox without routing anything to real customers. |
+| Legacy edge warning | The health probe expects the test Supabase `cqa-stripe-webhook` function; its read-only GET returned `404`. This is distinct from the Vercel Connect handler. Determine whether the old edge route is required for the approved test topology before changing it. Do not use the older relay as a substitute. |
+
+After an authorised operator sets the test-only bindings, verify the exact replacement deployment again. Stop unless database, sandbox, signing, secure storage and recipient scope are confirmed. Then test one sandbox digital order end to end with disposable accounts, verify the signed delivery and receipt, test a second buyer and merchant, and verify refund revocation and expiry. Do not use production settings, transactions, or customer records. The sections below are historical; no settings were changed by this handoff.
+
+## Review handoff, 13 December 2026 (Adelaide)
+
+**Do not promote or enable checkout.** These are different builds of the same CQA app:
+
+| What to review | Exact build and evidence |
+| --- | --- |
+| [Live CQA site](https://www.creativequalityaustralia.tech/) | Production `a7a1dd11ea4583a29799b313119d8659ffe5cf18`, Vercel deployment `dpl_143hdeg45S68SwLUPoSduiEABFC4` (READY). It does not contain the draft UX follow-ups. |
+| [Protected CQA Preview](https://cqa-vending-machines-mm2b00fgo-creativequality.vercel.app/) | [PR #74](https://github.com/creativequality49/CQA-VENDING-MACHINES-/pull/74), `250315c2913bd870737225be348b812eccf57087`, Vercel deployment `dpl_fWTaG75Rvkx4KS25C11T9srJzFPT` (READY). Sign in with authorised Vercel team access. The signed-out health request redirects to sign-in. READY identifies a build, not isolated providers or a working payment. |
+| [Review-only UX follow-ups](https://github.com/creativequality49/CQA-VENDING-MACHINES-/pull/75) | Stacked on #74. Latest application-code revision reviewed here: `ed758d01ff353f83eb011c1d1c3939428b402889`. There is no Vercel deployment for it. [Engineer checks](https://github.com/creativequality49/CQA-VENDING-MACHINES-/actions/runs/48941763018) and [marketplace checks](https://github.com/creativequality49/CQA-VENDING-MACHINES-/actions/runs/48941766073) passed on that exact revision. Local phone and desktop tests used intercepted responses, not real customer accounts, payments or files. |
+
+If reviewing the storefront, check for dark mode by default, a clearly visible full-screen cabinet, and the four touchscreen tabs (Home, Marketplace, Pricing, My Dashboard). Build My Machine is a separate action. Use My Purchases for orders and downloads. Draft #75 adds clearer checkout-return guidance, a free-draft path while checkout is held, refund wording and a library retry. Those draft changes cannot be reviewed by refreshing the live site or #74. Keep Activewear enquiry-only until supplier variants, costs, delivery and fulfilment are verified.
+
+### First hosted verification session: stop at the first unknown
+
+1. **Confirm the exact candidate.** Match the commit, existing Vercel project and deployment ID. Use the authenticated Preview and its documented isolation diagnostics. If you cannot verify the actual runtime mapping for both browser and server, stop. Leave deployment protection on. Sign-in alone proves neither account identity nor isolation.
+2. **Confirm only the intended test services.** Use CQA Launch Test in Supabase and the designated CQA Isolated Launch Test Stripe sandbox, not another visible sandbox. Check separately signed platform and Connect destinations, private test storage with no public origin, a controlled receipt inbox, and Preview return/callback URLs. Use an approved secret store; never put credentials, signed links, or fixture identities in the PR. The latest connector check could not confirm sandbox access; that is not evidence the sandbox or its runtime bindings changed.
+3. **Prove a single one-time digital purchase first.** Use a disposable merchant and two disposable buyers. Record a paid sandbox checkout, signed webhook processed once (including duplicate delivery), one order and receipt, and the buyer downloading the originally purchased private file. Confirm the second buyer and a different merchant cannot see or retrieve it. After a test refund, verify no new link can be issued and recheck the original link after expiry. These are all unverified on the hosted candidate.
+4. **Record results before any release decision.** Use the [integration runner](MARKETPLACE_INTEGRATION_RUNNER.md) for the download and expiry checks after the hosted order exists. Keep subscription, cancellation, and physical fulfilment results separate. Follow the release and rollback lists below. Never promote a different or untested SHA, or change live flags or settings without explicit approval.
+
+The sections below preserve the earlier audit; its older deployment links, branch settings and health observations are historical, not evidence for #74 or #75.
+
 ## Feature and route audit
 
 | Feature and entry points | Classification | Evidence boundary or remaining requirement |

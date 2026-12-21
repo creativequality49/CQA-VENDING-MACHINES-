@@ -16,39 +16,23 @@ export default function BusinessWorkspacePage() {
         <header className={`${styles.intro} cqa-page-intro`}>
           <span className="eyebrow">CQA ACCOUNT</span>
           <h1>My Dashboard</h1>
-          <p>Manage your business or find your purchases. Each area has its own sign-in.</p>
+          <p>Manage your business machine or find your purchases.</p>
         </header>
         <section className={styles.options} aria-label="Choose your dashboard">
-          <article className={`${styles.option} ${styles.business}`}>
+          <article className={`${styles.option} ${styles.business}`} aria-labelledby="my-business-heading">
             <div className={styles.art}><Image src={CQA_ART.machine} fill sizes="(max-width: 640px) 90vw, 40vw" alt="" unoptimized /></div>
-            <h2>My Business</h2>
-            <ul>
-              <li>Machine</li>
-              <li>Products</li>
-              <li>Orders</li>
-              <li>Automations</li>
-              <li>Billing</li>
-            </ul>
+            <h2 id="my-business-heading">My Business</h2>
             <p>Manage your machine, products, orders, automations and billing.</p>
             <Link href="/owner/dashboard">Open Business Dashboard<span aria-hidden="true"> →</span></Link>
           </article>
-          <article className={`${styles.option} ${styles.purchases}`}>
+          <article className={`${styles.option} ${styles.purchases}`} aria-labelledby="my-purchases-heading">
             <div className={styles.art}><Image src={CQA_ART.prompts} fill sizes="(max-width: 640px) 90vw, 40vw" alt="" unoptimized /></div>
-            <h2>My Purchases</h2>
-            <ul>
-              <li>Orders</li>
-              <li>Downloads</li>
-            </ul>
+            <h2 id="my-purchases-heading">My Purchases</h2>
             <p>Track orders and find your digital downloads.</p>
             <Link href="/account">Open My Orders &amp; Downloads<span aria-hidden="true"> →</span></Link>
+            <Link href="/vault" className={styles.vault}>Open the Customer Vault</Link>
           </article>
         </section>
-        <nav className="cqa-account-strip" aria-label="Account shortcuts">
-          <Link href="/account">Orders</Link>
-          <Link href="/owner/products">Products</Link>
-          <Link href="/vault">Library</Link>
-        </nav>
-        <Link className={styles.vault} href="/vault">Open the Customer Vault</Link>
       </MachineHousing>
     </main>
   );
